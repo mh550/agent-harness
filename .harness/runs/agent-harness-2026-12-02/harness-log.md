@@ -26,3 +26,9 @@
 - 2026-12-02 02:34 · context.md for C1: 14300 bytes
 - 2026-12-02 02:56 · C1: checks +12 ~0 −0 against a budget of 18
 - 2026-12-02 02:56 · C1 verified and tagged run/agent-harness-2026-12-02/C1
+- 2026-12-02 02:56 · C1 merged into main · https://github.com/mh550/agent-harness/pull/200
+- 2026-12-02 02:56 · lane C1 closed (C1 merged)
+- 2026-12-02 02:56 · lane C1: branch harness-lane/agent-harness-2026-12-02/C1 deleted (merged)
+- 2026-12-02 02:56 · every feature passes
+- 2026-12-02 02:56 · run ended (done): 4/4 passing · 6 sessions (6 real) · 4 features passed · $17.12 · 1.6 h · by kind: init 1 ($3.21), coding 4 ($12.04), verify 1 ($1.87) · by model: claude-fable-5-1 1 ($3.21), claude-opus-5-5 5 ($13.91)
+- 2026-12-02 02:56 · services stopped (done)
