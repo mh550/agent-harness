@@ -1,1 +1,3 @@
 - 2026-12-02 01:06 · test count: parsed (generic)
+- 2026-12-02 01:12 · feature list written: 0/4 passing
+- 2026-12-02 01:12 · lint: clean
