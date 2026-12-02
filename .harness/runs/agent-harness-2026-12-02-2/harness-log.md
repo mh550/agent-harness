@@ -28,3 +28,6 @@
 - 2026-12-02 17:54 · every feature passes
 - 2026-12-02 17:54 · run ended (done): 4/4 passing · 6 sessions (6 real) · 4 features passed · $21.79 · 1.5 h · by kind: init 1 ($5.00), coding 4 ($14.29), verify 1 ($2.50) · by model: claude-fable-5-1 1 ($5.00), claude-opus-5-5 5 ($16.79)
 - 2026-12-02 17:54 · services stopped (done)
+- 2026-12-02 17:55 · curator: session denied Bash(git push:*), Bash(gh:*)
+- 2026-12-02 17:55 · curator: no operations
+- 2026-12-02 17:55 · summary.json and report.md kept in the state dir (harness report reads them after gc)
