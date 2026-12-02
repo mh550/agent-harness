@@ -20,3 +20,5 @@
 - 2026-12-02 17:21 · T1-04 · claude-opus-5-5 · passes=true · 12 min · 4/4 passing
 - 2026-12-02 17:21 · verify T1: suite cache cleared; the suite runs in full on the verified tree
 - 2026-12-02 17:34 · context.md for T1: 13640 bytes
+- 2026-12-02 17:54 · T1: checks +20 ~0 −0 against a budget of 24
+- 2026-12-02 17:54 · T1 verified and tagged run/agent-harness-2026-12-02-2/T1
