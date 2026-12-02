@@ -1,0 +1,87 @@
+{
+  "run": "agent-harness-2026-12-02",
+  "branch": "harness/agent-harness-2026-12-02",
+  "check_budget": {
+    "C1": 18
+  },
+  "features": [
+    {
+      "id": "C1-01",
+      "milestone": "C1",
+      "kind": "build",
+      "model": "opus",
+      "description": "recurrence(rows, merged, facts, runs) in lib/memory.mjs gives, per landed fact of a shown facts row, the later runs of its project whose entries restate it by factKey, each hit with its run, entries.jsonl line, where and kind; recurrenceLine and restatedMark render it; the stamp pattern is exported from lib/curator.mjs.",
+      "steps": [
+        "Written first in tests/unit/memory.test.mjs, each failing before the code: a later run's project discovery (affects includes \"project\") whose factKey equals the landed fact's is one hit with kind `restated`, `where` `discovery`, the run and the 1-based entries.jsonl line counted past a `null` line (readEntries' shape for an invalid line); a later run's dead end whose `tried` or `why` carries the key is kind `hit again` with `where` `dead_end.tried` or `dead_end.why`; a discovery of that key whose `affects` names a feature only is no hit.",
+        "Written first in tests/unit/memory.test.mjs: a run whose `started` is before the PR's `mergedAt` (compared as parsed dates: `started` ending `.000Z`, `mergedAt` ending `Z`, the same instant never later), the landing run's own later entry, a run with no `started` and another project's run are no hit and none of them is in `later`; a discovery carrying an earlier run's `(<run> <date>)` stamp is kind `quoted` and the fact does not recur (no `restated` or `hit again` hit), while the same text with the entry's own run's stamp is `restated`; a fact shorter than 40 characters keys with its stamp, so a later run's restatement of it is missed (the documented behaviour of the default).",
+        "Written first in tests/unit/memory.test.mjs: a row with `facts` null is in `unread` and lists no fact; a `delete` op lands no fact; an op `add` or `replace` of a row whose url is absent from `merged` (open, closed or unanswered) counts in `not_landed` and lists no fact; a `merged edited` row's facts count as landed with the op's text; `recurrenceLine` prints exactly `recurrence: facts landed <n> · with a later run <m> · restated later <k> · runs —` for no recurring fact, `runs <run> (<hits>), <run> (<hits>)` newest run first otherwise, and appends `· quoted <q>`, `· unread <u>`, `· not landed <p>` only when each is not zero; `restatedMark` gives `restated: <run> entries.jsonl:<line>` for the newest counting hit with ` +<k>` for further counting hits and `\"\"` for a fact that does not recur.",
+        "lib/memory.mjs exports `recurrence`, `recurrenceLine` and `restatedMark` as docs/specs/2026-12-02-memory-recurrence.md §C1-01 shapes them (`{ facts: [{ run, url, key, text, section, landed_at, later, hits }], unread, not_landed }`), importing `factKey` from lib/entries.mjs and the stamp pattern from lib/curator.mjs, whose `said` keeps its behaviour and whose only diff against main is the exported pattern (`git diff main -- lib/curator.mjs` shows no changed line but the export); the usage header of lib/memory.mjs gains the three names; `node --check lib/memory.mjs lib/curator.mjs` passes.",
+        "`git diff main --stat -- lib/driver.sh lib/record.sh lib/summary.mjs lib/memory.sh prompts/` prints nothing: no ledger field, no change to ledger(), the curator's prompt, the reviewer's questions or the graduation rule.",
+        "The new unit names are in tests/fixtures/check-names.txt and tests/fixtures/check-names-fast.txt, each LC_ALL=C sorted (`LC_ALL=C sort -c <file>` prints nothing for both); `node --test --test-isolation=none tests/unit/memory.test.mjs tests/unit/curator.test.mjs` passes every test.",
+        "`bash tests/run.sh --tier fast` ends with every check passing (its `N/M checks passed` line); the suite is green."
+      ],
+      "after": [],
+      "passes": true
+    },
+    {
+      "id": "C1-02",
+      "milestone": "C1",
+      "kind": "build",
+      "model": "opus",
+      "description": "harness memory prints the recurrence: line after review: and before auto:, and `· restated: <run> entries.jsonl:<line>` on a facts PR's line, read from the ledger's run copies and the gh answers it already has; no new gh call, no write, every existing line byte for byte.",
+      "steps": [
+        "Written first in tests/unit/summary.test.mjs, each failing before the code: `memoryView` with a recurrence result as its last argument puts ` · restated: <run> entries.jsonl:<line>` on the facts PR's line after its state and any ` · override: …` and never on a rules line; the `recurrence:` line comes directly after the `review:` line and, with a project, before the `auto:` line, which stays the last line; without the argument the output is byte for byte what the existing memoryView tests assert today (the existing assertions stay untouched); a listing of rules rows alone, and one with no rows (`(none)`), prints no `recurrence:` line.",
+        "lib/summary.mjs: `memoryView(rows, gh, n, project, answers, policy, recurrence)`; the `memory` sub-command takes the ledger directory as one more argument after the policy and, for the shown facts rows only, reads `<ledger>/<project>/<run>/memory-result.json`'s `applied` (else the tier-1 ops of `memory-ops.json` by `tierOf`, as §C1-01 point 2 says), `<ledger>/runs.jsonl` for the rows' projects' runs and `started`, and `<ledger>/<project>/<run>/entries.jsonl` through `readEntries`; `merged` is built from the gh answers file's `pr.mergedAt`; a missing or damaged file is an unread row or a run with no entries, never an error line or a non-zero exit; without the argument the sub-command prints as before.",
+        "lib/memory.sh passes `$LEDGER` as the seventh argument of `summary.mjs memory` and makes no other change to its gh loop; its header comment and bin/harness's usage line for `memory` (if it names the tally lines) name the `recurrence:` line; `grep -n '\\$GH\\|writeFileSync\\|renameSync\\|>>' lib/memory.sh lib/summary.mjs lib/memory.mjs` shows no hit added by this feature on the listing's path (each hit read and named in the entry); `bash -n lib/memory.sh` and `node --check lib/summary.mjs` pass.",
+        "One stub check in tests/checks/memory-review.sh, with no run added, after the file's existing `harness memory` checks: it dates the stub gh's `pr-<n>.merged` of a facts PR whose landed facts a later run of `proj` files again (`touch -d` to an instant before that later run's `started` in `$T/ledger/runs.jsonl`; `mr`'s three-ops facts are restated by every later run's A and B first entries with their own stamp) and runs `HARNESS_TTY=0 \"$H\" memory --last 40 \"$T/proj\"` into a new output file; it asserts the `recurrence:` line's `facts landed` and `restated later` counts equal those `node -e` gives from `memory.mjs`'s `recurrence` over the same ledger copies and gh answers, that the facts line carries `restated: <run> entries.jsonl:<line>` naming a later run and the line of that run's A entry, that the new gh.log holds one `pr view` per listed URL and no more lines than the listing before it, and that `find \"$T/ledger\" -type f | sort | xargs sha256sum` is the same before and after the listing. If no pair of the file's runs fits, the check goes in tests/checks/memory-branch.sh on its continued run; a new stub run is the last resort, named in the entry's `checks` field with its seconds.",
+        "The new check's name and the new unit names are in tests/fixtures/check-names.txt (the unit names also in check-names-fast.txt), each file LC_ALL=C sorted; `node --test --test-isolation=none tests/unit/summary.test.mjs tests/unit/memory.test.mjs` passes every test.",
+        "`bash tests/run.sh memory-review` and `bash tests/run.sh memory-branch` end with every check passing, under a timeout of 600 s each; `bash tests/run.sh --tier fast` ends with every check passing (its `N/M checks passed` line); the suite is green."
+      ],
+      "after": [
+        "C1-01"
+      ],
+      "passes": true
+    },
+    {
+      "id": "C1-03",
+      "milestone": "C1",
+      "kind": "build",
+      "model": "opus",
+      "description": "The facts:, rules: and answers: tallies split by section: sectionTally in lib/summary.mjs and answersBySection in lib/memory.mjs print indented section lines under each tier line that has a row, nothing new for one section or no answers; the decision file, docs/architecture.md and README.md are written.",
+      "steps": [
+        "Written first in tests/unit/summary.test.mjs, each failing before the code: `sectionTally(shown, tier)` groups a tier's shown rows by each heading in `sections` in first-seen order, each group counted by state as the tier's line counts (`merged unchanged <a> · edited <b> · closed <c> · open <d>`, with `· unknown <k>` only when not zero), counts a PR whose `sections` name two headings once under each, reads a facts row with no `sections` as `## Gotchas` and a rules row with none as `—`; `memoryView` prints, under the `rules:` line, one line per section indented two spaces (`  ## How to verify: merged unchanged 2 · edited 0 · closed 1 · open 0`) when the rules rows name two sections or more, prints no section line under a tier whose rows name one section, and the `facts:`, `rules:`, `answers:` and `review:` lines are byte for byte unchanged beside them.",
+        "Written first in tests/unit/memory.test.mjs: `answersBySection(rows, runs)` counts the latest verdict per `<run>/<n>` by tier word (`rules`, `proposal`, the words proposalsView uses) and section as `  rules · ## Code rules: accepted 1 · declined 2`, counts a replaced verdict once, prints the run-level decline as `  the facts PR: declined 1`, and gives no line for no answers; `memoryView` prints these lines directly under the `answers:` line.",
+        "lib/summary.mjs exports `sectionTally`; lib/memory.mjs exports `answersBySection`; both usage headers name them; `node --check lib/summary.mjs lib/memory.mjs` passes; the `auto:` line, `GRADUATION` and `graduation()` are unchanged (`git diff main -- lib/summary.mjs | grep -c 'GRADUATION\\|^[-+].*graduation(' ` prints 0).",
+        "journal/decisions/2026-12-02-memory-recurrence.md is created (title, provenance naming the spec and the brief, then finding · choice · rejected) with every *default* the spec marks recorded as *default* (the key and no fuzzier match; a run before the landing never counts; nothing new for a project with no row; `merged edited` lands the op's text; the memory-ops.json fallback for a row with no memory-result.json; `mergedAt` as the landing time; the three kinds `restated`, `hit again`, `quoted`; the line over the shown rows, the later runs all of the project's; the line only when a facts row is shown; a two-section PR counted under each; no section line for a tier of one section) and the rejected alternatives (a fuzzier key; the ledger row carrying the fact texts; the landing read from the row's `at`; a cache file; always printing the facts tier's one section) each with why; no file in journal/decisions/ is numbered and journal/decisions.md is unchanged.",
+        "docs/architecture.md's `lib/memory.sh` and `lib/summary.mjs` rows name the `recurrence:` line, the `· restated:` mark and the section lines; its ledger files row (`ledger/<p>/<run>/`) names what the listing reads from a run's copy (`memory-result.json` or `memory-ops.json`, `entries.jsonl`, `runs.jsonl`'s `started`) and says in one sentence that `ledger()`'s copy step is unchanged; README.md's `harness memory` row says how to read the `recurrence:` line (`with a later run` first), the mark and the section lines; `git diff main --stat -- lib/driver.sh lib/record.sh lib/curator.mjs prompts/` shows lib/curator.mjs alone, with C1-01's export only.",
+        "The new unit names are in tests/fixtures/check-names.txt and tests/fixtures/check-names-fast.txt, each LC_ALL=C sorted; `node --test --test-isolation=none tests/unit/summary.test.mjs tests/unit/memory.test.mjs` passes every test; the milestone's check names added so far are counted against the budget of 18 in the entry's `checks` field, with why if over.",
+        "`bash tests/run.sh --tier fast` ends with every check passing (its `N/M checks passed` line); the suite is green."
+      ],
+      "after": [
+        "C1-02"
+      ],
+      "passes": true
+    },
+    {
+      "id": "C1-04",
+      "milestone": "C1",
+      "kind": "review",
+      "model": "opus",
+      "description": "Review and simplify C1: an Opus reader of the milestone diff checks the three invariants and the date comparison, Critical/Important findings are fixed RED→GREEN, the worktree's listing over the live ledger is compared with the spec's Read by hand table, and the review file is written.",
+      "steps": [
+        "`git diff main...HEAD -- lib/ bin/ tests/ docs/ README.md journal/ > docs/plans/2026-12-02-C1-review.md.diff` (the file deleted after the review); an Opus subagent reads that diff file, docs/specs/2026-12-02-memory-recurrence.md §C1-04 and CLAUDE.md, and answers in writing: that `grep -n '\\$GH\\|writeFileSync\\|renameSync\\|>>' lib/memory.sh lib/summary.mjs lib/memory.mjs` shows no call or write added on the listing's path (each hit read); that `started` and `mergedAt` are compared as parsed dates, never as strings; that a `quoted` hit is never in `restated later` or the mark; that an unread row is reported in `unread` and never read as no recurrence; that `grep -rn \"harness memory\\|memory.sh\" lib/ prompts/ docs/specs/2026-11-10-review-surface.md` finds no reader parsing a line by position that the new lines move; one round, a second only when the first found something Critical.",
+        "Every Critical and Important finding is fixed RED→GREEN (a failing unit test or check first, then the fix) in this feature; simplification passes the reviewer names are applied; `node --test --test-isolation=none tests/unit/*.test.mjs` passes every test afterwards.",
+        "The existing listing is byte for byte what it was: every memoryView unit assertion from main is unchanged (`git diff main -- tests/unit/summary.test.mjs` adds tests and edits no existing assertion line), and the three `harness memory:` checks of tests/checks/memory-review.sh and the `harness requests:` checks that read harness memory are unchanged and green (`bash tests/run.sh memory-review` and `bash tests/run.sh memory-requests` end with every check passing, under a timeout of 600 s each).",
+        "The worktree's code is run read-only over the live ledger the project rules name (the live harness checkout's `ledger/`, read through lib/memory.sh alone, never through the live `harness` binary and never written): `HARNESS_HOME=$PWD HARNESS_LEDGER=<live checkout>/ledger bash lib/memory.sh agent-harness`; its `recurrence:` line is compared with docs/specs/2026-12-02-memory-recurrence.md's Read by hand table (landed 3, with a later run 2, restated later 0, `unread` absent, PR #137's row read through the memory-ops.json fallback); the output is quoted in the review file, and each difference not explained by a run of agent-harness started since 2026-11-11 is a finding fixed in this feature; the exact post-merge command for Michael (`harness memory agent-harness` once the live checkout syncs) and what to compare are written in the review file.",
+        "docs/plans/2026-12-02-C1-review.md holds the reviewer's findings with severity, what was fixed and how, the simplifications applied, the live listing's lines beside the table's numbers, and the milestone's check count against the budget of 18; docs/architecture.md and README.md say what the merged code does after the fixes.",
+        "`bash tests/run.sh --tier fast` ends with every check passing (its `N/M checks passed` line); the suite is green."
+      ],
+      "after": [
+        "C1-01",
+        "C1-02",
+        "C1-03"
+      ],
+      "passes": true
+    }
+  ]
+}

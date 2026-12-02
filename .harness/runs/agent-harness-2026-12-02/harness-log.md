@@ -1,0 +1,37 @@
+- 2026-12-02 01:06 · test count: parsed (generic)
+- 2026-12-02 01:12 · feature list written: 0/4 passing
+- 2026-12-02 01:12 · lint: clean
+- 2026-12-02 01:12 · lane C1 opened (slot 0, port 7838, from ea2eb752)
+- 2026-12-02 01:12 · context.md for C1-01: 4244 bytes
+- 2026-12-02 01:17 · C1-01: suite ran 1x (133 s) in the session
+- 2026-12-02 01:17 · C1-01: 1 question(s) for Michael recorded (harness needs)
+- 2026-12-02 01:17 · C1-01 · claude-opus-5-5 · passes=true · 5 min · 1/4 passing
+- 2026-12-02 01:17 · context.md for C1-02: 5508 bytes
+- 2026-12-02 01:37 · C1-02: suite ran 1x (132 s) in the session
+- 2026-12-02 01:37 · C1-02: a project fact is 175 characters, over 160
+- 2026-12-02 01:37 · C1-02: 1 question(s) for Michael recorded (harness needs)
+- 2026-12-02 01:37 · C1-02 · claude-opus-5-5 · passes=true · 19 min · 2/4 passing
+- 2026-12-02 01:37 · context.md for C1-03: 6177 bytes
+- 2026-12-02 02:06 · C1-03: suite ran 1x (131 s) in the session
+- 2026-12-02 02:06 · C1-03: 1 question(s) for Michael recorded (harness needs)
+- 2026-12-02 02:06 · C1-03 · claude-opus-5-5 · passes=true · 28 min · 3/4 passing
+- 2026-12-02 02:06 · review C1-04: 514 changed lines, at or over 0; opus
+- 2026-12-02 02:06 · context.md for C1-04: 7403 bytes
+- 2026-12-02 02:21 · C1-04: suite ran 1x (131 s) in the session
+- 2026-12-02 02:21 · C1-04: a project fact is 193 characters, over 160
+- 2026-12-02 02:21 · C1-04: 2 question(s) for Michael recorded (harness needs)
+- 2026-12-02 02:21 · C1-04 · claude-opus-5-5 · passes=true · 15 min · 4/4 passing
+- 2026-12-02 02:21 · merged main into harness-lane/agent-harness-2026-12-02/C1
+- 2026-12-02 02:21 · verify C1: suite cache cleared; the suite runs in full on the verified tree
+- 2026-12-02 02:34 · context.md for C1: 14300 bytes
+- 2026-12-02 02:56 · C1: checks +12 ~0 −0 against a budget of 18
+- 2026-12-02 02:56 · C1 verified and tagged run/agent-harness-2026-12-02/C1
+- 2026-12-02 02:56 · C1 merged into main · https://github.com/mh550/agent-harness/pull/200
+- 2026-12-02 02:56 · lane C1 closed (C1 merged)
+- 2026-12-02 02:56 · lane C1: branch harness-lane/agent-harness-2026-12-02/C1 deleted (merged)
+- 2026-12-02 02:56 · every feature passes
+- 2026-12-02 02:56 · run ended (done): 4/4 passing · 6 sessions (6 real) · 4 features passed · $17.12 · 1.6 h · by kind: init 1 ($3.21), coding 4 ($12.04), verify 1 ($1.87) · by model: claude-fable-5-1 1 ($3.21), claude-opus-5-5 5 ($13.91)
+- 2026-12-02 02:56 · services stopped (done)
+- 2026-12-02 02:57 · curator: session denied Bash(git push:*), Bash(gh:*)
+- 2026-12-02 02:57 · curator: no operations
+- 2026-12-02 02:57 · summary.json and report.md kept in the state dir (harness report reads them after gc)
