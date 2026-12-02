@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { answerRow, answersTally, items, main, proposalsView, recurrence, recurrenceLine, restatedMark, upsert } from "../../lib/memory.mjs";
+import { answerRow, answersBySection, answersTally, items, main, proposalsView, recurrence, recurrenceLine, restatedMark, upsert } from "../../lib/memory.mjs";
+import { memoryView } from "../../lib/summary.mjs";
 import { factKey } from "../../lib/entries.mjs";
 import { itemKey } from "../../lib/curator.mjs";
 
@@ -184,4 +185,25 @@ test("memory.mjs: recurrenceLine prints runs — with no recurring fact and its 
   assert.equal(recurrenceLine(r), "recurrence: facts landed 1 · with a later run 1 · restated later 1 · runs mr (2), mq (1)");
   assert.equal(restatedMark(r.facts[0]), "restated: mr entries.jsonl:2 +2");
   assert.equal(restatedMark(recurrence([ROW], { [URL]: "2026-11-08T10:00:00Z" }, { mp: [OP] }, LATER.slice(0, 1)).facts[0]), "restated: mq entries.jsonl:3");
+});
+
+// acceptance per section (C1-03): the answers: tally split by tier word and section, under the answers: line
+test("memory.mjs: answersBySection counts the latest verdict per <run>/<n> by tier word and section, a replaced verdict once, the run-level decline as the facts PR, no line for no answers; memoryView prints them under answers: with a project when they are two or more", () => {
+  const RULE2 = { ...RULE, text: "every check names its behaviour, never its feature id", n: 3 }, R2 = { ...RESULT, rules: [RULE, RULE2] };
+  const a = (r, run, n, verdict) => answerRow(r, { run, project: "proj", n, verdict, why: "x", at: AT }).row;
+  const rows = [a(R2, "mp", 1, "accepted"), a(R2, "mp", 2, "declined"), a(R2, "mp", 3, "declined"), a(R2, "mp", 1, "declined"), a({ ...R2, run: "mo" }, "mo", 1, "accepted"),
+    a(R2, "mp", null, "declined"), a({ ...R2, run: "mx" }, "mx", 1, "declined")];
+  assert.equal(answersBySection(rows, ["mp", "mo"]).join("\n"), ["  proposal · ## Live system: accepted 0 · declined 1", "  rules · ## Code rules: accepted 1 · declined 2", "  the facts PR: declined 1"].join("\n"));
+  assert.equal(answersTally(rows, ["mp", "mo"]), "answers: accepted 1 · declined 4", "the tally line counts what the section lines split");
+  assert.equal(answersBySection(rows).length, 3, "no runs: every run's");
+  assert.equal(answersBySection([], ["mp"]).length, 0);
+  assert.equal(answersBySection(rows, ["mz"]).length, 0);
+  // memoryView: directly under the answers: line; none with no answers
+  const fr = { run: "mp", project: "proj", tier: "facts", url: "u1", applied: 1, dropped: 0, proposed: 1, at: "1" }, out = memoryView([fr], {}, 10, "proj", rows);
+  const i = out.findIndex(l => l.startsWith("answers: "));
+  assert.equal(out.slice(i, i + 4).join("\n"), ["answers: accepted 0 · declined 4", "  proposal · ## Live system: accepted 0 · declined 1", "  rules · ## Code rules: accepted 0 · declined 2", "  the facts PR: declined 1"].join("\n"));
+  assert.match(out[i + 4], /^review: /);
+  assert.ok(!memoryView([fr], {}, 10, "proj").some(l => l.startsWith("  ")), "no answers: no section line");
+  assert.ok(!memoryView([fr], {}, 10, "", rows).some(l => l.startsWith("  ")), "no project: today's lines (C1-02's default)");
+  assert.ok(!memoryView([fr], {}, 10, "proj", rows.slice(0, 1)).some(l => l.startsWith("  ")), "one tier and section: it would repeat the answers: line");
 });

@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { answerRow } from "../../lib/memory.mjs";
 import { sameAsCli, mainOf } from "./cli-same.mjs";
-import { parseRunLog, redSuite, redUnpass, failedRecheck, build, report, reviewSummary, laneSpans, conflicts, resolutions, suiteRuns, suiteRunsLine, flakers, flakes, fixRounds, fixRoundsLine, helperHealth, helperLine, helperNote, checksDiff, checksLine, memoryState, memoryView, memoryShown, memoryLine, memoryOverride, graduation } from "../../lib/summary.mjs";
+import { parseRunLog, redSuite, redUnpass, failedRecheck, build, report, reviewSummary, laneSpans, conflicts, resolutions, suiteRuns, suiteRunsLine, flakers, flakes, fixRounds, fixRoundsLine, helperHealth, helperLine, helperNote, checksDiff, checksLine, memoryState, memoryView, memoryShown, memoryLine, memoryOverride, graduation, sectionTally } from "../../lib/summary.mjs";
 
 const fixture = () => JSON.parse(readFileSync(fileURLToPath(new URL("../fixtures/summary-report.json", import.meta.url)), "utf8"));
 // <summary> <prefix> → the report's first line starting with it, and its index
@@ -825,4 +825,34 @@ test("summary.mjs memory: with the ledger directory it reads the shown facts row
     const none = await sameAsCli("summary.mjs", [...args, join(d, "no-ledger")]);
     assert.equal(`${none.rc} ${none.out.split("\n").find(l => l.startsWith("recurrence: "))}`, "0 recurrence: facts landed 0 · with a later run 0 · restated later 0 · runs — · unread 3 · not landed 1");
   } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+// acceptance per section (C1-03): sectionTally's lines under a tier line whose rows name two sections or more
+test("summary.mjs sectionTally: a tier's shown rows by section in first-seen order, counted by state as the tier's line, a two-section PR under each, a facts row without sections ## Gotchas and a rules row without —", () => {
+  const r = (tier, state, sections) => ({ run: "x", project: "p", tier, url: "u", state, ...(sections ? { sections } : {}) });
+  const shown = [r("rules", "merged unchanged", ["## How to verify"]), r("rules", "closed", ["## Code rules", "## How to verify"]), r("rules", "merged unchanged", ["## How to verify"]),
+    r("rules", "open", ["## Code rules"]), r("rules", "unknown", ["## Code rules"]), r("facts", "merged edited", ["## Gotchas"]), r("rules", "merged edited")];
+  assert.equal(sectionTally(shown, "rules").join("\n"), ["  ## How to verify: merged unchanged 2 · edited 0 · closed 1 · open 0", "  ## Code rules: merged unchanged 0 · edited 0 · closed 1 · open 1 · unknown 1",
+    "  —: merged unchanged 0 · edited 1 · closed 0 · open 0"].join("\n"));
+  // a facts row with no sections (before the follow-up) or none listed is ## Gotchas; a row without tier is a facts row
+  assert.equal(sectionTally([r("facts", "open"), { ...r(undefined, "closed", []), tier: undefined }, r("facts", "merged edited", ["## Gotchas"])], "facts").join("\n"),
+    "  ## Gotchas: merged unchanged 0 · edited 1 · closed 1 · open 1");
+  assert.equal(sectionTally([], "rules").length, 0);
+});
+
+test("summary.mjs memoryView: with a project, section lines under a tier line whose rows name two sections or more, none under a tier of one section or without a project, the tier, answers: and review: lines unchanged beside them", () => {
+  const rows = [rv("f1", { day: 8 }), { ...rv("r1", { day: 7 }), tier: "rules", rules: 1, sections: ["## How to verify"] }, { ...rv("r2", { day: 6, held: 1, failed: 1 }), tier: "rules", rules: 2, sections: ["## How to verify", "## Code rules"] },
+    { ...rv("r3", { day: 5 }), tier: "rules", rules: 1, sections: ["## How to verify"] }, rv("f2", { day: 4 })];
+  const gh = { [rows[0].url]: ghOf("f1", "merged unchanged"), [rows[1].url]: ghPr("MERGED", "memory: r1: 1 rules"), [rows[2].url]: ghPr("CLOSED"), [rows[3].url]: ghPr("MERGED", "memory: r3: 1 rules"), [rows[4].url]: ghOf("f2", "open") };
+  const out = memoryView(rows, gh, 10, "p"), at = p => out.findIndex(l => l.startsWith(p)), all = memoryView(rows, gh, 10);
+  assert.equal(out.slice(at("facts: "), at("recurrence: ") < 0 ? at("auto: ") : at("recurrence: ")).join("\n"), ["facts: merged unchanged 1 · edited 0 · closed 0 · open 1", "rules: merged unchanged 2 · edited 0 · closed 1 · open 0",
+    "  ## How to verify: merged unchanged 2 · edited 0 · closed 1 · open 0", "  ## Code rules: merged unchanged 0 · edited 0 · closed 1 · open 0", "answers: accepted 0 · declined 0",
+    "review: held 9 · failed 1 · overrides 0 (merged against a fail 0 · edited or closed against a hold 0) · unreviewed 0"].join("\n"));
+  // without a project: today's lines (C1-02's default); one section per tier: no section line, every line as before
+  assert.equal(all.join("\n"), out.filter(l => !l.startsWith("  ") && !/^(recurrence|auto): /.test(l)).join("\n"));
+  const one = memoryView(rows.filter(r => r.run !== "r2"), gh, 10, "p");
+  assert.ok(!one.some(l => l.startsWith("  ")), "a tier of one section prints none");
+  assert.equal(one.slice(-5, -1).join("\n"), ["facts: merged unchanged 1 · edited 0 · closed 0 · open 1", "rules: merged unchanged 2 · edited 0 · closed 0 · open 0", "answers: accepted 0 · declined 0",
+    "review: held 8 · failed 0 · overrides 0 (merged against a fail 0 · edited or closed against a hold 0) · unreviewed 0"].join("\n"));
+  assert.match(out.at(-1), /^auto: /, "the auto: line stays last");
 });
