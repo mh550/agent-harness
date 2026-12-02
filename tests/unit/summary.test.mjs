@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { answerRow } from "../../lib/memory.mjs";
 import { sameAsCli, mainOf } from "./cli-same.mjs";
-import { parseRunLog, redSuite, redUnpass, failedRecheck, build, report, reviewSummary, laneSpans, conflicts, resolutions, suiteRuns, suiteRunsLine, flakers, flakes, fixRounds, fixRoundsLine, helperHealth, helperLine, helperNote, checksDiff, checksLine, memoryState, memoryView, memoryShown, memoryLine, memoryOverride, graduation } from "../../lib/summary.mjs";
+import { parseRunLog, redSuite, redUnpass, failedRecheck, build, report, reviewSummary, laneSpans, conflicts, resolutions, suiteRuns, suiteRunsLine, flakers, flakes, fixRounds, fixRoundsLine, helperHealth, helperLine, helperNote, checksDiff, checksLine, memoryState, memoryView, memoryShown, memoryLine, memoryOverride, graduation, sectionTally } from "../../lib/summary.mjs";
 
 const fixture = () => JSON.parse(readFileSync(fileURLToPath(new URL("../fixtures/summary-report.json", import.meta.url)), "utf8"));
 // <summary> <prefix> → the report's first line starting with it, and its index
@@ -755,4 +755,123 @@ test("summary.mjs memory: memory-line on a continue's reused PR sums each landed
     rmSync(m); await seg(0, { ops: 2, applied: 2 }); await seg(1, held);   // a segment before R2's review fields
     assert.equal(memoryOverride(row(), "closed"), null, "an old segment's commit is unreviewed");
   } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+// the recurrence measure in harness memory (C1-02): memoryView's last argument and the memory sub-command's ledger reading
+test("summary.mjs memoryView: a recurrence result marks a facts PR's line `· restated: <run> entries.jsonl:<line>` after its state and override, never a rules line, and prints recurrence: after review: and before auto:", () => {
+  const rows = [rv("f1", { held: 1, failed: 1, day: 8 }), { ...rv("f1", { day: 8 }), tier: "rules", rules: 1, sections: ["## Code rules"], url: "https://example.test/pr/f1r" }, rv("f3", { day: 6 }), rv("f4", { day: 5 })];
+  const gh = { [rows[0].url]: ghOf("f1", "merged unchanged"), [rows[1].url]: ghPr("OPEN"), [rows[2].url]: ghOf("f3", "merged edited"), [rows[3].url]: ghOf("f4", "open") };
+  const fact = (run, url, later, hits) => ({ run, url, key: `k ${run}`, text: `t ${run}`, section: "## Gotchas", landed_at: "2026-11-07T14:00:00Z", later, hits });
+  const rec = { facts: [fact("f1", rows[0].url, ["g1", "g2"], [{ run: "g1", line: 3, where: "discovery", kind: "restated" }, { run: "g2", line: 5, where: "dead_end.why", kind: "hit again" }]),
+    fact("f1", rows[0].url, ["g1", "g2"], [{ run: "g1", line: 4, where: "discovery", kind: "quoted" }]), fact("f3", rows[2].url, ["g2"], [{ run: "g2", line: 2, where: "discovery", kind: "restated" }]),
+    fact("f3", rows[2].url, ["g2"], [{ run: "g2", line: 7, where: "discovery", kind: "restated" }])], unread: [], not_landed: 1 };
+  const LINE = "recurrence: facts landed 4 · with a later run 4 · restated later 3 · runs g2 (3), g1 (1) · quoted 1 · not landed 1";
+  const base = memoryView(rows, gh, 10, "p"), out = memoryView(rows, gh, 10, "p", [], "pr", rec), u = r => `https://example.test/pr/${r}`;
+  assert.equal(out.find(l => l.startsWith("f1 · p · facts")), `f1 · p · facts · 2/0/0 · held 1 · failed 1 · ${u("f1")} · merged unchanged · override: merged against a fail · restated: g2 entries.jsonl:5 +1`);
+  assert.equal(out.find(l => l.startsWith("f3 · p · facts")), `f3 · p · facts · 2/0/0 · held 2 · failed 0 · ${u("f3")} · merged edited · override: closed against a hold · restated: g2 entries.jsonl:2 · restated: g2 entries.jsonl:7`);
+  assert.equal(out.find(l => l.startsWith("f1 · p · rules")), base.find(l => l.startsWith("f1 · p · rules")), "a rules line carries no mark");
+  assert.equal(out.find(l => l.startsWith("f4 · ")), base.find(l => l.startsWith("f4 · ")), "a fact that does not recur: no mark");
+  assert.equal(`${out.length} ${out.at(-2)}`, `${base.length + 1} ${LINE}`);
+  assert.match(out.at(-3), /^review: /); assert.match(out.at(-1), /^auto: /);
+  // every other line is today's, byte for byte: the marks stripped, the recurrence: line left out
+  assert.equal(out.filter(l => !l.startsWith("recurrence: ")).map(l => l.replace(/( · restated: .*)$/, "")).join("\n"), base.join("\n"));
+});
+
+test("summary.mjs memoryView: no recurrence: line or mark without a project (review: stays last), for a listing of rules rows alone or of no rows, and none without the argument", () => {
+  const rr = { ...rv("f1"), tier: "rules", rules: 1, sections: ["## Code rules"] }, rec = { facts: [], unread: [], not_landed: 0 };
+  // the measure is a project's (its later runs are the project's): the all-projects listing is today's, review: last
+  const f1 = rv("f1"), one = { facts: [{ run: "f1", url: f1.url, key: "k", text: "t", section: "## Gotchas", landed_at: "2026-11-07T14:00:00Z", later: ["g"], hits: [{ run: "g", line: 2, where: "discovery", kind: "restated" }] }], unread: [], not_landed: 0 };
+  assert.equal(memoryView([f1, rr], {}, 10, "", [], "pr", one).join("\n"), memoryView([f1, rr], {}, 10).join("\n"));
+  assert.match(memoryView([f1], {}, 10, "p", [], "pr", one)[0], / · restated: g entries\.jsonl:2$/);
+  assert.equal(memoryView([rr], {}, 10, "p", [], "pr", rec).join("\n"), memoryView([rr], {}, 10, "p").join("\n"));
+  assert.equal(memoryView([], {}, 10, "", [], "pr", rec).join("\n"), "(none)");
+  assert.equal(memoryView([rr], {}, 10, "none", [], "pr", rec).join("\n"), "(none)");
+  assert.ok(!memoryView([rv("f1")], {}, 10, "p").some(l => l.startsWith("recurrence:")));
+  assert.equal(memoryView([rv("f1")], {}, 10, "p", [], "pr", rec).at(-2), "recurrence: facts landed 0 · with a later run 0 · restated later 0 · runs —");
+});
+
+test("summary.mjs memory: with the ledger directory it reads the shown facts rows' memory-result.json (else memory-ops.json's tier-1 ops), runs.jsonl and the later runs' entries.jsonl; a missing or damaged file is unread, never an error", async () => {
+  const d = mkdtempSync(join(tmpdir(), "memr-")), L = join(d, "ledger"), w = (p, s) => { mkdirSync(join(L, p, ".."), { recursive: true }); writeFileSync(join(L, p), s); };
+  const FA = "the stub's A work sits in work-A.txt at the root", FB = "a check file name may not hold or sit inside another";
+  const u = n => `https://example.test/pr/${n}`, row = (run, n, o = {}) => ({ run, project: "proj", tier: "facts", url: u(n), applied: 1, dropped: 0, proposed: 0, at: `2026-11-0${n}T10:00:00Z`, ...o });
+  const rows = [row("mp", 1), row("mo", 2), row("mu", 3), { ...row("mp", 4), tier: "rules", rules: 1, sections: ["## Code rules"] }, row("mc", 5)];
+  const op = (text, section = "## Gotchas") => ({ op: "add", file: "CLAUDE.md", section, text, from: "entries.jsonl:1" });
+  try {
+    w("memory.jsonl", rows.map(r => JSON.stringify(r)).join("\n") + "\n");
+    w("proj/mp/memory-result.json", JSON.stringify({ applied: [op(`${FA} (mp 2026-11-01)`)], rules: [], proposed: [], dropped: [] }));
+    w("proj/mo/memory-ops.json", JSON.stringify([op(`${FB} (mo 2026-11-02)`), op("run the stub suite before each commit", "## Code rules")]));   // before the follow-up: no memory-result.json
+    w("proj/mu/memory-result.json", "{half");
+    w("proj/mu/memory-ops.json", JSON.stringify([op(`${FB} (mu 2026-11-03)`)]));   // a damaged result is unread, never read from the ops before it
+    w("runs.jsonl", [{ run: "mp", project: "proj", started: "2026-11-01T00:00:00.000Z" }, { run: "mq", project: "proj", started: "2026-11-08T00:00:00.000Z" },
+      { run: "mz", project: "proj", started: "2026-11-09T00:00:00.000Z" }, { run: "mx", project: "other", started: "2026-11-09T00:00:00.000Z" }].map(r => JSON.stringify(r)).join("\n") + "\n{half\n");
+    const e = o => JSON.stringify({ feature: "A", kind: "coding", outcome: "passes", summary: "s", ...o });
+    w("proj/mq/entries.jsonl", ["{half", e({ discoveries: [{ text: `${FA} (mq 2026-11-08)`, affects: ["project"] }] }), e({ dead_ends: [{ tried: FB, why: "w" }] })].join("\n") + "\n");
+    w("proj/mz/entries.jsonl", "{half\n");   // a damaged later run: no entries
+    w("other/mx/entries.jsonl", e({ discoveries: [{ text: `${FA} (mx 2026-11-09)`, affects: ["project"] }] }) + "\n");
+    const ans = join(d, "gh.jsonl"), merged = { ...ghPr("MERGED"), mergedAt: "2026-11-07T14:00:00Z" };
+    writeFileSync(ans, [1, 2, 3, 4].map(n => JSON.stringify({ url: u(n), pr: merged })).join("\n") + "\n" + JSON.stringify({ url: u(5), pr: ghPr("CLOSED") }) + "\n");
+    const args = ["memory", join(L, "memory.jsonl"), ans, "10", "proj", join(d, "none.jsonl"), "pr"];
+    const r = await sameAsCli("summary.mjs", [...args, L]), ls = r.out.split("\n");
+    assert.equal(r.rc, 0);
+    assert.equal(ls.find(l => l.startsWith("mp · proj · facts")), `mp · proj · facts · 1/0/0 · unreviewed · ${u(1)} · merged edited · restated: mq entries.jsonl:2`);
+    assert.equal(ls.find(l => l.startsWith("mo · proj · facts")), `mo · proj · facts · 1/0/0 · unreviewed · ${u(2)} · merged edited · restated: mq entries.jsonl:3`, "memory-ops.json's tier-1 op, its dead end hit again");
+    assert.equal(ls.filter(l => l.startsWith("recurrence: ")).join(), "recurrence: facts landed 2 · with a later run 2 · restated later 2 · runs mq (2) · unread 1 · not landed 1");
+    assert.equal(ls.at(-3), ls.find(l => l.startsWith("recurrence: ")), "before auto:, the last line");
+    // without the ledger argument: today's lines; a missing ledger: every merged row unread, no error
+    const old = (await sameAsCli("summary.mjs", args)).out;
+    assert.equal(r.out.replace(/ · restated: [^\n]*/g, "").replace(/^recurrence: [^\n]*\n/m, ""), old);
+    // without a project the ledger is not read: today's all-projects lines
+    assert.equal((await sameAsCli("summary.mjs", ["memory", join(L, "memory.jsonl"), ans, "10", "", join(d, "none.jsonl"), "pr", L])).out,
+      (await sameAsCli("summary.mjs", ["memory", join(L, "memory.jsonl"), ans, "10", "", join(d, "none.jsonl"), "pr"])).out);
+    const none = await sameAsCli("summary.mjs", [...args, join(d, "no-ledger")]);
+    assert.equal(`${none.rc} ${none.out.split("\n").find(l => l.startsWith("recurrence: "))}`, "0 recurrence: facts landed 0 · with a later run 0 · restated later 0 · runs — · unread 3 · not landed 1");
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test("summary.mjs memory: a run with two facts rows in memory.jsonl (a continue's new PR) is unread on each, never read from its latest memory-result.json", async () => {
+  const d = mkdtempSync(join(tmpdir(), "memr2-")), L = join(d, "ledger"), w = (p, s) => { mkdirSync(join(L, p, ".."), { recursive: true }); writeFileSync(join(L, p), s); };
+  const FY = "the second segment's fact sits in work-B.txt at the root", u = n => `https://example.test/pr/${n}`;
+  const row = (n, at) => ({ run: "mp", project: "proj", tier: "facts", url: u(n), applied: 1, dropped: 0, proposed: 0, at });
+  try {
+    w("memory.jsonl", [row(1, "2026-11-02T10:00:00Z"), row(2, "2026-11-01T10:00:00Z")].map(r => JSON.stringify(r)).join("\n") + "\n");
+    w("proj/mp/memory-result.json", JSON.stringify({ applied: [{ op: "add", file: "CLAUDE.md", section: "## Gotchas", text: `${FY} (mp 2026-11-01)`, from: "entries.jsonl:1" }], rules: [], proposed: [], dropped: [] }));
+    w("runs.jsonl", JSON.stringify({ run: "mq", project: "proj", started: "2026-11-08T00:00:00.000Z" }) + "\n");
+    w("proj/mq/entries.jsonl", JSON.stringify({ feature: "A", kind: "coding", outcome: "passes", summary: "s", discoveries: [{ text: `${FY} (mq 2026-11-08)`, affects: ["project"] }] }) + "\n");
+    const ans = join(d, "gh.jsonl");
+    writeFileSync(ans, JSON.stringify({ url: u(1), pr: { ...ghPr("MERGED"), mergedAt: "2026-11-07T14:00:00Z" } }) + "\n" + JSON.stringify({ url: u(2), pr: ghPr("OPEN") }) + "\n");
+    const line = async n => (await sameAsCli("summary.mjs", ["memory", join(L, "memory.jsonl"), ans, n, "proj", join(d, "none.jsonl"), "pr", L])).out.split("\n").filter(l => /^recurrence: | restated: /.test(l)).join("|");
+    assert.equal(await line("10"), "recurrence: facts landed 0 · with a later run 0 · restated later 0 · runs — · unread 1 · not landed 1");
+    // the other row off the list (--last 1) still makes the shown one unread: memory.jsonl's rows are counted, not the shown
+    assert.equal(await line("1"), "recurrence: facts landed 0 · with a later run 0 · restated later 0 · runs — · unread 1");
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+// acceptance per section (C1-03): sectionTally's lines under a tier line whose rows name two sections or more
+test("summary.mjs sectionTally: a tier's shown rows by section in first-seen order, counted by state as the tier's line, a two-section PR under each, a facts row without sections ## Gotchas and a rules row without —", () => {
+  const r = (tier, state, sections) => ({ run: "x", project: "p", tier, url: "u", state, ...(sections ? { sections } : {}) });
+  const shown = [r("rules", "merged unchanged", ["## How to verify"]), r("rules", "closed", ["## Code rules", "## How to verify"]), r("rules", "merged unchanged", ["## How to verify"]),
+    r("rules", "open", ["## Code rules"]), r("rules", "unknown", ["## Code rules"]), r("facts", "merged edited", ["## Gotchas"]), r("rules", "merged edited")];
+  assert.equal(sectionTally(shown, "rules").join("\n"), ["  ## How to verify: merged unchanged 2 · edited 0 · closed 1 · open 0", "  ## Code rules: merged unchanged 0 · edited 0 · closed 1 · open 1 · unknown 1",
+    "  —: merged unchanged 0 · edited 1 · closed 0 · open 0"].join("\n"));
+  // a facts row with no sections (before the follow-up) or none listed is ## Gotchas; a row without tier is a facts row
+  assert.equal(sectionTally([r("facts", "open"), { ...r(undefined, "closed", []), tier: undefined }, r("facts", "merged edited", ["## Gotchas"])], "facts").join("\n"),
+    "  ## Gotchas: merged unchanged 0 · edited 1 · closed 1 · open 1");
+  assert.equal(sectionTally([], "rules").length, 0);
+});
+
+test("summary.mjs memoryView: with a project, section lines under a tier line whose rows name two sections or more, none under a tier of one section or without a project, the tier, answers: and review: lines unchanged beside them", () => {
+  const rows = [rv("f1", { day: 8 }), { ...rv("r1", { day: 7 }), tier: "rules", rules: 1, sections: ["## How to verify"] }, { ...rv("r2", { day: 6, held: 1, failed: 1 }), tier: "rules", rules: 2, sections: ["## How to verify", "## Code rules"] },
+    { ...rv("r3", { day: 5 }), tier: "rules", rules: 1, sections: ["## How to verify"] }, rv("f2", { day: 4 })];
+  const gh = { [rows[0].url]: ghOf("f1", "merged unchanged"), [rows[1].url]: ghPr("MERGED", "memory: r1: 1 rules"), [rows[2].url]: ghPr("CLOSED"), [rows[3].url]: ghPr("MERGED", "memory: r3: 1 rules"), [rows[4].url]: ghOf("f2", "open") };
+  const out = memoryView(rows, gh, 10, "p"), at = p => out.findIndex(l => l.startsWith(p)), all = memoryView(rows, gh, 10);
+  assert.equal(out.slice(at("facts: "), at("recurrence: ") < 0 ? at("auto: ") : at("recurrence: ")).join("\n"), ["facts: merged unchanged 1 · edited 0 · closed 0 · open 1", "rules: merged unchanged 2 · edited 0 · closed 1 · open 0",
+    "  ## How to verify: merged unchanged 2 · edited 0 · closed 1 · open 0", "  ## Code rules: merged unchanged 0 · edited 0 · closed 1 · open 0", "answers: accepted 0 · declined 0",
+    "review: held 9 · failed 1 · overrides 0 (merged against a fail 0 · edited or closed against a hold 0) · unreviewed 0"].join("\n"));
+  // without a project: today's lines (C1-02's default); one section per tier: no section line, every line as before
+  assert.equal(all.join("\n"), out.filter(l => !l.startsWith("  ") && !/^(recurrence|auto): /.test(l)).join("\n"));
+  const one = memoryView(rows.filter(r => r.run !== "r2"), gh, 10, "p");
+  assert.ok(!one.some(l => l.startsWith("  ")), "a tier of one section prints none");
+  assert.equal(one.slice(-5, -1).join("\n"), ["facts: merged unchanged 1 · edited 0 · closed 0 · open 1", "rules: merged unchanged 2 · edited 0 · closed 0 · open 0", "answers: accepted 0 · declined 0",
+    "review: held 8 · failed 0 · overrides 0 (merged against a fail 0 · edited or closed against a hold 0) · unreviewed 0"].join("\n"));
+  assert.match(out.at(-1), /^auto: /, "the auto: line stays last");
 });

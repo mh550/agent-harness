@@ -2,7 +2,9 @@
 # `harness memory [--last <n>] [<project>]`: the ledger's memory PRs (<ledger>/memory.jsonl, one row per PR: a run's
 # facts PR and its rules PR, each with its tier), newest first, each one's state asked of gh now and never written back;
 # lib/summary.mjs renders them with the review's held and failed and Michael's overrides, one tally line per tier, one of
-# Michael's verdicts and one of the review, and for a project the `auto:` line last (decisions/2026-11-09-memory-graduation). `proposals <run>` lists a
+# Michael's verdicts and one of the review, then for a project with a facts PR shown the `recurrence:` line, each landed fact restated
+# by a later run's entries marked `· restated:` on its PR's line, read from the ledger's run copies and gh's mergedAt above
+# (docs/specs/2026-12-02-memory-recurrence.md), and for a project the `auto:` line last (decisions/2026-11-09-memory-graduation). `proposals <run>` lists a
 # run's numbered rules and proposals (<ledger>/<project>/<run>/memory-result.json); `accept|decline <run>/<n> --why`
 # is Michael's verdict on one, a row of <ledger>/memory-answers.jsonl written under the ledger lock and, with
 # LEDGER_COMMIT=1, one ledger commit of that file (as `harness backlog set`); `decline <run> --why` is the run-level row
@@ -85,4 +87,4 @@ cp "$LEDGER/memory.jsonl" "$rows" 2> /dev/null
 while read -r url; do
   j=$("$GH" pr view "$url" --json state,mergedAt,commits 2> /dev/null < /dev/null) && jq -c --arg u "$url" '{url: $u, pr: .}' <<< "$j" >> "$ans" 2> /dev/null
 done < <(node "$S" memory-urls "$rows" "$n" "$p")
-node "$S" memory "$rows" "$ans" "$n" "$p" "$ANS" "$pol"   # a missing memory-answers.jsonl is no verdicts
+node "$S" memory "$rows" "$ans" "$n" "$p" "$ANS" "$pol" "$LEDGER"   # a missing memory-answers.jsonl is no verdicts; the ledger only read

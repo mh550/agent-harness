@@ -5,7 +5,9 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { answerRow, answersTally, items, main, proposalsView, upsert } from "../../lib/memory.mjs";
+import { answerRow, answersBySection, answersTally, items, main, proposalsView, recurrence, recurrenceLine, restatedMark, upsert } from "../../lib/memory.mjs";
+import { memoryView } from "../../lib/summary.mjs";
+import { factKey } from "../../lib/entries.mjs";
 import { itemKey } from "../../lib/curator.mjs";
 
 const RULE = { op: "add", file: "CLAUDE.md", section: "## Code rules", text: "stub proposal: run the stub suite before each commit", tier: 2, why: "w", from: "entries.jsonl:2", n: 1 };
@@ -116,4 +118,97 @@ test("memory.mjs main: answer with - for <n> writes the run-level row beside the
     assert.equal(rows.map(x => `${x.n}:${x.tier}:${x.key}`).join(), "1:2:" + itemKey(RULE) + ",null:1:null");
     assert.equal(main(["answer", file, res, "proj", "mp", "-", "accepted", "x"], { env: {} }).rc, 1);
   } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+// recurrence (C1-01): a landed fact and the later runs of its project whose entries restate it, by factKey
+const URL = "https://github.com/o/r/pull/7", FACT = "the stub's A work sits in work-A.txt at the root (mp 2026-11-08)";
+const ROW = { run: "mp", project: "proj", tier: "facts", url: URL, applied: 1 };
+const OP = { op: "add", file: "CLAUDE.md", section: "## Gotchas", text: FACT, from: "entries.jsonl:2" };
+const disc = (text, affects = ["project"]) => ({ discoveries: [{ text, affects }] });
+const LATER = [
+  { run: "mq", project: "proj", started: "2026-11-09T08:00:00.000Z", entries: [{ summary: "x" }, null, disc("the stub's A work sits in work-A.txt at the root (mq 2026-11-09)")] },
+  { run: "mr", project: "proj", started: "2026-11-10T08:00:00.000Z", entries: [{ dead_ends: [{ tried: "The stub's `A` work sits in work-A.txt at the root, moved", why: "w" }] },
+    { dead_ends: [{ tried: "t", why: "the stub's A work sits in work-A.txt at the root again" }] }, disc(FACT.replace("(mp", "(ms"), ["C1-02"])] },
+];
+
+test("memory.mjs: recurrence lists a later run's project discovery of the fact's key as restated and its dead ends' tried or why as hit again, each at its entries.jsonl line; a feature-only discovery is no hit", () => {
+  const r = recurrence([ROW], { [URL]: "2026-11-08T10:00:00Z" }, { mp: [OP] }, LATER);
+  assert.equal(r.facts.length, 1);
+  const f = r.facts[0];
+  assert.equal(`${f.run} ${f.url} ${f.key} ${f.text} ${f.section} ${f.landed_at}`, `mp ${URL} ${factKey(FACT)} ${FACT} ## Gotchas 2026-11-08T10:00:00Z`);
+  assert.equal(f.later.join(), "mq,mr");
+  assert.equal(f.hits.map(h => `${h.run}:${h.line}:${h.where}:${h.kind}`).join(), "mq:3:discovery:restated,mr:1:dead_end.tried:hit again,mr:2:dead_end.why:hit again");
+  assert.equal(`${r.unread.length} ${r.not_landed}`, "0 0");
+});
+
+test("memory.mjs: recurrence counts only runs of the project started after mergedAt (parsed dates), never the landing run; an earlier run's stamp is quoted, not recurring; a fact under 40 characters keys with its stamp", () => {
+  const same = disc("the stub's A work sits in work-A.txt at the root (x 2026-11-08)");
+  const runs = [{ run: "mp", project: "proj", started: "2026-11-09T00:00:00.000Z", entries: [same] },   // the landing run, continued
+    { run: "m0", project: "proj", started: "2026-11-08T09:59:59.000Z", entries: [same] },   // before the merge
+    { run: "m1", project: "proj", started: "2026-11-08T10:00:00.000Z", entries: [same] },   // the same instant: never later
+    { run: "m2", project: "proj", entries: [same] },                                         // no started
+    { run: "m3", project: "other", started: "2026-11-09T00:00:00.000Z", entries: [same] }];
+  const none = recurrence([ROW], { [URL]: "2026-11-08T10:00:00Z" }, { mp: [OP] }, runs).facts[0];
+  assert.equal(`${none.later.length} ${none.hits.length}`, "0 0");
+  // where string order and time order disagree: .500Z sorts before Z as text, yet is half a second after the merge
+  const half = recurrence([ROW], { [URL]: "2026-11-08T10:00:00Z" }, { mp: [OP] }, [{ run: "mh", project: "proj", started: "2026-11-08T10:00:00.500Z", entries: [same] }]).facts[0];
+  assert.equal(`${half.later.join()} ${half.hits.length}`, "mh 1");
+  // a copy of the landed line, with mp's stamp, is quoted; the same text with mq's own stamp is restated
+  const q = [{ run: "mq", project: "proj", started: "2026-11-09T08:00:00.000Z", entries: [disc(FACT)] }];
+  const quoted = recurrence([ROW], { [URL]: "2026-11-08T10:00:00Z" }, { mp: [OP] }, q);
+  assert.equal(quoted.facts[0].hits.map(h => h.kind).join(), "quoted");
+  assert.equal(restatedMark(quoted.facts[0]), "");
+  assert.equal(recurrenceLine(quoted), "recurrence: facts landed 1 · with a later run 1 · restated later 0 · runs — · quoted 1");
+  const own = [{ ...q[0], entries: [disc(FACT.replace("(mp", "(mq"))] }];
+  assert.equal(recurrence([ROW], { [URL]: "2026-11-08T10:00:00Z" }, { mp: [OP] }, own).facts[0].hits.map(h => h.kind).join(), "restated");
+  // the default's documented miss: a short fact's key holds its stamp, so its restatement with another stamp is no hit
+  const short = { ...OP, text: "keep it short (mp 2026-11-08)" };
+  const s = recurrence([ROW], { [URL]: "2026-11-08T10:00:00Z" }, { mp: [short] }, [{ ...q[0], entries: [disc("keep it short (mq 2026-11-09)")] }]);
+  assert.equal(`${s.facts[0].later.join()} ${s.facts[0].hits.length}`, "mq 0");
+});
+
+test("memory.mjs: recurrence lists an unreadable row in unread and a PR not merged in not_landed, lands no delete, and lands a merged edited row's op text", () => {
+  const rows = [ROW, { ...ROW, run: "mu", url: `${URL}0` }, { ...ROW, run: "mn", url: `${URL}1` }, { ...ROW, run: "md", url: `${URL}2`, applied: 2 }];
+  const facts = { mp: [OP], mu: null, mn: [OP], md: [{ ...OP, op: "delete", text: undefined, anchor: FACT }, { ...OP, op: "replace", text: "a replaced line that is long enough to key (md 2026-11-08)" }] };
+  const merged = { [URL]: "2026-11-08T10:00:00Z", [`${URL}0`]: "2026-11-08T10:00:00Z", [`${URL}2`]: "2026-11-08T10:00:00Z" };
+  const r = recurrence(rows, merged, facts, LATER);
+  assert.equal(r.facts.map(f => `${f.run}:${f.key}`).join(), `mp:${factKey(FACT)},md:${factKey("a replaced line that is long enough to key")}`);
+  assert.equal(`${r.unread.join()} ${r.not_landed}`, "mu 1");
+  // a count of readable facts that differs from the row's applied is unread, never guessed
+  assert.equal(recurrence([{ ...ROW, applied: 2 }], merged, { mp: [OP] }, LATER).unread.join(), "mp");
+  // an add or replace with no text is no readable fact: its row is unread, its other ops not landed alone
+  assert.equal(recurrence([{ ...ROW, applied: 2 }], merged, { mp: [OP, { ...OP, text: undefined }] }, LATER).unread.join(), "mp");
+  assert.equal(recurrenceLine(r), "recurrence: facts landed 2 · with a later run 2 · restated later 1 · runs mr (2), mq (1) · unread 1 · not landed 1");
+});
+
+test("memory.mjs: recurrenceLine prints runs — with no recurring fact and its optional parts only when not zero; restatedMark names the newest counting hit with +<k>", () => {
+  assert.equal(recurrenceLine(recurrence([], {}, {}, [])), "recurrence: facts landed 0 · with a later run 0 · restated later 0 · runs —");
+  const none = recurrence([ROW], { [URL]: "2026-11-08T10:00:00Z" }, { mp: [OP] }, []);
+  assert.equal(recurrenceLine(none), "recurrence: facts landed 1 · with a later run 0 · restated later 0 · runs —");
+  assert.equal(restatedMark(none.facts[0]), "");
+  const r = recurrence([ROW], { [URL]: "2026-11-08T10:00:00Z" }, { mp: [OP] }, LATER);
+  assert.equal(recurrenceLine(r), "recurrence: facts landed 1 · with a later run 1 · restated later 1 · runs mr (2), mq (1)");
+  assert.equal(restatedMark(r.facts[0]), "restated: mr entries.jsonl:2 +2");
+  assert.equal(restatedMark(recurrence([ROW], { [URL]: "2026-11-08T10:00:00Z" }, { mp: [OP] }, LATER.slice(0, 1)).facts[0]), "restated: mq entries.jsonl:3");
+});
+
+// acceptance per section (C1-03): the answers: tally split by tier word and section, under the answers: line
+test("memory.mjs: answersBySection counts the latest verdict per <run>/<n> by tier word and section, a replaced verdict once, the run-level decline as the facts PR, no line for no answers; memoryView prints them under answers: with a project when they are two or more", () => {
+  const RULE2 = { ...RULE, text: "every check names its behaviour, never its feature id", n: 3 }, R2 = { ...RESULT, rules: [RULE, RULE2] };
+  const a = (r, run, n, verdict) => answerRow(r, { run, project: "proj", n, verdict, why: "x", at: AT }).row;
+  const rows = [a(R2, "mp", 1, "accepted"), a(R2, "mp", 2, "declined"), a(R2, "mp", 3, "declined"), a(R2, "mp", 1, "declined"), a({ ...R2, run: "mo" }, "mo", 1, "accepted"),
+    a(R2, "mp", null, "declined"), a({ ...R2, run: "mx" }, "mx", 1, "declined")];
+  assert.equal(answersBySection(rows, ["mp", "mo"]).join("\n"), ["  proposal · ## Live system: accepted 0 · declined 1", "  rules · ## Code rules: accepted 1 · declined 2", "  the facts PR: declined 1"].join("\n"));
+  assert.equal(answersTally(rows, ["mp", "mo"]), "answers: accepted 1 · declined 4", "the tally line counts what the section lines split");
+  assert.equal(answersBySection(rows).length, 3, "no runs: every run's");
+  assert.equal(answersBySection([], ["mp"]).length, 0);
+  assert.equal(answersBySection(rows, ["mz"]).length, 0);
+  // memoryView: directly under the answers: line; none with no answers
+  const fr = { run: "mp", project: "proj", tier: "facts", url: "u1", applied: 1, dropped: 0, proposed: 1, at: "1" }, out = memoryView([fr], {}, 10, "proj", rows);
+  const i = out.findIndex(l => l.startsWith("answers: "));
+  assert.equal(out.slice(i, i + 4).join("\n"), ["answers: accepted 0 · declined 4", "  proposal · ## Live system: accepted 0 · declined 1", "  rules · ## Code rules: accepted 0 · declined 2", "  the facts PR: declined 1"].join("\n"));
+  assert.match(out[i + 4], /^review: /);
+  assert.ok(!memoryView([fr], {}, 10, "proj").some(l => l.startsWith("  ")), "no answers: no section line");
+  assert.ok(!memoryView([fr], {}, 10, "", rows).some(l => l.startsWith("  ")), "no project: today's lines (C1-02's default)");
+  assert.ok(!memoryView([fr], {}, 10, "proj", rows.slice(0, 1)).some(l => l.startsWith("  ")), "one tier and section: it would repeat the answers: line");
 });
