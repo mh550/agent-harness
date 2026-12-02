@@ -68,6 +68,7 @@ ask: 20 summaries of 20 distinct lists start node once
 ask: each of the 20 answers is the spawn's bytes (cmp, the trailing newline included), and its exit code
 backlog due: dueLines gives the evidence, the queue-add step for a spec file, a spec-first step otherwise, the lapse before next; nothing for no due row
 backlog due: the due and note-due sub-commands print the lines and the note with them, nothing and the note unchanged when none is due or there is no store
+backlog due: withDue holds a due line only under Needs Michael and only as computed save its lapse; a reworded or moved one is put back first
 backlog due: withDue puts a missing line first under Needs Michael, replaces a lone Nothing., adds the section before the next session's or at the end; a note holding them, or none due, byte for byte
 backlog evaluate: evalNotes gives one is-due line per new item, then the count line with (new) and the no-value suffix; 0 read · 0 due for none
 backlog evaluate: in 2 of 3 over the ten readings since the fast gate comes due at the 0.33 run, one run meeting stays quiet, a run with no value is passed and named
@@ -82,6 +83,7 @@ backlog list: a triggered row prints its trigger then not read yet, last read (i
 backlog list: due rows first, the oldest due first, the rest in today's order; untriggered rows without a note print today's lines; ' · untriggered' only on a proposed row with a note
 backlog list: past --max-bytes every row keeps its id and status, full lines first
 backlog list: proposed first, then more runs_seen first within a status
+backlog list: the JSONL listing gives a triggered row's trigger and state in words, a row without one its stored bytes; a reading names at most the five newest runs with no value
 backlog merge: a known id adds its run to runs_seen once, status unchanged
 backlog merge: a new id becomes one proposed row first seen in its run
 backlog merge: a title's newlines and control characters fold to one space, at most 200 characters

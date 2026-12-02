@@ -33,7 +33,8 @@ test("backlog trigger: validateTrigger refuses a measure outside the six, a shar
   assert.match(why(T({ since: "2026-13-40" })), /since 2026-13-40/);
   for (const t of [T({ op: ">" }), T({ bound: -1 }), T({ bound: "0.2" }), T({ window: { kind: "in", k: 1, n: 21 } }),
     T({ window: { kind: "in", k: 1 } }), T({ window: { kind: "in", k: 1, n: 2, min: 1 } }), T({ window: { kind: "over", n: 5, min: 0 } }), T({ window: { kind: "constructor", k: 1, n: 2 } }),
-    T({ project: "a b" }), T({ extra: 1 })]) why(t);
+    T({ project: "a b" }), T({ extra: 1 }), T({ bound: 0.33333 })]) why(t);
+  assert.equal(why(T({ bound: 0.20001 })), "bound 0.20001 has more than four decimals (values are compared at four)");
   const v = validateTrigger(T(), "2026-12-02");
   assert.equal(JSON.stringify(v), JSON.stringify({ ok: true, trigger: { measure: "full_suite_runs_per_session", op: "above", bound: 0.2,
     window: { kind: "in", k: 2, n: 3 }, project: null, since: "2026-12-02", set: "2026-12-02" } }));
@@ -238,6 +239,12 @@ test("backlog evaluate: the sub-command prints 0 read · 0 due and leaves the st
   const bytes = readFileSync(st, "utf8");
   assert.equal(ev().out, "backlog triggers: 1 read · 1 due · no value this run: bb-once\n");
   assert.equal(readFileSync(st, "utf8"), bytes, "unchanged: not rewritten");
+  // a run's line twice in runs.jsonl (ledger-line replaces it; a hand edit might not) is read once, the last
+  const twice = { ...row, trigger: validateTrigger(T({ measure: "first_attempt_pass_rate", op: "at-least", bound: 0.5, window: { kind: "in", k: 2, n: 2 }, since: "2026-11-01" }), "2026-11-01").trigger };
+  writeFileSync(st, formatRows([twice]));
+  writeFileSync(runs, [0.9, 0.75].map(v => JSON.stringify({ run: "r1", project: "p", started: "2026-12-01T10:00:00.000Z", first_attempt_pass_rate: v })).join("\n") + "\n");
+  assert.equal(ev().out, "backlog triggers: 1 read · 0 due\n", "one run, not two");
+  assert.equal(JSON.stringify(parseRows(readFileSync(st, "utf8"))[0].read.runs.map(x => [x.run, x.value])), '[["r1",0.75]]');
   // a ledger line naming a project or run of dots never reaches outside the ledger dir
   // (the ledger dir is dir/L here: <L>/../. is dir itself, where a summary that would meet the trigger waits)
   writeFileSync(join(dir, "summary.json"), JSON.stringify(SUM({ suite_runs: { sessions: 1, full: 1 } })));
@@ -305,6 +312,22 @@ test("backlog list: a triggered row prints its trigger then not read yet, last r
   assert.ok(cut.slice(1).every(l => !l.endsWith(" · due")));
 });
 
+test("backlog list: the JSONL listing gives a triggered row's trigger and state in words, a row without one its stored bytes; a reading names at most the five newest runs with no value", () => {
+  const P = T({ measure: "fix_rounds_unfixed_share", op: "at-least", bound: 0.3, window: { kind: "over", n: 20, min: 5 }, since: "2026-11-05" });
+  const none = Array.from({ length: 25 }, (_, i) => RUN(`2026-11-${String(6 + i).padStart(2, "0")}`, measuresOf(LROW(), SUM({ fix_rounds: { opened: 0, fixed: 0 } }))));
+  const sparse = evaluate([ROW(P)], none, { run: "x", date: "2026-12-01" }).rows[0];
+  assert.equal(sparse.read.no_value.join(), none.slice(-5).map(r => r.run).join(), "the five newest, not all 25");
+  const dir = mkdtempSync(join(tmpdir(), "bk-")), st = join(dir, "s.jsonl"), rows = [...FOUR, DUE, sparse];
+  writeFileSync(st, formatRows(rows));
+  const out = execFileSync("node", [BIN, "list", st, "--jsonl"], { encoding: "utf8" }).split("\n").filter(Boolean);
+  assert.equal(out.length, 6);
+  const due = JSON.parse(out[0]);
+  assert.deepEqual([due.id, due.trigger, due.state, "read" in due, "due" in due], ["suite-time-budget", triggerText(STB), `due since 2026-11-07 (agent-harness-2026-11-07-2): ${DUEW} · ${LAPSE}`, false, false]);
+  assert.ok(Buffer.byteLength(out[0]) < 1000, `a due row's listing is short: ${Buffer.byteLength(out[0])}`);
+  assert.equal(JSON.parse(out.find(l => l.includes("x: thin"))).state, "last read x: thin (0 of the 5 needed)");
+  assert.equal(out.filter(l => !l.includes('"trigger"')).map(l => `${l}\n`).join(""), formatRows(orderRows(FOUR)), "untriggered rows: their stored bytes");
+});
+
 const HOME = "/h/agent-harness", isFile = s => s === "docs/specs/x.md";
 test("backlog due: dueLines gives the evidence, the queue-add step for a spec file, a spec-first step otherwise, the lapse before next; nothing for no due row", () => {
   assert.deepEqual(dueLines(FOUR, { home: HOME, specIsFile: isFile }), []);
@@ -338,6 +361,18 @@ test("backlog due: withDue puts a missing line first under Needs Michael, replac
   assert.equal(noteWithDue(crlf, [A]), crlf, "a CRLF line is held");
   const older = has.replace(A, "- Due: **a** (t) · w · met at r, d: e · no longer met (r2: x) · next: x");
   assert.equal(noteWithDue(older, [A]), older, "the session's copy from before a run's end reread the row is held");
+});
+
+test("backlog due: withDue holds a due line only under Needs Michael and only as computed save its lapse; a reworded or moved one is put back first", () => {
+  const A = "- Due: **a** (t) · w · met at r, d: e · next: x";
+  const moved = "## Headline\nh\n\n## Needs Michael\nNothing.\n\n## For the next interactive session\n- Due: **a** (maybe later, not important)\n";
+  assert.equal(noteWithDue(moved, [A]), moved.replace("Nothing.", A), "a reworded line elsewhere is not held");
+  const verbatimElsewhere = "## Needs Michael\nNothing.\n\n## For the next interactive session\n" + A + "\n";
+  assert.equal(noteWithDue(verbatimElsewhere, [A]), verbatimElsewhere.replace("Nothing.", A), "the line outside Needs Michael is not held");
+  const reworded = "## Needs Michael\n- Due: **a** (t) · w · met at r, d: e · next: later maybe\n";
+  assert.equal(noteWithDue(reworded, [A]), `## Needs Michael\n${A}\n- Due: **a** (t) · w · met at r, d: e · next: later maybe\n`, "a reworded next step is not held");
+  const lapsed = "- Due: **a** (t) · w · met at r, d: e · no longer met (r2: 0 of 3 met: r (0 of 4)) · next: x";
+  assert.equal(noteWithDue(`## Needs Michael\n${A}\n`, [lapsed]), `## Needs Michael\n${A}\n`, "a copy from before the lapse is held");
 });
 
 test("backlog due: the due and note-due sub-commands print the lines and the note with them, nothing and the note unchanged when none is due or there is no store", () => {

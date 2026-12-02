@@ -54,11 +54,15 @@ what is due; no new session, `gh` call or notification; a row without a trigger 
   trigger, a run's `summary.json` copy only for a run in a trigger's scope whose measure comes from the copy, and
   rewrites the store only when a row changed. No session, `gh` call or notification.
 - **A run with no value is neither meeting nor not meeting**: the window is the last `n` runs *that have a value*,
-  reaching past a run without one, which the reading names (`no_value`). A window of fewer than `k` valued runs is
+  reaching past a run without one, which the reading names (`no_value`, the five newest: a sparse measure's row stays
+  bounded however long its scope grows; T1-04). A run's ledger line is read once, its last (`ledger-line` replaces a
+  continued run's; a duplicated line by hand is not counted twice; T1-04). A window of fewer than `k` valued runs is
   not met; a pooled window whose denominator (rounds opened, or runs pooled for a count) is under `min` is thin, not
   met.
 - **A value is rounded to four decimals before it is compared** (*default*): no floating-point edge at a bound such as
-  0.2; the stored readings hold the same four decimals.
+  0.2; the stored readings hold the same four decimals. **A bound has at most four decimals** (*default*, T1-04):
+  `bound 0.20001 has more than four decimals (values are compared at four)`, so a rounded value never misses a finer
+  bound (1/3 against `at-least 0.33333`).
 - **`due` stays** (*default*): written once, with the run and window that met it, and never removed or rewritten by a
   later evaluation; it goes when Michael sets a new trigger or clears it. `read.met` false beside it is how the
   listing will say `no longer met` (T1-03).
@@ -94,8 +98,16 @@ what is due; no new session, `gh` call or notification; a row without a trigger 
   *Needs Michael* (copy the lines first, exactly); `withDue` (`backlog.mjs note-due`, run by `lib/debrief.sh` after the
   `CONTINUE:` pass) puts any line the note does not hold first under `## Needs Michael`, replacing a lone
   `Nothing.`, or adds the section; runner.log says how many it put in. A note that holds them is left byte for byte.
-  A line counts as held verbatim or by its `- Due: **<id>** (` start: a run that ends while the session writes
-  rereads the row, and its `no longer met` text may change from the copy the session made, which is not doubled.
+  A line counts as held only **under `## Needs Michael` and as computed, save its `· no longer met (…)` part**
+  (T1-04): a run that ends while the session writes rereads the row, and only that part may change from the copy
+  the session made, which is not doubled. A line reworded, or moved to another section, is not held: the computed
+  one goes in first (T1-03 had held any line with the `- Due: **<id>** (` start anywhere in the note, which let a
+  session reword the evidence and move it out of *Needs Michael*, the notification then at default priority).
+- **The debrief's context lists a triggered row in words** (*default*, T1-04): `list --jsonl` gives a row with a
+  trigger as its stored keys without `trigger`, `read` and `due`, then `trigger` (in words) and `state` (the text
+  line's `not read yet` · `last read …` · `due since …`), so a due row's stored runs (up to 20 in each of `read` and
+  `due`, ~3.5 kB) do not crowd the rows without a trigger out of the 6000-byte cap. A row without a trigger is its
+  stored bytes, as before.
 - **High priority by the existing rule** (*default*): a due line makes *Needs Michael* non-empty, so the debrief's one
   notification is high while an item is due and `proposed`; the priority code is unchanged, and moving the item ends it.
 
@@ -126,3 +138,6 @@ what is due; no new session, `gh` call or notification; a row without a trigger 
   *Needs Michael* (invariant 2).
 - **Reading past runs by default** (`since` before the day it is set). The deferral judged the runs so far; reaching
   back would make a trigger due the moment it is set on the evidence it was deferred on.
+
+Updated in place 2026-12-02: the T1-04 review's fixes (`no_value` the five newest, a run's last ledger line, a bound
+of at most four decimals, the JSONL listing in words, a due line held only under Needs Michael as computed); docs/plans/2026-12-02-T1-review.md.

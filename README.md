@@ -468,7 +468,7 @@ deferral nothing will ever check, so give it a trigger or decide it.
 
 **A due item reaches you through the debrief.** Its context carries `## Due backlog items` (computed by the harness)
 and the note's **Needs Michael** starts with one `- Due: **<id>** …` line per item, with the evidence and the next
-step; bash puts back any line the session left out, and the notification is high priority while an item is due and
+step; bash puts back first any line the session left out of Needs Michael or reworded, and the notification is high priority while an item is due and
 `proposed`. What to do with one: when its `spec` names a spec file, paste the line's `harness queue add … --spec …`
 then `harness backlog set <id> queued`; otherwise write the spec first, then `harness backlog set <id> specced --spec
 <path>`. If the data says it no longer matters, `harness backlog set <id> dropped --note "<why>"`. Moving it out of
