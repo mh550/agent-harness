@@ -21,3 +21,6 @@
 - 2026-12-02 02:21 · C1-04: a project fact is 193 characters, over 160
 - 2026-12-02 02:21 · C1-04: 2 question(s) for Michael recorded (harness needs)
 - 2026-12-02 02:21 · C1-04 · claude-opus-5-5 · passes=true · 15 min · 4/4 passing
+- 2026-12-02 02:21 · merged main into harness-lane/agent-harness-2026-12-02/C1
+- 2026-12-02 02:21 · verify C1: suite cache cleared; the suite runs in full on the verified tree
+- 2026-12-02 02:34 · context.md for C1: 14300 bytes
