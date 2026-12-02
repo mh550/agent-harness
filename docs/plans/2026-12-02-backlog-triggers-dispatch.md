@@ -5,8 +5,9 @@ condition is free text in a note of the retro backlog (`ledger/retro-backlog.jso
 evaluates it, and the backlog's one signal (`seen <n>`, the retros that ever named the item) never falls. When this
 effort is done, a deferred item carries its condition as data, the driver evaluates it at every run's end from numbers
 the ledger already holds, and an item whose condition is met is marked due and put first in the debrief with the
-command to paste. Shown by: a real run's `harness-log.md` carrying the evaluation's note, and the two items deferred
-on 2026-12-02 (`fix-triage`, `suite-time-budget`) each carrying a trigger the harness reads.
+command to paste. Shown by: `harness backlog` carrying a real run's reading (`last read <run>: …`) on a seeded item,
+and the two items deferred on 2026-12-02 (`fix-triage`, `suite-time-budget`) each carrying a trigger the harness
+reads. (Reworded 2026-12-02 by Decision 5 (a): the evaluation's `harness-log.md` note lives on the record branch only.)
 
 **Sources.** The test suite redesign's dispatch list (`docs/plans/2026-11-03-test-suite-redesign-dispatch.md`),
 Decision 49: the finding and the options Michael chose from. `journal/decisions/2026-10-26-retro-backlog.md`: why the
@@ -25,7 +26,7 @@ cd ~/projects/agent-harness && claude --model claude-fable-5-1 "/supervise docs/
 |---|---|---|---|---|---|
 | 1 | the spec: what a trigger is, where it is evaluated and how a due item reaches Michael, with the before column read by hand | `claude` session, docs only | – | done 2026-12-02 | PR #207 (`specs: backlog triggers`, merged 16:56 UTC, 36 min after the command was given against 1 to 2 h expected: held). One milestone (T1), four features with the review (T1-04) last, `check_budget` 24 (18 unit tests, 5 stub checks, 1 spare), 13 defaults marked, the three invariants stated, checks written first for each building feature, falsifiers, the PR body carrying the build's command. The before column replayed by the supervisor from the 22 run records on main: run for run the spec's table. `suite-time-budget` (above 0.2 in 2 of the last 3 runs): not met today, 0 of 3 (held); met at 3 of the 8 windows since the fast gate (the list guessed none or one: a guess, not a check). `fix-triage` (30 % of rounds pooled, floor 5): not met anywhere, 0 of 0 (held). The spec's finding 6 (the evaluation's note never reaches main) is Decision 5. |
 | 2 | the build: the trigger on the backlog row, the driver's evaluation, the debrief's due section | harness run, one milestone | the spec (1) merged; no run of this repo alive | done 2026-12-02 | run `agent-harness-2026-12-02-2` (queued by Michael; 4/4 passing; the milestone T1 merged by PR #210 and the record by PR #211, both at 17:55 local; $22.12 against $15 to $30 expected and 1.96 h wall against 2 to 3 h: both held). Checks +20 against a budget of 24: held. The decision file (`journal/decisions/2026-12-02-backlog-triggers.md`) records every default the spec marks and three beyond it, none against the spec (Decision 6). The diff of `prompts/debrief.md` and `lib/debrief.sh` adds the one paragraph, the bash guard and one header comment line, no other section's text: held. The run's own `harness-log.md` carries no evaluation line, as expected: it ran under the driver from before the build. The T1 review (Opus, `docs/plans/2026-12-02-T1-review.md`) found 0 Critical and 2 Important (a sparse trigger's reading grew with every run and pushed rows without a trigger out of the debrief's 6000-byte context; a due line the session reworded or moved out of *Needs Michael* counted as held), both fixed in the run with a unit test each; 7 Minor: 2 fixed, 1 applied, 4 left with reasons. Predictions checkable before the seed: 12 rows gain ` · untriggered` and the other 17 print byte for byte the old line (held: the supervisor's diff of `harness backlog` before and after `harness sync`); the evaluation's median 0.038 s on a 50-run ledger against under 0.3 s (held: the review's five timings); 0 sessions, `gh` calls and notifications added (held: the review's grep and the unit tests). |
-| 3 | the seed: the two deferred items given their triggers, and the first real evaluation read | Michael, then the supervisor | the build (2) merged and the live checkout level with it | ready 2026-12-02 (the build is on main and the supervisor leveled the live checkout with `harness sync`: pulled 29 commits, pushed 2 ledger commits; the seed's two commands checked against the `harness backlog trigger` usage the build ships: they match) | – |
+| 3 | the seed: the two deferred items given their triggers, and the first real evaluation read | Michael, then the supervisor | the build (2) merged and the live checkout level with it | seeded 2026-12-02; waits on the next run of any project for the first reading | Michael pasted the seed command at about 18:30 local and the listing back. Against the expectation: each command printed `backlog: <id> trigger: <in words>` (held); both rows carry `trigger …` and `not read yet` (held); the rows ending ` · untriggered` fell from 12 to 10 (held); `suite-time-budget` sits where it sat before the build, first by `seen 12` under today's order, not as due (the expectation's "neither is first" was loose: the check is that neither moved); `fix-triage` in its old place. `suite-time-budget`'s trigger reads "agent-harness's runs since 2026-12-02", `fix-triage`'s "every project's runs since 2026-11-05": the spec's seed. Still to read: the next run's `last read <run>` on both items, and the next debrief's *Needs Michael* (no due section expected). |
 | 4 | the read-only mode of the CLI: with `HARNESS_READONLY=1`, `bin/harness` refuses every verb that writes, starts or answers, so "a session may run any `harness` command that only lists or shows" (`decisions/2026-12-02-harness-commands-by-effect`) is enforced by the tool and not only by prose | `claude` spec session, docs only; then a harness run whose row this list's supervisor adds when the spec lands | the build (2) merged, since both change `bin/harness` | ready 2026-12-02 (its need is met; a docs-only spec session, so by the rules it may run beside the seed) | added 2026-12-02 by the test suite redesign's supervisor at Michael's ask (that list's Decision 48), as that list closed |
 
 ## Decisions (Michael's)
@@ -33,8 +34,27 @@ cd ~/projects/agent-harness && claude --model claude-fable-5-1 "/supervise docs/
 1. **Open** · May a due item ever start its own work (the harness queueing the item's spec session), or does due
    always end in a command Michael pastes? · waits on it: nothing now; the spec builds the second · options: (a) due
    is announced, Michael pastes; revisit once due has been right three times; (b) the harness queues docs-only spec
-   sessions for due items · recommended: (a).
-2. **Open** · The deferral rule ("an item is deferred only with a trigger the ledger can compute, or its counter is
+   sessions for due items · recommended: (a). · **The breakdown Michael asked for (2026-12-02, session 2):**
+   (a) *announce only, as built*: the debrief's *Needs Michael* opens with the due line and the command; costs one
+   paste per due item; a wrong due mark costs nothing but a read; the effort's rule "no new session" and the
+   debrief's shape stay as they are. Its weakness is the one the effort set out to fix, a step that waits on Michael,
+   but now the step is a paste in front of him, not a memory. (b) *the harness queues the item's spec session*: the
+   debrief already queues work by itself (its `CONTINUE:` lines become `harness queue add --continue` runs), so the
+   path exists, but the queue holds harness runs, not `claude` sessions, so a due item's spec would be written by a
+   docs-only harness run (about $5 and 30 min, going by piece 1's spec session) that Michael reads anyway before he
+   queues the build; it saves him the one paste and spends a run on every due mark, right or wrong, while the bound
+   and window are untested on real runs (the spec's Predictions make the wrong-mark rate a thing to measure over the
+   next ten runs); it also rewrites the effort's rule and a line of `prompts/debrief.md` so a model may start a
+   session from a computed line. (c) *a middle: a needs card beside the debrief line*: due also opens a card, so
+   `harness status`'s NEEDS YOU count and `harness needs` show it between debriefs, not only the debrief's note;
+   still no session; a small build (one more `backlog.mjs` caller in `ledger()`). Recommended: (a) now, (c) worth a
+   row if a due item is ever missed between debriefs, (b) only after due has been right three times and a spec says
+   how a wrong mark is undone (the queued run stopped, the backlog row moved back).
+2. **Decided 2026-12-02** (Michael: *"2, 5, and 6: go with your recommended choice"*; the recommendation in that
+   session's report: keep the mark and judge it after the seed has sat in the listing a few debriefs) · (b) stands as
+   built: ` · untriggered` marks a `proposed` row with a note and no trigger, 10 rows after the seed; judged again at
+   the effort's end, when the supervisor also drafts (a), the one line for the supervise skill and one for this
+   repo's `CLAUDE.md`, for Michael to place or decline. · *The question as it was:* The deferral rule ("an item is deferred only with a trigger the ledger can compute, or its counter is
    built at the deferral") is a rule of how to work, so its home is Michael's files. · waits on it: nothing in the
    build · options: (a) one line in the supervise skill and one in this repo's `CLAUDE.md` *Where things go*, drafted
    by the supervisor at the effort's end for Michael to place; (b) no written rule: `harness backlog`'s listing
@@ -55,7 +75,10 @@ cd ~/projects/agent-harness && claude --model claude-fable-5-1 "/supervise docs/
    judging the notes.
 4. **Decided 2026-12-02** · This effort has its own short list rather than a row in the redesign's list, which closes
    (the redesign list's Decision 43 (a)).
-5. **Open** · Where the evaluation's trace is read. This list's *Done when* and piece 3 read "a real run's
+5. **Decided 2026-12-02** (Michael: *"2, 5, and 6: go with your recommended choice"*) · (a): the goal's "shown by",
+   *Done when* and piece 3's checks now read the evaluation in `harness backlog`'s `last read <run>` for a real run,
+   and the `backlog triggers: <r> read · <d> due` line on the run's record branch while it exists; reworded in the
+   same session. · *The question as it was:* Where the evaluation's trace is read. This list's *Done when* and piece 3 read "a real run's
    `harness-log.md` carries the evaluation's note" and "on main". The spec's finding 6: the driver's ledger step runs
    after the run's record PR has merged, so a note written there lands on the record branch (`harness/<run>`, until
    `harness gc`) and in `run.log`, never in the record on main (19 of the 22 records on main hold no backlog note for
@@ -70,7 +93,8 @@ cd ~/projects/agent-harness && claude --model claude-fable-5-1 "/supervise docs/
    option (a)'s "while it exists" is an hour or so in practice and the trace that lasts is `last read <run>` alone;
    the spec's *After the run* section asks the supervisor for the same rewording. Still recommended: (a).
 
-6. **Open** · Three defaults the build took that the spec does not name (the run asked about each in its entries):
+6. **Decided 2026-12-02** (Michael: *"2, 5, and 6: go with your recommended choice"*) · (a): all three stay as
+   built. · *The question as it was:* Three defaults the build took that the spec does not name (the run asked about each in its entries):
    (i) `import` carries a trigger onto a row of any status, where `harness backlog trigger` refuses one on a row that
    is not `proposed` (a re-imported export keeps its history; the evaluation reads `proposed` rows only, so nothing
    reads the trigger there); (ii) a trigger's bound may have at most four decimals, since values are compared at four
@@ -116,8 +140,9 @@ cd ~/projects/agent-harness && claude --model claude-fable-5-1 "/supervise docs/
   not from the run's own state, so it reads the same from any run of any project.
 - **When a check misses:** the supervisor says what missed and writes a follow-up piece (measure again, or a fix);
   whether it runs is Michael's.
-- **Done when:** every row is done, a real run's `harness-log.md` carries the evaluation's note, and Decisions 1 and
-  2 are answered.
+- **Done when:** every row is done, `harness backlog` carries a real run's reading (`last read <run>: …`) on a seeded
+  item (and that run's record branch, while it exists, holds the `backlog triggers: <r> read · <d> due` line), and
+  Decisions 1 and 2 are answered. (Reworded 2026-12-02 by Decision 5 (a); Decision 2 was answered the same day.)
 
 ## Pieces
 
@@ -193,11 +218,15 @@ cd ~/projects/agent-harness && harness queue add ~/projects/agent-harness --spec
 
 **What and why.** Michael gives the two deferred items their triggers with the command the build added, and the
 supervisor reads the first real evaluation.
-**Produces.** `harness backlog` listing `fix-triage` and `suite-time-budget` each with its trigger, neither due; the
-next run's `harness-log.md` (any project) carrying the evaluation's line.
+**Produces.** `harness backlog` listing `fix-triage` and `suite-time-budget` each with its trigger, neither due; after
+the next run of any project, the same listing carrying `last read <run>: …` on both items (the evaluation's own line,
+`backlog triggers: 2 read · 0 due`, is on that run's record branch and in its `run.log`, not on main: Decision 5).
 **The supervisor checks.** Michael's paste of the listing against the spec's before column (neither item due today);
-after the next run of any project, that run's `harness-log.md` on main for the line saying how many triggers were
-read and how many are due; the next debrief's note for the due section (or its absence when none is due).
+after the next run of any project, `harness backlog` for `last read <run>: …` on both items (`suite-time-budget`: no
+reading unless the run is this repo's, since its trigger is scoped to agent-harness; `fix-triage`: `thin (0 of the 5
+needed)` unless fix rounds opened), and the `backlog triggers: 2 read · 0 due` line in that run's `harness-log.md` on
+its record branch (`origin/harness/<run>`) while the branch exists; the next debrief's note for the due section (or
+its absence when none is due). Reworded 2026-12-02 by Decision 5 (a).
 **Takes.** Two commands, a minute; the first real evaluation comes with the next run, whenever that is.
 
 The commands, in the form the spec's *After the run* section gives, checked on 2026-12-02 by the supervisor against
@@ -211,8 +240,9 @@ cd ~/projects/agent-harness && harness sync && harness backlog trigger suite-tim
 ```
 
 Expected: each command prints `backlog: <id> trigger: <the trigger in words>`; in the listing both rows carry
-`trigger …` and `not read yet` (the build evaluates only at a run's end, never at set time), neither is first in the
-list, and the rows ending ` · untriggered` fall from 12 to 10.
+`trigger …` and `not read yet` (the build evaluates only at a run's end, never at set time), neither has moved from
+its place under today's order (`suite-time-budget` was already first, by `seen 12`), and the rows ending
+` · untriggered` fall from 12 to 10. Read 2026-12-02: all held.
 
 ### 4 · The read-only mode
 
@@ -275,6 +305,13 @@ EOF
 
 ## Log
 
+- **2026-12-02** (the supervisor, session 2, continued). Michael answered Decisions 2, 5 and 6 with the recommended
+  options and asked for Decision 1's breakdown (written into the decision: announce only, the harness queues a spec
+  run, or a needs card beside the debrief line; (a) still recommended). Decision 5 (a) applied: the goal's "shown
+  by", *Done when* and piece 3's *Produces* and checks now read the trace in `harness backlog`'s `last read <run>`.
+  The seed (piece 3) was pasted by Michael and its listing read: both triggers set in words, both `not read yet`,
+  untriggered 12 to 10, neither row moved; the piece waits on the next run of any project for the first reading. The
+  read-only spec session (piece 4) is his to start. Box: RUNNING 0, QUEUED 0, runner off.
 - **2026-12-02** (the supervisor, session 2). The build (piece 2) is done: run `agent-harness-2026-12-02-2`, which
   Michael queued, ended done at 17:55 (4/4, T1 merged by PR #210, the record by PR #211; $22.12 and 1.96 h against
   $15 to $30 and 2 to 3 h: held). Its block's checks all held: +20 checks against 24; every spec default recorded and
