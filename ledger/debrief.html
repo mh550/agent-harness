@@ -27,45 +27,43 @@ dd{margin:0;font-variant-numeric:tabular-nums;font-size:14px}.open{margin:12px 0
 code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--line) 60%,transparent);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
 pre{font:12.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;overflow-x:auto}</style></head>
 <body><main>
-<h1>Debrief · 2026-12-02 02:57</h1>
-<p class="sub">1 run · page built 2026-12-02 07:57 UTC from each run's summary.json and the debrief note</p>
-<section class="headline"><p>agent-harness: milestone C1 (the memory recurrence measure) is merged to main as PR #200. All 4 features passed, and the record PR #201 is also merged.</p></section>
+<h1>Debrief · 2026-12-02 17:56</h1>
+<p class="sub">1 run · page built 2026-12-02 22:56 UTC from each run's summary.json and the debrief note</p>
+<section class="headline"><p>Landed on main: agent-harness milestone T1 (backlog triggers), 4/4 features, merged in PR #210 and the record PR #211. Nothing is blocked or waiting on you.</p></section>
 <section class="cards"><article class="card">
-  <header><h3>agent-harness-2026-12-02</h3><span class="proj">agent-harness</span><span class="pill good">done</span></header>
+  <header><h3>agent-harness-2026-12-02-2</h3><span class="proj">agent-harness</span><span class="pill good">done</span></header>
   <div class="big"><b>4/4 passing</b><span>4 verified · 4 merged</span></div>
-  <ul class="milestones"><li class="ms merged" title="C1: 4/4 passing, merged">C1</li></ul>
-  <dl><div><dt>Spend</dt><dd>$17.51</dd></div><div><dt>Per feature</dt><dd>$4.38</dd></div>
-  <div><dt>Wall</dt><dd>2.06 h</dd></div><div><dt>Tests</dt><dd>2049 → 2061</dd></div></dl>
+  <ul class="milestones"><li class="ms merged" title="T1: 4/4 passing, merged">T1</li></ul>
+  <dl><div><dt>Spend</dt><dd>$22.12</dd></div><div><dt>Per feature</dt><dd>$5.53</dd></div>
+  <div><dt>Wall</dt><dd>1.96 h</dd></div><div><dt>Tests</dt><dd>2061 → 2081</dd></div></dl>
   
 </article></section>
-<section class="note"><p><em>runs since 2026-11-17 18:49:49: agent-harness-2026-12-02 · claude-sonnet-5-5, $0.1250256 · context: /home/mh550/.local/state/harness/debrief/2026-12-02-025740/context.md</em></p>
-<p>Nothing is blocked. Michael has no open questions or needs cards.<br>Spend was $17.51 against an open usage window: five_hour 35% (resets Wed 05:30), seven_day 9%.</p>
+<section class="note"><p><em>runs since 2026-12-02 02:57:40: agent-harness-2026-12-02-2 · claude-sonnet-5-5, $0.1380236 · context: /home/mh550/.local/state/harness/debrief/2026-12-02-175555/context.md</em></p>
+<p>Spend $22.12 ($5.53 per feature), tests 2061 → 2081. The usage window is open (five_hour 35%, resets Wed 20:30; seven_day 18%, resets Sun 17:00).</p>
 <h3>Runs</h3>
-<h4>agent-harness-2026-12-02 (agent-harness) · done</h4>
+<h4>agent-harness-2026-12-02-2 (agent-harness) · done</h4>
 <ul>
-<li>Features 4/4 passing, all on the first attempt. C1 was verified, tagged <code>run/agent-harness-2026-12-02/C1</code> and merged (PR #200). Checks were +12 against a budget of 18.</li>
-<li>Tests went 2049 → 2061. There were 0 flakes, 0 fix rounds, 0 repairs and 0 limit waits.</li>
-<li>Cost was $17.51, or $4.38 per feature. By role: build $8.15, review $3.89 (22%), init $3.21, verify $1.87. Wall time was 2.06 h.</li>
-<li>Retro:</li>
-<li>Review ran on C1-04 only (&quot;514 changed lines, at or over 0&quot;). The &quot;at or over 0&quot; threshold looks like a review-everything setting. The retro did not check whether the review found anything.</li>
-<li>Two project facts were over the 160-character cap (175 and 193 characters).</li>
-<li>The sessions recorded 5 questions for Michael on a clean run.</li>
-<li>The curator session was denied <code>git push</code> and <code>gh</code>, then recorded no operations. The record PR still merged.</li>
+<li>4/4 features passing and verified: T1-01 (trigger on a backlog row), T1-02 (evaluation at run end), T1-03 (due lines, listing and debrief), T1-04 (review and simplify). T1 was merged and tagged <code>run/agent-harness-2026-12-02-2/T1</code>.</li>
+<li>Tests went 2061 → 2081. Checks were +20 against a budget of 24. There were no flakes, fix rounds, guard firings or conflicts.</li>
+<li>First-attempt pass rate was 1.00 and verify-fail rate 0. Cost was $22.12 (build $10.30, init $5.00, review $3.99, verify $2.50). It took 1.96 h wall, with 8 sessions and no limit waits.</li>
+<li>Suite runs were 0 full and 5 fast, so <code>suite-time-budget</code> still has nothing to act on.</li>
+<li>The retro found no defect. Its only proposal was <code>verify-question-noise</code> (3 of 6 progress entries carried questions in a run with no failures).</li>
+<li>One small oddity: the curator session was denied <code>git push</code> and <code>gh</code>, and it made no operations. The record PR #211 merged anyway, so it had no effect.</li>
 </ul>
 <h3>Needs Michael</h3>
 <p>Nothing.</p>
 <h3>For the next interactive session</h3>
-<p>There are no merge conflicts and no held or refused merges.</p>
-<p>Open <code>proposed</code> retro items, most <code>runs_seen</code> first. Each is a candidate harness PR:</p>
+<p>There are no merge conflicts and no held or refused merges. Run branch and worktree were removed by gc.</p>
+<p>Open <code>proposed</code> backlog items, most <code>runs_seen</code> first. Only the items shown in the context are listed; 15 more rows were not shown.</p>
 <ol>
-<li><code>suite-time-budget</code>: cap or warn on repeated full-suite runs (12 runs).</li>
-<li><code>verify-question-noise</code>: class recorded questions as info or blocking (3 runs). This run re-raised it, but it has no spec or PR yet.</li>
-<li><code>fact-length-cap-in-prompt</code>: put the 160-character fact limit in <code>prompts/coding.md</code> (1 run). New this run.</li>
-<li><code>memlint-before-session-end</code> (1).</li>
-<li><code>session-entry-write-guard</code> (1).</li>
-<li><code>step-contradiction-lint</code> (1).</li>
-<li><code>record-push-retry-noise</code> (1).</li>
-<li>Seen 0 times: <code>no-retry-on-denial</code>, <code>base-branch-runs-reverted</code>, <code>restrict-merge-tree-base</code>, <code>slot-copy-overwritten-on-merge</code>, <code>cli-verbiage-and-syntax</code>, <code>git-provider-migration</code> and <code>rebase-pending-card</code>. Michael accepted <code>rebase-pending-card</code> as a fix on 2026-11-07. 14 more items were not shown in the context.</li>
+<li><code>suite-time-budget</code> (seen 12): cap or warn on session suite runs. It is held until a run&#39;s Suite runs row reads above 0.2 full runs per coding session. This run read 0, so no action.</li>
+<li><code>verify-question-noise</code> (seen 4, re-raised by this run): class recorded questions as info or blocking so passing features don&#39;t pile up needs cards. It is a candidate harness PR.</li>
+<li><code>memlint-before-session-end</code> (seen 1): run the project&#39;s memlint check in the session&#39;s own end gate.</li>
+<li><code>session-entry-write-guard</code> (seen 1): tell sessions that <code>entries.jsonl</code> and <code>progress-archive.md</code> are driver-only.</li>
+<li><code>step-contradiction-lint</code> (seen 1): flag self-contradictory steps at init.</li>
+<li><code>record-push-retry-noise</code> (seen 1): back off and collapse record-branch push-failure log lines.</li>
+<li><code>fact-length-cap-in-prompt</code> (seen 1): tell coding sessions the 160-character fact limit.</li>
+<li>Seen 0 times: <code>no-retry-on-denial</code>, <code>base-branch-runs-reverted</code>, <code>restrict-merge-tree-base</code>, <code>slot-copy-overwritten-on-merge</code>, <code>cli-verbiage-and-syntax</code>, <code>git-provider-migration</code>. The last two carry your 2026-11-07 notes.</li>
 </ol>
-<p>Also worth a look: the review threshold &quot;at or over 0&quot; (set in the harness config, not checked), and the curator&#39;s denied <code>git push</code> and <code>gh</code>.</p></section>
+<p>No <code>specced</code> or <code>queued</code> item was re-raised by this run.</p></section>
 </main></body></html>
