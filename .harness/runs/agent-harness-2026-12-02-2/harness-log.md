@@ -18,3 +18,5 @@
 - 2026-12-02 17:21 · T1-04: suite ran 1x (132 s) in the session
 - 2026-12-02 17:21 · T1-04: 1 question(s) for Michael recorded (harness needs)
 - 2026-12-02 17:21 · T1-04 · claude-opus-5-5 · passes=true · 12 min · 4/4 passing
+- 2026-12-02 17:21 · verify T1: suite cache cleared; the suite runs in full on the verified tree
+- 2026-12-02 17:34 · context.md for T1: 13640 bytes
