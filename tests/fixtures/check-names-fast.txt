@@ -654,6 +654,10 @@ memory.mjs: answerRow is {run, project, n, tier, verdict, why, file, section, te
 memory.mjs: answerRow without n is the run-level row {run, project, n: null, tier: 1, verdict: declined, why, …: null, at}; upsert replaces an earlier one of its run and leaves its numbered rows
 memory.mjs: proposalsView and answersTally count a run-level row as one declined answer of its run
 memory.mjs: proposalsView lists each numbered item with its tier, section and text, and its verdict
+memory.mjs: recurrence counts only runs of the project started after mergedAt (parsed dates), never the landing run; an earlier run's stamp is quoted, not recurring; a fact under 40 characters keys with its stamp
+memory.mjs: recurrence lists a later run's project discovery of the fact's key as restated and its dead ends' tried or why as hit again, each at its entries.jsonl line; a feature-only discovery is no hit
+memory.mjs: recurrence lists an unreadable row in unread and a PR not merged in not_landed, lands no delete, and lands a merged edited row's op text
+memory.mjs: recurrenceLine prints runs — with no recurring fact and its optional parts only when not zero; restatedMark names the newest counting hit with +<k>
 memory: a coding session's .claude/CLAUDE.md and .claude/rules/ files are reverted the same way, one note each
 memory: a coding session's .harness/project.md edit is reverted the same way
 memory: a coding session's CLAUDE.md edit is reverted with one note in the coding prompt's words, and the run ends done
