@@ -7,6 +7,20 @@ How to read the feature list (`feature_list.json`): array order is priority; `af
 
 To steer: edit `INBOX.md` on this branch. Change its first line to `status: pause` or `status: stop`, or write an answer under `## Answers`. Every session reads it at startup.
 
+### 2026-12-02 16:54 · T1-02 · passes
+
+measuresOf, evaluate, readingText, evalNotes (pure) and the evaluate sub-command in lib/backlog.mjs; ledger() in lib/driver.sh calls it once inside its flock on every run after ledger-line and the merge, noting each line. due is written once and stays; read is replaced. Decision file, architecture and README updated.
+
+- **Files:** lib/backlog.mjs, lib/driver.sh, tests/unit/backlog.test.mjs, tests/checks/retro-backlog.sh, tests/fixtures/check-names.txt, tests/fixtures/check-names-fast.txt, journal/decisions/2026-12-02-backlog-triggers.md, docs/architecture.md, README.md
+- **Verified:** 5 unit tests and 2 stub checks written first and seen red (missing exports; retro-backlog 14/16). Final: unit 9/9; bash tests/run.sh retro-backlog 16/16; check.sh --fast green, 1182 tests; full suite 2072/2072 (816 s) on the tree before the review fixes.
+- **Tests:** 2065 → 2072
+- **Discovery** (affects T1-03): readingText(g, trigger) in lib/backlog.mjs gives the reading/evidence words T1-03 needs ('<c> of <w> met: …', pooled, thin, 'no run with a value yet'); reuse it for last read and due lines
+- **Discovery** (affects T1-03): after bk2 in retro-backlog.sh, no-retry-on-denial carries trigger, read and due (due.run bk2); bk3 rereads it (1 read · 1 due); the dry-run debrief after bk3 sees that row due
+- **Discovery** (affects T1-03, T1-04): every run's harness-log.md now ends with a 'backlog triggers: …' note, so every run gets a 'HARNESS: ledger notes' record commit; the full suite was green with it
+- **Discovery** (affects T1-04): evaluate passes over a stored trigger that no longer validates (validateTrigger(t, t.set)); the CLI refuses a '.'/'..' project or run as a path part, as summary.mjs does
+- **Proposed change:** Review nit left: readingText shows the newest five runs and then '+k more', as the spec words it, though the runs left out are older ones; T1-03 could print '+k older' first if Michael prefers.
+- *02-T1-02 · claude-opus-5-5*
+
 ### 2026-12-02 16:30 · T1-01 · passes
 
 A backlog row carries a trigger: MEASURES (six), validateTrigger, triggerText, setTrigger in lib/backlog.mjs; norm appends trigger/read/due only when set; `harness backlog trigger … | --clear` under the lock as one ledger commit; import validates and carries a trigger, drops read/due; the listing shows `trigger <words>` before note. Decision file written.
