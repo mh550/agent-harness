@@ -1,7 +1,9 @@
 {
   "run": "agent-harness-2026-12-02-2",
   "branch": "harness/agent-harness-2026-12-02-2",
-  "check_budget": { "T1": 24 },
+  "check_budget": {
+    "T1": 24
+  },
   "features": [
     {
       "id": "T1-01",
@@ -21,7 +23,7 @@
         "`bash tests/run.sh retro-backlog` ends with every check passing under a timeout of 900 s (the slow file changed); `bash tests/run.sh --tier fast` ends with every check passing (its `N/M checks passed` line); the suite is green."
       ],
       "after": [],
-      "passes": false
+      "passes": true
     },
     {
       "id": "T1-02",
@@ -40,7 +42,9 @@
         "The new names are in tests/fixtures/check-names.txt (unit names in tests/fixtures/check-names-fast.txt too), each LC_ALL=C sorted; journal/decisions/2026-12-02-backlog-triggers.md gains T1-02's defaults marked *default*: rounding to four decimals, `due` stays (clearing `due` when the window lapses rejected), the row's `read` as the durable trace because the note does not reach main, rows not `proposed` passed over; the entry's `checks` field says whether the first stub check asserts `due` or `read`.",
         "`bash tests/run.sh retro-backlog` ends with every check passing under a timeout of 900 s (lib/driver.sh and the slow file changed); `bash tests/run.sh --tier fast` ends with every check passing (its `N/M checks passed` line); the suite is green."
       ],
-      "after": ["T1-01"],
+      "after": [
+        "T1-01"
+      ],
       "passes": false
     },
     {
@@ -60,7 +64,9 @@
         "docs/architecture.md's Retro backlog state row names `trigger` (Michael's, `harness backlog trigger`), `read` and `due` (the evaluation's, written in `ledger()`), the driver's end sequence names the evaluation and where its notes land (run.log and the record branch, not main), and the debrief's context section and bash guard are described; README.md's command table row for `harness backlog` and its Retro backlog section gain how to give an item a trigger (both window forms, `--clear`), a table of the six measures, how to read `last read`, `due since`, `· no longer met` and `· untriggered`, and what to do with a due line; journal/decisions/2026-12-02-backlog-triggers.md gains T1-03's defaults marked *default* (`· untriggered`, lifetime `seen` unchanged with a recent count rejected on the spec's finding 2, prompts/retro.md not edited, high priority by the existing rule, the bash guard) and the rejected list of §T1-03's Files (one window form, the rounded figure, three `null` keys, clearing `due`, a recent `seen`, the model deciding or wording a due line, a notification of its own, reading past runs by default).",
         "`bash tests/run.sh retro-backlog` and `bash tests/run.sh queue-debrief` each end with every check passing under a timeout of 900 s (both slow files changed); `bash tests/run.sh --tier fast` ends with every check passing (its `N/M checks passed` line); the suite is green."
       ],
-      "after": ["T1-02"],
+      "after": [
+        "T1-02"
+      ],
       "passes": false
     },
     {
@@ -78,7 +84,11 @@
         "docs/plans/2026-12-02-T1-review.md holds the reviewer's findings with severity, what was fixed and how, the simplifications applied, the five timings and their median, the two `cmp` results, and the milestone's check count against the budget of 24 (`checks: +a ~b −c`); docs/architecture.md, README.md and journal/decisions/2026-12-02-backlog-triggers.md say what the merged code does after the fixes; the exact seed commands for Michael (`harness backlog trigger suite-time-budget full_suite_runs_per_session above 0.2 --in 2/3 --project agent-harness` and `harness backlog trigger fix-triage fix_rounds_unfixed_share at-least 0.3 --over 20 --min 5 --since 2026-11-05`) and what `harness backlog` should then show are written in the review file, never run.",
         "Each slow check file and lib/driver.sh the fixes touched is run (`bash tests/run.sh retro-backlog`, `bash tests/run.sh queue-debrief`) and ends with every check passing under a timeout of 900 s; `bash tests/run.sh --tier fast` ends with every check passing (its `N/M checks passed` line); the suite is green."
       ],
-      "after": ["T1-01", "T1-02", "T1-03"],
+      "after": [
+        "T1-01",
+        "T1-02",
+        "T1-03"
+      ],
       "passes": false
     }
   ]

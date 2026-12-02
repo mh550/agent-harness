@@ -1,3 +1,8 @@
 - 2026-12-02 16:11 · test count: parsed (generic)
 - 2026-12-02 16:19 · feature list written: 0/4 passing
 - 2026-12-02 16:19 · lint: clean
+- 2026-12-02 16:19 · lane T1 opened (slot 0, port 7839, from a3e06f33)
+- 2026-12-02 16:19 · context.md for T1-01: 5697 bytes
+- 2026-12-02 16:30 · T1-01: suite ran 2x (263 s) in the session
+- 2026-12-02 16:30 · T1-01: 1 question(s) for Michael recorded (harness needs)
+- 2026-12-02 16:31 · T1-01 · claude-opus-5-5 · passes=true · 11 min · 1/4 passing

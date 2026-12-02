@@ -7,6 +7,20 @@ How to read the feature list (`feature_list.json`): array order is priority; `af
 
 To steer: edit `INBOX.md` on this branch. Change its first line to `status: pause` or `status: stop`, or write an answer under `## Answers`. Every session reads it at startup.
 
+### 2026-12-02 16:30 · T1-01 · passes
+
+A backlog row carries a trigger: MEASURES (six), validateTrigger, triggerText, setTrigger in lib/backlog.mjs; norm appends trigger/read/due only when set; `harness backlog trigger … | --clear` under the lock as one ledger commit; import validates and carries a trigger, drops read/due; the listing shows `trigger <words>` before note. Decision file written.
+
+- **Files:** lib/backlog.mjs, lib/backlog.sh, bin/harness, tests/unit/backlog.test.mjs, tests/checks/retro-backlog.sh, tests/fixtures/check-names.txt, tests/fixtures/check-names-fast.txt, journal/decisions/2026-12-02-backlog-triggers.md, README.md, docs/architecture.md
+- **Verified:** 3 unit tests (written first, red on the missing exports) + 1 stub check in retro-backlog.sh (red against main's lib/backlog.sh, 13/14; then 14/14); fast tier green 1177 tests after the last edit; an Opus review: fixed a window kind 'constructor' throwing and option names taken without --.
+- **Tests:** 2061 → 2065
+- **Discovery** (affects T1-02): The T1-01 stub check leaves a trigger first_attempt_pass_rate at-least 0 --in 1/1 on no-retry-on-denial in $T/live/ledger's store only; bk4 runs on that ledger, so T1-02's evaluation will read it there
+- **Discovery** (affects T1-02, T1-03): setTrigger(rows, id, trigger|null, date) throws one-line Errors; validateTrigger(t, date) fills since/set with date; triggerText has no ' · ' inside (the listing's separator)
+- **Discovery** (affects T1-03): line() in lib/backlog.mjs already prints `trigger <triggerText>` between pr and note; T1-03 adds not read yet / last read / due after it
+- **Question for Michael:** Should `import` refuse a trigger on a row that is not proposed, as `harness backlog trigger` does? Default kept: import carries it (a row moved on keeps its trigger as history; refusing would break re-importing an exported backlog). Files: /home/mh550/worktrees/agent-harness/lanes/agent-harness-2026-12-02-2/slot-0/lib/backlog.mjs
+- **Proposed change:** The review noted --over n --min m with min above n on a count measure validates though it can never be met; the spec asks only min ≥ 1. T1-04 may want to refuse it.
+- *01-T1-01 · claude-opus-5-5*
+
 ### 2026-12-02 16:19 · init · passes
 
 4 features, one milestone T1 (check budget 24): T1-01 the trigger on a row (MEASURES, validateTrigger, harness backlog trigger, import), one stub check; T1-02 measuresOf, evaluate, evalNotes and the call in ledger(), two stub checks on existing runs; T1-03 the listing (due first, untriggered), dueLines, the context section, the prompt paragraph, withDue, docs; T1-04 the Opus review.
