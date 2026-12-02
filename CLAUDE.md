@@ -12,8 +12,11 @@ queue, per-run retros and a debrief). `docs/architecture.md` is the system as it
   `main`). A finding or spec is finished the same way, not left on a branch. The queue runner levels the live checkout
   with origin whenever no run is alive (`lib/sync.sh`); `harness sync` does it by hand, and only when no run is alive.
 - **Never touch real runs or real state.** No `harness start/continue/queue/stop/pause/answer/merge/gc/debrief`
-  except inside `tests/run.sh`'s throwaway environment. Never read or write `~/.local/state/harness`,
-  `~/worktrees/*` (other than your own), `~/.config/harness`, or `ledger/` and `journal/raw/` in this repo.
+  except inside `tests/run.sh`'s throwaway environment; the one exception is a supervisor's, as the user file's
+  *Harness commands* gives it (queueing a piece on Michael's yes, recording a decision he gave). Never open or write
+  `~/.local/state/harness`, `~/worktrees/*` (other than your own), `~/.config/harness`, or `ledger/` and
+  `journal/raw/` in this repo: what a session needs from them it reads through a `harness` command that only lists
+  or shows (`harness status`, `report`, `trends`, and `memory`, `backlog` and `needs` in their listing forms).
 - **Never send a real notification.** Nothing may post to ntfy.sh or any other URL. Notifications are tested with a
   stub (the way `tests/stub-claude.sh` and `tests/stub-gh.sh` stand in for `claude` and `gh`).
 - **No `~/.claude` edits.** Skills, settings and hooks there are Michael's; ship files in this repo and tell him

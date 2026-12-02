@@ -26,7 +26,14 @@ What every conversation on this box may do and may not, whatever the project: th
   `~/.rane-armed`). From any other directory that state is read-only.
 - **Other projects:** read any of them. Change one only from a session in that project's directory or one of its
   worktrees, since another session may own its checkout.
-- **Harness commands:** any session may run `harness status`, `report`, `parked` and `sync`, and `harness gc` on its
-  own project. Starting, continuing, queueing, answering or merging runs is for Michael, the queue or a desk.
+- **Harness commands, by what they do** (`decisions/2026-12-02-harness-commands-by-effect`):
+  - *Reading is any session's:* a `harness` command that only lists or shows (`status`, `report`, `parked`, `show`,
+    `trends`, and `needs`, `memory`, `backlog` and `queue` in their listing forms), `harness sync`, and `harness gc`
+    on its own project. The ledger and a run's state are read through these, never by opening their files.
+  - *Recording what Michael decided is a supervisor's:* `harness backlog set` or `import` and `harness needs done
+    --why`, carrying the answer he gave in the same conversation, never a verdict of its own.
+  - *Queueing on his yes is a supervisor's:* `harness queue add` and `harness queue start`, after Michael says yes in
+    the same conversation to that exact command for that one piece. A yes never carries to the next piece.
+  - Anything else that starts, continues, answers, stops or merges a run is for Michael, the queue or a desk.
 - **A deny is a gate, not an obstacle.** Don't reach the same end through another command, script or tool. Stop
   that step, write down what you need and why, and carry on with whatever doesn't depend on it.
