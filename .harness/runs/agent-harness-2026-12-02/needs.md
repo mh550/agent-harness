@@ -62,3 +62,45 @@ harness needs done agent-harness-2026-12-02/2 --why "<answer>"
 ```sh
 harness needs done agent-harness-2026-12-02/3 --why "<answer>"
 ```
+
+## ⚠ C1-04 asked: F2: the spec's after-the-run note says `harness memory` (no…
+
+`agent-harness-2026-12-02/4` · since 2026-12-02T07:21:43.964Z
+
+**blocked** nothing waits on it; C1-04's session took the default its question names
+
+**cost** the default stands until you answer
+
+**question** [entries.jsonl:5](https://github.com/mh550/agent-harness/blob/harness/agent-harness-2026-12-02/.harness/runs/agent-harness-2026-12-02/entries.jsonl?plain=1#L5)
+
+> F2: the spec's after-the-run note says `harness memory` (no project) prints the recurrence: line too, and the answers: section line from the first answer; C1-02/C1-03 chose instead (default) no new line without a project and none for one group, keeping memory-review.sh's tail -1 review: check and memory-branch.sh's whole-output checks. Keep the default (recommended), or print both and update those checks? Files: /home/mh550/worktrees/agent-harness/lanes/agent-harness-2026-12-02/slot-0/docs/plans/2026-12-02-C1-review.md, /home/mh550/worktrees/agent-harness/lanes/agent-harness-2026-12-02/slot-0/journal/decisions/2026-12-02-memory-recurrence.md
+
+**where** [/home/mh550/worktrees/agent-harness/lanes/agent-harness-2026-12-02/slot-0/docs/plans/2026-12-02-C1-review.md](https://github.com/mh550/agent-harness/blob/harness-lane/agent-harness-2026-12-02/C1/docs/plans/2026-12-02-C1-review.md) · [/home/mh550/worktrees/agent-harness/lanes/agent-harness-2026-12-02/slot-0/journal/decisions/2026-12-02-memory-recurrence.md](https://github.com/mh550/agent-harness/blob/harness-lane/agent-harness-2026-12-02/C1/journal/decisions/2026-12-02-memory-recurrence.md) · [/home/mh550/worktrees/agent-harness/agent-harness-2026-12-02/.harness/runs/agent-harness-2026-12-02/entries.jsonl:5](https://github.com/mh550/agent-harness/blob/harness/agent-harness-2026-12-02/.harness/runs/agent-harness-2026-12-02/entries.jsonl?plain=1#L5)
+
+- (a) record the answer (in the decision file it names), then harness needs done **(recommended: the default stands until you do)**
+- (b) the default is right: harness needs done --why "default stands"
+
+```sh
+harness needs done agent-harness-2026-12-02/4 --why "<answer>"
+```
+
+## ⚠ C1-04 asked: After the merge, run `harness memory agent-harness` and com…
+
+`agent-harness-2026-12-02/5` · since 2026-12-02T07:21:43.978Z
+
+**blocked** nothing waits on it; C1-04's session took the default its question names
+
+**cost** the default stands until you answer
+
+**question** [entries.jsonl:5](https://github.com/mh550/agent-harness/blob/harness/agent-harness-2026-12-02/.harness/runs/agent-harness-2026-12-02/entries.jsonl?plain=1#L5)
+
+> After the merge, run `harness memory agent-harness` and compare its recurrence: line with `facts landed 3 · with a later run 2 · restated later 0 · runs —` (with a later run 3 if agent-harness-2026-12-02 is in runs.jsonl): this session could not read the live ledger. Files: /home/mh550/worktrees/agent-harness/lanes/agent-harness-2026-12-02/slot-0/docs/plans/2026-12-02-C1-review.md
+
+**where** [/home/mh550/worktrees/agent-harness/lanes/agent-harness-2026-12-02/slot-0/docs/plans/2026-12-02-C1-review.md](https://github.com/mh550/agent-harness/blob/harness-lane/agent-harness-2026-12-02/C1/docs/plans/2026-12-02-C1-review.md) · [/home/mh550/worktrees/agent-harness/agent-harness-2026-12-02/.harness/runs/agent-harness-2026-12-02/entries.jsonl:5](https://github.com/mh550/agent-harness/blob/harness/agent-harness-2026-12-02/.harness/runs/agent-harness-2026-12-02/entries.jsonl?plain=1#L5)
+
+- (a) record the answer (in the decision file it names), then harness needs done **(recommended: the default stands until you do)**
+- (b) the default is right: harness needs done --why "default stands"
+
+```sh
+harness needs done agent-harness-2026-12-02/5 --why "<answer>"
+```

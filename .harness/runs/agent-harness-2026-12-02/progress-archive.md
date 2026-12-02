@@ -7,6 +7,21 @@ How to read the feature list (`feature_list.json`): array order is priority; `af
 
 To steer: edit `INBOX.md` on this branch. Change its first line to `status: pause` or `status: stop`, or write an answer under `## Answers`. Every session reads it at startup.
 
+### 2026-12-02 02:21 · C1-04 · passes
+
+Opus review of C1: 0 Critical, 2 Important, 5 Minor. Fixed RED→GREEN: a run with two facts rows is unread (F1), a damaged memory-result.json is unread (F3), a textless op is unread (F4); date test now catches string compare (F5); architecture row (F6). F2 (no line without a project) kept as the recorded default, asked. Live ledger read denied; a rebuilt ledger matches Read by hand (3·2·0).
+
+- **Files:** lib/memory.mjs, lib/summary.mjs, tests/unit/memory.test.mjs, tests/unit/summary.test.mjs, tests/fixtures/check-names.txt, tests/fixtures/check-names-fast.txt, docs/architecture.md, README.md, journal/decisions/2026-12-02-memory-recurrence.md, docs/plans/2026-12-02-C1-review.md
+- **Verified:** node --test unit tier 621/621 (F1/F3/F4 red first; F5 red under a string-compare mutation, reverted); tests/run.sh memory-review 30/30, memory-requests 15/15, memory-branch 33/33; check.sh --fast green, 1174 tests; rebuilt-ledger listing byte for byte the same before and after the fixes
+- **Tests:** 1173 → 1174
+- **Dead end:** HARNESS_LEDGER=~/projects/agent-harness/ledger bash lib/memory.sh agent-harness (step 4's live read) — denied by the permission classifier (CLAUDE.md forbids reading ledger/); not worked around: rebuilt a ledger from the worktree's tracked .harness/runs with ledger-line/memory-line and a stub gh with the spec's mergedAt
+- **Discovery** (affects run): memory-line keeps a run's earlier-URL facts row beside a continue's new PR: memory.jsonl can hold two facts rows for one run; recurrence now reads such a run as unread
+- **Discovery** (affects project): The live ledger is unreadable from a session (classifier deny): a check over it is rebuilt from .harness/runs/* via summary.mjs ledger-line and memory-line (agent-harness-2026-12-02 2026-12-02)
+- **Question for Michael:** F2: the spec's after-the-run note says `harness memory` (no project) prints the recurrence: line too, and the answers: section line from the first answer; C1-02/C1-03 chose instead (default) no new line without a project and none for one group, keeping memory-review.sh's tail -1 review: check and memory-branch.sh's whole-output checks. Keep the default (recommended), or print both and update those checks? Files: /home/mh550/worktrees/agent-harness/lanes/agent-harness-2026-12-02/slot-0/docs/plans/2026-12-02-C1-review.md, /home/mh550/worktrees/agent-harness/lanes/agent-harness-2026-12-02/slot-0/journal/decisions/2026-12-02-memory-recurrence.md
+- **Question for Michael:** After the merge, run `harness memory agent-harness` and compare its recurrence: line with `facts landed 3 · with a later run 2 · restated later 0 · runs —` (with a later run 3 if agent-harness-2026-12-02 is in runs.jsonl): this session could not read the live ledger. Files: /home/mh550/worktrees/agent-harness/lanes/agent-harness-2026-12-02/slot-0/docs/plans/2026-12-02-C1-review.md
+- **Proposed change:** C1-04 step 4 (and future specs' live-ledger comparisons) should name a rebuilt ledger from .harness/runs/* or leave the live read to Michael: a session's read of ~/projects/agent-harness/ledger is denied
+- *04-C1-04 · claude-opus-5-5*
+
 ### 2026-12-02 02:06 · C1-03 · passes
 
 sectionTally (summary.mjs) and answersBySection (memory.mjs), pure; memoryView prints their indented lines under a tier line and answers: only with a project and only where they split it in two or more (default, keeps every pinned listing). Decision file, architecture and README written for C1's recurrence line, mark and section lines.
