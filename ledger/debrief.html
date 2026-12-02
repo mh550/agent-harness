@@ -27,48 +27,45 @@ dd{margin:0;font-variant-numeric:tabular-nums;font-size:14px}.open{margin:12px 0
 code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--line) 60%,transparent);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
 pre{font:12.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;overflow-x:auto}</style></head>
 <body><main>
-<h1>Debrief · 2026-11-17 18:50</h1>
-<p class="sub">1 run · page built 2026-11-17 23:50 UTC from each run's summary.json and the debrief note</p>
-<section class="headline"><p>Merged to main for agent-harness: V1 (3/3, PR #178) and V2 (4/4, PR #180), all 7 features passing on the first attempt. Nothing is blocked.</p></section>
+<h1>Debrief · 2026-12-02 02:57</h1>
+<p class="sub">1 run · page built 2026-12-02 07:57 UTC from each run's summary.json and the debrief note</p>
+<section class="headline"><p>agent-harness: milestone C1 (the memory recurrence measure) is merged to main as PR #200. All 4 features passed, and the record PR #201 is also merged.</p></section>
 <section class="cards"><article class="card">
-  <header><h3>agent-harness-2026-11-10</h3><span class="proj">agent-harness</span><span class="pill good">done</span></header>
-  <div class="big"><b>7/7 passing</b><span>7 verified · 7 merged</span></div>
-  <ul class="milestones"><li class="ms merged" title="V1: 3/3 passing, merged">V1</li><li class="ms merged" title="V2: 4/4 passing, merged">V2</li></ul>
-  <dl><div><dt>Spend</dt><dd>$35.16</dd></div><div><dt>Per feature</dt><dd>$5.02</dd></div>
-  <div><dt>Wall</dt><dd>3.63 h</dd></div><div><dt>Tests</dt><dd>2000 → 2047</dd></div></dl>
+  <header><h3>agent-harness-2026-12-02</h3><span class="proj">agent-harness</span><span class="pill good">done</span></header>
+  <div class="big"><b>4/4 passing</b><span>4 verified · 4 merged</span></div>
+  <ul class="milestones"><li class="ms merged" title="C1: 4/4 passing, merged">C1</li></ul>
+  <dl><div><dt>Spend</dt><dd>$17.51</dd></div><div><dt>Per feature</dt><dd>$4.38</dd></div>
+  <div><dt>Wall</dt><dd>2.06 h</dd></div><div><dt>Tests</dt><dd>2049 → 2061</dd></div></dl>
   
 </article></section>
-<section class="note"><p><em>runs since 2026-11-10 02:54:54: agent-harness-2026-11-10 · claude-sonnet-5-5, $0.1370913 · context: /home/mh550/.local/state/harness/debrief/2026-11-17-184949/context.md</em></p>
-<p>Spend was $35.16, with 7/7 passing and tests 2000 → 2047. The usage window is open, and seven_day is at 19% (resets Sun 17:00).</p>
+<section class="note"><p><em>runs since 2026-11-17 18:49:49: agent-harness-2026-12-02 · claude-sonnet-5-5, $0.1250256 · context: /home/mh550/.local/state/harness/debrief/2026-12-02-025740/context.md</em></p>
+<p>Nothing is blocked. Michael has no open questions or needs cards.<br>Spend was $17.51 against an open usage window: five_hour 35% (resets Wed 05:30), seven_day 9%.</p>
 <h3>Runs</h3>
-<h4>agent-harness-2026-11-10 (agent-harness) · done</h4>
+<h4>agent-harness-2026-12-02 (agent-harness) · done</h4>
 <ul>
-<li>Features: 7/7 passing, 7 verified, 7 merged. V1 (event kind=memory, memory notification) and V2 (merge/close verbs, n8n-home checklist) each ended with an Opus review.</li>
-<li>Tests went from 2000 to 2047. There were 0 flakes, 0 fix rounds, and first-attempt pass rate was 1.0.</li>
-<li>Cost was $35.16 ($5.02 per feature) over 3.6 h wall. Review took 23.7% of the cost, and one of the 2 reviews found nothing Critical or Important.</li>
-<li>V2 went over its check budget (+28 against 25). The driver recorded why: each refusal and stub-gh behaviour is its own check.</li>
-<li>Memory PR #181 is open and was left for Michael (MEMORY_POLICY=pr). Its review had 1 fact fail (facts/1, q2, touching docs/architecture.md:81, lib/record.sh:499, tests/unit/curator.test.mjs:215 and tests/checks/no-answer.sh:5). The memory-review session was also denied <code>git push</code> and <code>gh</code>.</li>
-<li>The retro proposed 2 changes (below). Suite re-runs recurred: V2-01 and V2-03 each ran the suite twice at about 270 s.</li>
+<li>Features 4/4 passing, all on the first attempt. C1 was verified, tagged <code>run/agent-harness-2026-12-02/C1</code> and merged (PR #200). Checks were +12 against a budget of 18.</li>
+<li>Tests went 2049 → 2061. There were 0 flakes, 0 fix rounds, 0 repairs and 0 limit waits.</li>
+<li>Cost was $17.51, or $4.38 per feature. By role: build $8.15, review $3.89 (22%), init $3.21, verify $1.87. Wall time was 2.06 h.</li>
+<li>Retro:</li>
+<li>Review ran on C1-04 only (&quot;514 changed lines, at or over 0&quot;). The &quot;at or over 0&quot; threshold looks like a review-everything setting. The retro did not check whether the review found anything.</li>
+<li>Two project facts were over the 160-character cap (175 and 193 characters).</li>
+<li>The sessions recorded 5 questions for Michael on a clean run.</li>
+<li>The curator session was denied <code>git push</code> and <code>gh</code>, then recorded no operations. The record PR still merged.</li>
 </ul>
 <h3>Needs Michael</h3>
-<ul>
-<li>Memory PR #181 (agent-harness-2026-11-10, memory log): decide whether to merge it. Check its failed fact, facts/1 q2, first.</li>
-<li>The V2-03 checklist, <code>docs/plans/2026-11-10-review-surface-n8n-home.md</code>, has a step only you can do: set EVENT_V2 in n8n-home. The doc gives the undo.</li>
-</ul>
+<p>Nothing.</p>
 <h3>For the next interactive session</h3>
-<ul>
-<li>No merge conflicts, and no held or refused merges.</li>
-<li>The branch has 2 commits ahead and 32 behind main, so it is stale. Run <code>harness gc</code> on agent-harness if you want it cleared.</li>
-<li>Open <code>proposed</code> retro items, most seen first:</li>
-<li><code>suite-time-budget</code>: cap or warn on repeated session suite runs. Seen 12 times, and re-raised by this run.</li>
-<li><code>verify-question-noise</code>: classify &quot;Default taken&quot; questions as info versus blocking. Seen 2 times, and re-raised by this run.</li>
-<li><code>memlint-before-session-end</code>: seen 1 time.</li>
-<li><code>session-entry-write-guard</code>: seen 1 time.</li>
-<li><code>step-contradiction-lint</code>: seen 1 time.</li>
-<li><code>record-push-retry-noise</code>: seen 1 time.</li>
-<li>Seen 0 times: <code>no-retry-on-denial</code>, <code>base-branch-runs-reverted</code>, <code>restrict-merge-tree-base</code>, <code>slot-copy-overwritten-on-merge</code>, <code>cli-verbiage-and-syntax</code>, <code>git-provider-migration</code>, <code>rebase-pending-card</code>.</li>
-<li>Odd log line: &quot;review V2-04: … at or over 0; opus&quot; shows a review threshold of 0. That may be a threshold or logging bug.</li>
-<li>V2-03 logged a project fact of 170 characters, over the 160 limit.</li>
-<li><code>harness trends</code> shows <code>started</code> 2026-11-11T00:21 and <code>ended_at</code> 05:14 in summary.json, while the run log says it ended 00:14. The timestamps look inconsistent.</li>
-</ul></section>
+<p>There are no merge conflicts and no held or refused merges.</p>
+<p>Open <code>proposed</code> retro items, most <code>runs_seen</code> first. Each is a candidate harness PR:</p>
+<ol>
+<li><code>suite-time-budget</code>: cap or warn on repeated full-suite runs (12 runs).</li>
+<li><code>verify-question-noise</code>: class recorded questions as info or blocking (3 runs). This run re-raised it, but it has no spec or PR yet.</li>
+<li><code>fact-length-cap-in-prompt</code>: put the 160-character fact limit in <code>prompts/coding.md</code> (1 run). New this run.</li>
+<li><code>memlint-before-session-end</code> (1).</li>
+<li><code>session-entry-write-guard</code> (1).</li>
+<li><code>step-contradiction-lint</code> (1).</li>
+<li><code>record-push-retry-noise</code> (1).</li>
+<li>Seen 0 times: <code>no-retry-on-denial</code>, <code>base-branch-runs-reverted</code>, <code>restrict-merge-tree-base</code>, <code>slot-copy-overwritten-on-merge</code>, <code>cli-verbiage-and-syntax</code>, <code>git-provider-migration</code> and <code>rebase-pending-card</code>. Michael accepted <code>rebase-pending-card</code> as a fix on 2026-11-07. 14 more items were not shown in the context.</li>
+</ol>
+<p>Also worth a look: the review threshold &quot;at or over 0&quot; (set in the harness config, not checked), and the curator&#39;s denied <code>git push</code> and <code>gh</code>.</p></section>
 </main></body></html>
