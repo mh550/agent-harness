@@ -364,6 +364,10 @@ time` or `· ends <HH:MM>`. The bounds: `docs/architecture.md` §7.
   user file says only what holds in every conversation (the allows, the denies, which projects are gated or live); how a
   change lands is each project's `CLAUDE.md` § Where things go, and a run's rules are its prompt
   (`decisions/2026-11-11-user-file-homes`).
+- **Supervised efforts:** the `supervise` skill (a planner writes a dispatch list; a supervisor checks each finished
+  piece, and queues the next harness run on your yes) lives in `skills/supervise/`; install it once,
+  `ln -s ~/projects/agent-harness/skills/supervise ~/.claude/skills/`. Which `harness` commands a session may run is
+  ruled by what they do (`decisions/2026-12-02-harness-commands-by-effect`).
 - **Answering from the phone:** install the skill once, `ln -s ~/projects/agent-harness/skills/harness-answer ~/.claude/skills/`.
   Ask a Claude session "answer the harness": it runs `harness needs`, checks what it safely can (variable names, never
   values), proposes, and runs `harness answer` only after your yes. When another run of the same project is alive it

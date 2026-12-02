@@ -26,6 +26,7 @@ cd ~/projects/agent-harness && claude --model claude-fable-5-1 "/supervise docs/
 | 1 | the spec: what a trigger is, where it is evaluated and how a due item reaches Michael, with the before column read by hand | `claude` session, docs only | – | done 2026-12-02 | PR #207 (`specs: backlog triggers`, merged 16:56 UTC, 36 min after the command was given against 1 to 2 h expected: held). One milestone (T1), four features with the review (T1-04) last, `check_budget` 24 (18 unit tests, 5 stub checks, 1 spare), 13 defaults marked, the three invariants stated, checks written first for each building feature, falsifiers, the PR body carrying the build's command. The before column replayed by the supervisor from the 22 run records on main: run for run the spec's table. `suite-time-budget` (above 0.2 in 2 of the last 3 runs): not met today, 0 of 3 (held); met at 3 of the 8 windows since the fast gate (the list guessed none or one: a guess, not a check). `fix-triage` (30 % of rounds pooled, floor 5): not met anywhere, 0 of 0 (held). The spec's finding 6 (the evaluation's note never reaches main) is Decision 5. |
 | 2 | the build: the trigger on the backlog row, the driver's evaluation, the debrief's due section | harness run, one milestone | the spec (1) merged; no run of this repo alive | ready 2026-12-02 (its needs are met: the spec is on main, RUNNING 0, QUEUED 0; the command is in its block) | – |
 | 3 | the seed: the two deferred items given their triggers, and the first real evaluation read | Michael, then the supervisor | the build (2) merged and the live checkout level with it | not started | – |
+| 4 | the read-only mode of the CLI: with `HARNESS_READONLY=1`, `bin/harness` refuses every verb that writes, starts or answers, so "a session may run any `harness` command that only lists or shows" (`decisions/2026-12-02-harness-commands-by-effect`) is enforced by the tool and not only by prose | `claude` spec session, docs only; then a harness run whose row this list's supervisor adds when the spec lands | the build (2) merged, since both change `bin/harness` | not started | added 2026-12-02 by the test suite redesign's supervisor at Michael's ask (that list's Decision 48), as that list closed |
 
 ## Decisions (Michael's)
 
@@ -190,6 +191,65 @@ cd ~/projects/agent-harness && harness sync && harness backlog trigger suite-tim
 
 Expected: both rows carry `trigger …` and `not read yet` (the second may read `last read`: thin, 0 of the 5 needed,
 if the build evaluates at set time; the spec says not read yet), neither is first in the list.
+
+### 4 · The read-only mode
+
+**What it is for.** Since 2026-12-02 the rule for `harness` commands is by effect: any session may run one that only
+lists or shows (`journal/decisions/2026-12-02-harness-commands-by-effect.md`). Today that rule is prose, enforced by
+Claude Code's permission classifier reading `CLAUDE.md`. This piece makes the CLI itself hold it: one variable, one
+table of every verb, a refusal before any side effect, and a check that fails when a new verb is not in the table.
+
+**Needs.** The build (2) merged: it adds a verb (`harness backlog trigger`) the table must hold.
+
+**Kind.** A `claude` session that writes the spec (docs only, 1 to 2 h, one PR titled
+`specs: harness read-only mode`), then a harness run. The supervisor adds the run's row and block when the spec is on
+main, with the command from the spec PR's body.
+
+**The supervisor checks (the spec).** Every verb and form in `harness help` has a row in the spec's table (count them);
+each row marked as writing cites the line that writes; `sync`, `gc`, `context`, `debrief --dry-run` and the listings
+that call `gh` are each classified with a reason; the checks are named for behaviour and written first; a Predictions
+table exists; the PR body carries a `harness queue add … && harness queue start` command.
+
+```bash
+cd ~/projects/agent-harness && claude --model claude-fable-5-1 "$(cat <<'EOF'
+You are writing a spec, docs only, for the agent-harness repo. Read CLAUDE.md first; it binds you. Work in a worktree
+(EnterWorktree), never in the live checkout. You may run a `harness` command that only lists or shows; never open
+ledger/ or journal/raw/; start, continue, queue, answer, stop or merge nothing. You do not need to run the suite.
+
+Read: journal/decisions/2026-12-02-harness-commands-by-effect.md (the rule this enforces, and what it is not),
+bin/harness whole (every verb and form), `harness help`, docs/architecture.md where it lists the CLI, and
+docs/specs/2026-12-02-backlog-triggers.md as the model for a spec's shape (milestone, features with the review last,
+checks written first, check_budget, defaults marked *default*, Predictions, falsifiers).
+
+The goal: with HARNESS_READONLY=1 in its environment, bin/harness refuses, before any side effect, every verb and
+verb form that writes state, the ledger or a run's files, that starts, continues, queues, answers, pauses, stops or
+merges a run, that sends a notification, or that asks gh to change anything; and it runs every verb that only lists or
+shows exactly as today.
+
+The spec must hold:
+1. A table with one row per verb and form in `harness help`: reads or writes, and for a write the file and line that
+   does it. Say explicitly how you class the awkward ones and why: sync (pulls, pushes ledger commits), gc, context
+   (writes a bundle under state), debrief --dry-run, queue list and show, status (any cache it writes), and the
+   listings that call gh to read (memory).
+2. Where the refusal lives: one table in one place, consulted before dispatch. A verb the table does not hold must
+   fail a check, so the table cannot go stale the way the prose lists did. The refusal's message (it names the verb
+   and the variable) and its exit code.
+3. The checks, written first and named for the behaviour, in tests/checks or tests/unit by the repo's rules, with a
+   check budget. Include: a refused verb leaves the state directory and the ledger byte for byte unchanged.
+4. A Predictions table: at least the listing's wall time unchanged within noise, the number of verbs classified, the
+   checks added against the budget.
+5. What it is not: no change to permission settings; not a security boundary (a session can unset the variable); it
+   guards against mistakes and gives prompts and the classifier one thing to name. Say who sets the variable (a
+   default: nothing sets it; a later decision of Michael's may set it for supervisor sessions).
+6. One milestone, its features in order, an Opus review last; every choice you make for Michael marked *default*.
+
+Write docs/specs/2026-12-<dd>-harness-readonly.md. Open a PR titled "specs: harness read-only mode" and merge it
+yourself (gh pr merge --merge), delete the branch, remove the worktree. The PR body carries the exact command that
+builds it, in the form: cd ~/projects/agent-harness && harness queue add ~/projects/agent-harness --spec <the spec>
+--brief "<the brief>" && harness queue start. Tell Michael in plain words what you chose and what is his to decide.
+EOF
+)"
+```
 
 ## Log
 
