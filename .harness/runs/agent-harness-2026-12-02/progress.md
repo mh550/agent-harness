@@ -7,6 +7,20 @@ How to read the feature list (`feature_list.json`): array order is priority; `af
 
 To steer: edit `INBOX.md` on this branch. Change its first line to `status: pause` or `status: stop`, or write an answer under `## Answers`. Every session reads it at startup.
 
+### 2026-12-02 02:06 · C1-03 · passes
+
+sectionTally (summary.mjs) and answersBySection (memory.mjs), pure; memoryView prints their indented lines under a tier line and answers: only with a project and only where they split it in two or more (default, keeps every pinned listing). Decision file, architecture and README written for C1's recurrence line, mark and section lines.
+
+- **Files:** lib/summary.mjs, lib/memory.mjs, tests/unit/summary.test.mjs, tests/unit/memory.test.mjs, tests/fixtures/check-names.txt, tests/fixtures/check-names-fast.txt, journal/decisions/2026-12-02-memory-recurrence.md, docs/architecture.md, README.md
+- **Verified:** 3 unit tests written first, red on the missing exports; unit tier 620/620; bash tests/run.sh memory (all six memory files) 108/108; check.sh --fast green, 1173 tests; git diff main shows no existing test assertion edited; an Opus review found no Critical or Important issue (its push simplification applied).
+- **Tests:** 1170 → 1173
+- **Dead end:** answers section lines whenever there are answers, as spec §C1-03.3 says — summary.test.mjs:557/671 (from main) and memory-branch.sh mp-memory3 pin listings with answers byte for byte; gated on a project and two groups or more instead
+- **Discovery** (affects C1-04): Default (C1-03): section lines print only with a project and only when two groups or more (tiers and answers); a one-group answer prints none. Recorded in journal/decisions/2026-12-02-memory-recurrence.md
+- **Discovery** (affects C1-04): C1-03 step 3's grep `git diff main -- lib/summary.mjs | grep -c 'GRADUATION\|^[-+].*graduation('` prints 2: memoryView's return line (it names graduation()) was changed by C1-02 already (2 at its commit); GRADUATION and graduation() are unchanged
+- **Question for Michael:** Default: the section lines under rules: and answers: print only in `harness memory <project>` and only when there are two groups or more, so one declined answer prints no section line (the spec's After the run says from your first accept|decline). This keeps every existing listing assertion byte for byte. Keep it, or print an answers line from the first answer (one existing check's expected output gains a line)? Files: /home/mh550/worktrees/agent-harness/lanes/agent-harness-2026-12-02/slot-0/journal/decisions/2026-12-02-memory-recurrence.md, /home/mh550/worktrees/agent-harness/lanes/agent-harness-2026-12-02/slot-0/lib/summary.mjs
+- **Proposed change:** C1-03 step 3's graduation grep cannot print 0 once C1-02 edits memoryView's return line (it names graduation()); `git diff main -- lib/summary.mjs | grep -c '^[-+]\(export const GRADUATION\|export const graduationRows\|export function graduation\)'` (0 here) says what it means
+- *03-C1-03 · claude-opus-5-5*
+
 ### 2026-12-02 01:37 · C1-02 · passes
 
 harness memory <project> prints recurrence: after review: and before auto:, and a facts PR's line ends · restated: <run> entries.jsonl:<line> per recurring fact. summary.mjs memory reads the ledger's run copies (7th arg, passed by memory.sh), read-only, no new gh call. Default: nothing new without a project. 3 unit tests, 1 stub check (no run added).

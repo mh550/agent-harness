@@ -41,3 +41,24 @@ harness needs done agent-harness-2026-12-02/1 --why "<answer>"
 ```sh
 harness needs done agent-harness-2026-12-02/2 --why "<answer>"
 ```
+
+## ⚠ C1-03 asked: Default: the section lines under rules: and answers: print …
+
+`agent-harness-2026-12-02/3` · since 2026-12-02T07:06:04.835Z
+
+**blocked** nothing waits on it; C1-03's session took the default its question names
+
+**cost** the default stands until you answer
+
+**question** [entries.jsonl:4](https://github.com/mh550/agent-harness/blob/harness/agent-harness-2026-12-02/.harness/runs/agent-harness-2026-12-02/entries.jsonl?plain=1#L4)
+
+> Default: the section lines under rules: and answers: print only in `harness memory <project>` and only when there are two groups or more, so one declined answer prints no section line (the spec's After the run says from your first accept|decline). This keeps every existing listing assertion byte for byte. Keep it, or print an answers line from the first answer (one existing check's expected output gains a line)? Files: /home/mh550/worktrees/agent-harness/lanes/agent-harness-2026-12-02/slot-0/journal/decisions/2026-12-02-memory-recurrence.md, /home/mh550/worktrees/agent-harness/lanes/agent-harness-2026-12-02/slot-0/lib/summary.mjs
+
+**where** [/home/mh550/worktrees/agent-harness/lanes/agent-harness-2026-12-02/slot-0/journal/decisions/2026-12-02-memory-recurrence.md](https://github.com/mh550/agent-harness/blob/harness-lane/agent-harness-2026-12-02/C1/journal/decisions/2026-12-02-memory-recurrence.md) · [/home/mh550/worktrees/agent-harness/lanes/agent-harness-2026-12-02/slot-0/lib/summary.mjs](https://github.com/mh550/agent-harness/blob/harness-lane/agent-harness-2026-12-02/C1/lib/summary.mjs) · [/home/mh550/worktrees/agent-harness/agent-harness-2026-12-02/.harness/runs/agent-harness-2026-12-02/entries.jsonl:4](https://github.com/mh550/agent-harness/blob/harness/agent-harness-2026-12-02/.harness/runs/agent-harness-2026-12-02/entries.jsonl?plain=1#L4)
+
+- (a) record the answer (in the decision file it names), then harness needs done **(recommended: the default stands until you do)**
+- (b) the default is right: harness needs done --why "default stands"
+
+```sh
+harness needs done agent-harness-2026-12-02/3 --why "<answer>"
+```
