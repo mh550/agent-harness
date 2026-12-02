@@ -24,3 +24,5 @@
 - 2026-12-02 02:21 · merged main into harness-lane/agent-harness-2026-12-02/C1
 - 2026-12-02 02:21 · verify C1: suite cache cleared; the suite runs in full on the verified tree
 - 2026-12-02 02:34 · context.md for C1: 14300 bytes
+- 2026-12-02 02:56 · C1: checks +12 ~0 −0 against a budget of 18
+- 2026-12-02 02:56 · C1 verified and tagged run/agent-harness-2026-12-02/C1
