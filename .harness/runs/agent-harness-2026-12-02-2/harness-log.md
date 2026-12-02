@@ -13,3 +13,8 @@
 - 2026-12-02 17:09 · T1-03: suite ran 1x (132 s) in the session
 - 2026-12-02 17:09 · T1-03: 1 question(s) for Michael recorded (harness needs)
 - 2026-12-02 17:09 · T1-03 · claude-opus-5-5 · passes=true · 14 min · 3/4 passing
+- 2026-12-02 17:09 · review T1-04: 1000 changed lines, at or over 0; opus
+- 2026-12-02 17:09 · context.md for T1-04: 7891 bytes
+- 2026-12-02 17:21 · T1-04: suite ran 1x (132 s) in the session
+- 2026-12-02 17:21 · T1-04: 1 question(s) for Michael recorded (harness needs)
+- 2026-12-02 17:21 · T1-04 · claude-opus-5-5 · passes=true · 12 min · 4/4 passing

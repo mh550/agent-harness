@@ -7,6 +7,20 @@ How to read the feature list (`feature_list.json`): array order is priority; `af
 
 To steer: edit `INBOX.md` on this branch. Change its first line to `status: pause` or `status: stop`, or write an answer under `## Answers`. Every session reads it at startup.
 
+### 2026-12-02 17:21 · T1-04 · passes
+
+Opus review of T1: 0 Critical, 2 Important, 7 Minor. Fixed RED→GREEN: no_value grew without bound and the JSONL listing's due rows crowded untriggered ones out of the debrief context (now 5 newest; trigger/state in words); withDue held a reworded line anywhere (now Needs Michael only, as computed save the lapse); 4-decimal bound; a run's last ledger line.
+
+- **Files:** lib/backlog.mjs, tests/unit/backlog.test.mjs, tests/fixtures/check-names.txt, tests/fixtures/check-names-fast.txt, docs/plans/2026-12-02-T1-review.md, docs/architecture.md, README.md, journal/decisions/2026-12-02-backlog-triggers.md
+- **Verified:** backlog.test.mjs 16/16 (4 red first); retro-backlog 17/17 and queue-debrief 73/73; backlog-cli 13/13 and its diff empty; cmp against a main worktree: list --jsonl identical, list identical save ' · untriggered' (2 lines); evaluate median 0.038 s on 50 runs; fast tier green, 1189 tests
+- **Tests:** 1187 → 1189
+- **Dead end:** a 30-run unit fixture with dates as 6 + i % 20 — the dates wrapped, so scope order was not array order; 25 runs on distinct days instead
+- **Discovery** (affects project): list --jsonl prints a triggered row's trigger and state in words, not read/due; untriggered rows are stored bytes (agent-harness-2026-12-02-2 2026-12-02)
+- **Discovery** (affects project): withDue holds a due line only under ## Needs Michael, as computed minus its no-longer-met part (agent-harness-2026-12-02-2 2026-12-02)
+- **Question for Michael:** Default taken: a trigger's bound may have at most four decimals (values compare at four), and the debrief context's JSONL gives a triggered row in words, not its stored runs. Keep both? Files: /home/mh550/worktrees/agent-harness/lanes/agent-harness-2026-12-02-2/slot-0/docs/plans/2026-12-02-T1-review.md, /home/mh550/worktrees/agent-harness/lanes/agent-harness-2026-12-02-2/slot-0/journal/decisions/2026-12-02-backlog-triggers.md
+- **Proposed change:** The seed (two harness backlog trigger commands) is written for Michael in docs/plans/2026-12-02-T1-review.md, not run
+- *04-T1-04 · claude-opus-5-5*
+
 ### 2026-12-02 17:09 · T1-03 · passes
 
 harness backlog lists due rows first with trigger, not read yet / last read / due since (· no longer met), ' · untriggered' on a proposed row with a note; dueLines and withDue with the due and note-due sub-commands; context_runs writes ## Due backlog items above ## harness status; prompts/debrief.md one paragraph; lib/debrief.sh's guard logs to runner.log. Docs and decision file done.

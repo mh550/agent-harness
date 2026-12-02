@@ -89,7 +89,7 @@
         "T1-02",
         "T1-03"
       ],
-      "passes": false
+      "passes": true
     }
   ]
 }
