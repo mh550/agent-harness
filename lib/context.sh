@@ -95,7 +95,7 @@ spend() {   # summed by one jq over each record's cost.total (0 without one; raw
 names() { local d; for d in "${RUNS[@]}"; do basename "$d"; done | paste -sd' ' -; }
 context_runs() {   # <state dir>… → $CTX: the gatherer's markdown for these runs, every part capped, the whole cut at CMAX
   local -a RUNS=("$@")   # rate_info, spend and names read it (bash's dynamic scope)
-  local upto n d why="the last debrief, or the queue runner's start"   # the debrief's words; harness context <run> sets its own
+  local upto n d due why="the last debrief, or the queue runner's start"   # the debrief's words; harness context <run> sets its own
   [[ -n ${CTX_SINCE_WHY:-} ]] && why=$CTX_SINCE_WHY
   {
     echo "# ${CTX_TITLE:-Debrief context} · $(date '+%F %H:%M')"
@@ -106,6 +106,9 @@ context_runs() {   # <state dir>… → $CTX: the gatherer's markdown for these 
     upto=$(cat "$STATE_ROOT/LIMIT_UNTIL" 2>/dev/null || echo 0)
     echo "- Usage-limit window (LIMIT_UNTIL): $( (( upto > $(date +%s) )) && echo "closed until $(date -d "@$upto" '+%F %H:%M')" || echo "open$( (( upto )) && echo " (last closed until $(date -d "@$upto" '+%F %H:%M'))")")"
     echo "- Latest rate-limit info in these runs' sessions: $(rate_info)"
+    # the due backlog items, computed (backlog.mjs due) and above everything the CMAX cut can reach; none: no section
+    due=$(node "$HARNESS_HOME/lib/backlog.mjs" due "$LEDGER/retro-backlog.jsonl" "$HARNESS_HOME" 2> /dev/null)
+    [[ -n $due ]] && { echo; echo "## Due backlog items (computed by the harness from the ledger)"; echo; printf '%s\n' "$due"; }
     echo; echo "## harness status (these runs; each one's section below has more)"; echo
     for d in "${RUNS[@]}"; do N=1 "$H" status "$(basename "$d")" 2>&1 | head -1; done | fence
     echo; echo "## harness trends (last 40 lines)"; echo; "$H" trends --md 2>&1 | tail -n 40 | cut -c1-400 | fence

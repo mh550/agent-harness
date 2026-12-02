@@ -312,11 +312,18 @@ check "a debrief headline over ntfy: no Click (the note is a path), default prio
   && grep -qxF "$NOTE" <<< "$Bh" && ! grep -q "^Click:\|^Priority:" <<< "$Bh" && grep -q "^- Not queued: demo" "$NOTE"'
 rm -f "$T/wt/proj/stoppy/debrief-tamper.txt"
 ran stoppy; echo $(( $(date +%s) + 3600 )) > "$HARNESS_STATE/LIMIT_UNTIL"
+# a due row in the ledger (printf: import drops due), for the guard: the stub's note leaves its line out
+printf '%s\n' '{"id":"due-one","title":"a due item","first_seen":{"run":"r1","date":"2026-11-01"},"runs_seen":["r1"],"status":"proposed","spec":null,"pr":null,"note":null,"trigger":{"measure":"first_attempt_pass_rate","op":"at-least","bound":0,"window":{"kind":"in","k":1,"n":1},"project":null,"since":"2026-11-01","set":"2026-11-01"},"due":{"since":"2026-11-02","run":"r1","runs":[{"run":"r1","value":1,"num":null,"den":null,"meets":true}],"pooled":null}}' > "$T/ledger/retro-backlog.jsonl"
 B=$(ndb); t0=$(date +%s); STUB_DEBRIEF_NEEDS=1 HARNESS_LIMIT_SLEEP=3 "$H" debrief > "$T/limit1.out" 2>&1 & P=$!
 wait_for 30 grep "waiting" "$T/limit1.out"; ran demo; wait "$P"; t1=$(date +%s)   # demo starts meanwhile
 check "debrief waits for the usage-limit window, then runs" 'grep -q "usage-limit window" "$T/limit1.out" && (( t1 - t0 >= 3 )) && [[ $(ndb) == $((B + 1)) ]] && (( $(stat -c %Y "$T/debrief-prompt") >= t0 + 3 ))'
 check "a run that starts during the wait is covered by the next debrief" '! grep -q "^### demo (proj)" "$T/debrief-prompt" && "$H" debrief --dry-run | grep -q "^### demo (proj)"'
 check "a debrief whose note needs Michael: priority high" 'Bn=$(curl_with "Blocked: parky B waits on Michael"); grep -qx "Title: harness debrief" <<< "$Bn" && grep -qx "Priority: high" <<< "$Bn"'
+check "a due line the session left out is put first under Needs Michael, and runner.log says so" '
+  awk "/^## / { on = /^## Needs Michael/; next } on && NF { print; exit }" "$NOTE" | grep "^- Due: \*\*due-one\*\* (a due item) · " > /dev/null &&
+  grep -A2 "^- Due: \*\*due-one\*\*" "$NOTE" | grep "^parky B: set the gatus vars" > /dev/null &&
+  grep "debrief: 1 due line(s) put into the note (the session left them out)" "$Q/runner.log" > /dev/null'
+rm -f "$T/ledger/retro-backlog.jsonl"
 ran stoppy; echo $(( $(date +%s) + 6 * 3600 )) > "$HARNESS_STATE/LIMIT_UNTIL"
 B=$(ndb); "$H" debrief > "$T/limit2.out" 2>&1
 check "a window past the 5 h cap: no session (the next debrief covers it)" 'grep -q "5 h cap" "$T/limit2.out" && [[ $(ndb) == $B ]]'

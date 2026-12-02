@@ -66,6 +66,9 @@ ask with a TTY on stdout spawns (the view's colours are the spawn's); off a TTY 
 ask writes nothing to stderr when nothing is wrong
 ask: 20 summaries of 20 distinct lists start node once
 ask: each of the 20 answers is the spawn's bytes (cmp, the trailing newline included), and its exit code
+backlog due: dueLines gives the evidence, the queue-add step for a spec file, a spec-first step otherwise, the lapse before next; nothing for no due row
+backlog due: the due and note-due sub-commands print the lines and the note with them, nothing and the note unchanged when none is due or there is no store
+backlog due: withDue puts a missing line first under Needs Michael, replaces a lone Nothing., adds the section before the next session's or at the end; a note holding them, or none due, byte for byte
 backlog evaluate: evalNotes gives one is-due line per new item, then the count line with (new) and the no-value suffix; 0 read · 0 due for none
 backlog evaluate: in 2 of 3 over the ten readings since the fast gate comes due at the 0.33 run, one run meeting stays quiet, a run with no value is passed and named
 backlog evaluate: measuresOf gives the six, the suite figure from the counts, no value for a missing row, 0 sessions, 0 opened, a null rate or no summary
@@ -75,6 +78,8 @@ backlog import: 8 rows into an empty store, then again 8 (idempotent by id)
 backlog import: a known id takes status, spec, pr and note, keeps first_seen, unions runs_seen
 backlog import: a re-import keeps a later status and the links the row lacks (status never moves back)
 backlog list --jsonl: a row too big is skipped, not the rest; a cut list ends with a {"more": n} line
+backlog list: a triggered row prints its trigger then not read yet, last read (in, pooled, thin, empty) or due since with · no longer met; past the cap a due row keeps · due
+backlog list: due rows first, the oldest due first, the rest in today's order; untriggered rows without a note print today's lines; ' · untriggered' only on a proposed row with a note
 backlog list: past --max-bytes every row keeps its id and status, full lines first
 backlog list: proposed first, then more runs_seen first within a status
 backlog merge: a known id adds its run to runs_seen once, status unchanged

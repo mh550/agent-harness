@@ -6,7 +6,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { STATUSES, orderRows, mergeProposals, MEASURES, validateTrigger, triggerText, setTrigger, setStatus, formatRows, parseRows,
-  importRows, measuresOf, evaluate, evalNotes } from "../../lib/backlog.mjs";
+  importRows, measuresOf, evaluate, evalNotes, listLines, dueLines, withDue as noteWithDue } from "../../lib/backlog.mjs";
 
 // was the tail of tests/checks/backlog-cli.sh's import check, whose name is the CLI's (decisions/2026-11-03-unit-tier)
 test("backlog.mjs: STATUSES in order, mergeProposals adds a new id, orderRows of none is empty", () => {
@@ -250,4 +250,110 @@ test("backlog evaluate: the sub-command prints 0 read · 0 due and leaves the st
   assert.equal(b.code, 1);
   assert.match(b.out, /^backlog triggers: not read \(line 1: not JSON [^\n]*\)\n$/);
   assert.equal(readFileSync(st, "utf8"), "{broken\n");
+});
+
+// ---- T1-03: the listing puts due first; the debrief's due lines (docs/specs/2026-12-02-backlog-triggers.md §T1-03) ----
+
+// tests/checks/backlog-cli.sh's four.jsonl, as that file writes it
+const FOUR = parseRows(['{"id":"aa-merged","title":"m","first_seen":{"run":"r1","date":"2026-10-01"},"runs_seen":["r1","r2","r3"],"status":"merged","spec":null,"pr":null,"note":null}',
+  BB, '{"id":"cc-twice","title":"c","first_seen":{"run":"r2","date":"2026-10-02"},"runs_seen":["r2","r3"],"status":"proposed","spec":null,"pr":null,"note":null}',
+  '{"id":"dd-queued","title":"d","first_seen":{"run":"r1","date":"2026-10-01"},"runs_seen":["r1"],"status":"queued","spec":"x","pr":null,"note":null}'].join("\n"));
+const STB = T({ project: "agent-harness", since: "2026-11-05" });
+// suite-time-budget over the ten readings: due at -11-07-2, its newest reading (three 0s) not met
+const DUE = replay(ROW(STB), TENRUNS).at(-1).rows[0];
+const DUEW = "2 of 3 met: agent-harness-2026-11-05 0.17 (1 of 6), agent-harness-2026-11-07 0.4 (2 of 5), agent-harness-2026-11-07-2 0.33 (4 of 12)";
+const LAPSE = "no longer met (agent-harness-2026-12-02: 0 of 3 met: agent-harness-2026-11-09 0 (0 of 6), agent-harness-2026-11-10 0 (0 of 7), agent-harness-2026-12-02 0 (0 of 4))";
+
+test("backlog list: due rows first, the oldest due first, the rest in today's order; untriggered rows without a note print today's lines; ' · untriggered' only on a proposed row with a note", () => {
+  const plain = listLines(FOUR).split("\n");
+  assert.equal(plain.join("|"), "cc-twice · proposed · seen 2 · c|bb-once · proposed · seen 1 · b|dd-queued · queued · seen 1 · d · spec x|aa-merged · merged · seen 3 · m");
+  const late = { ...DUE, id: "zz-late", due: { ...DUE.due, since: "2026-11-20" } }, early = { ...DUE, id: "zz-early" };
+  const ls = listLines([...FOUR, late, early]).split("\n").map(l => l.split(" · ")[0]);
+  assert.equal(ls.join(), "zz-early,zz-late,cc-twice,bb-once,dd-queued,aa-merged");
+  assert.equal(listLines([...FOUR, { ...early, status: "specced" }]).split("\n").map(l => l.split(" · ")[0]).join(), "cc-twice,bb-once,zz-early,dd-queued,aa-merged",
+    "a specced row with due keeps its status's place");
+  const noted = { ...FOUR[1], note: "held until the data says so" };
+  assert.equal(listLines([noted]), "bb-once · proposed · seen 1 · b · note held until the data says so · untriggered");
+  assert.equal(listLines([{ ...noted, status: "specced" }]), "bb-once · specced · seen 1 · b · note held until the data says so");
+  assert.equal(listLines([FOUR[1]]), "bb-once · proposed · seen 1 · b");
+  assert.ok(!listLines([{ ...noted, trigger: DUE.trigger }]).includes("untriggered"));
+});
+
+test("backlog list: a triggered row prints its trigger then not read yet, last read (in, pooled, thin, empty) or due since with · no longer met; past the cap a due row keeps · due", () => {
+  const tw = triggerText(STB), set = ROW(STB);
+  assert.equal(listLines([{ ...set, note: "n" }]), `suite-time-budget · proposed · seen 1 · b · trigger ${tw} · not read yet · note n`);
+  const r1 = replay(ROW(STB), TENRUNS.slice(0, 4)).at(-1).rows[0];
+  assert.ok(!r1.due);
+  assert.equal(listLines([r1]), `suite-time-budget · proposed · seen 1 · b · trigger ${tw} · last read agent-harness-2026-11-07: 1 of 2 met: agent-harness-2026-11-05 0.17 (1 of 6), agent-harness-2026-11-07 0.4 (2 of 5)`);
+  const empty = evaluate([ROW(STB)], [], { run: "r0", date: "2026-11-05" }).rows[0];
+  assert.match(listLines([empty]), / · last read r0: no run with a value yet$/);
+  const P = T({ measure: "fix_rounds_unfixed_share", op: "at-least", bound: 0.3, window: { kind: "over", n: 20, min: 5 }, since: "2026-11-05" });
+  const fr = (o, f) => measuresOf(LROW(), SUM({ fix_rounds: { opened: o, fixed: f } }));
+  assert.match(listLines([evaluate([ROW(P)], [], { run: "r0", date: "2026-11-05" }).rows[0]]), / · last read r0: thin \(0 of the 5 needed\)$/);
+  const pooled = evaluate([ROW({ ...P, bound: 0.5 })], [RUN("2026-11-06", fr(3, 1)), RUN("2026-11-07", fr(3, 3))], { run: "2026-11-07", date: "2026-11-07" }).rows[0];
+  assert.match(listLines([pooled]), / · last read 2026-11-07: 0\.33 \(2 of 6 in 2 runs\)$/);
+  assert.equal(listLines([DUE]), `suite-time-budget · proposed · seen 1 · b · trigger ${tw} · due since 2026-11-07 (agent-harness-2026-11-07-2): ${DUEW} · ${LAPSE}`);
+  const still = replay(ROW(STB), TENRUNS.slice(0, 5)).at(-1).rows[0];
+  assert.ok(listLines([still]).endsWith(`due since 2026-11-07 (agent-harness-2026-11-07-2): ${DUEW}`), "met at its newest reading: no lapse");
+  // eight runs meeting in 1 of 8: five named, then +3 more
+  const eight = Array.from({ length: 8 }, (_, i) => RUN(`2026-11-1${i}`, suite(1, 2)));
+  const many = evaluate([ROW(T({ since: "2026-11-05", window: { kind: "in", k: 1, n: 8 } }))], eight, { run: "x", date: "2026-11-18" }).rows[0];
+  assert.match(listLines([many]), /due since 2026-11-18 \(x\): 8 of 8 met: 2026-11-13 0\.5 \(1 of 2\), [^·]*2026-11-17 0\.5 \(1 of 2\), \+3 more$/);
+  // past the cap: the due row's short form says due, the others keep `<id> · <status>`
+  const cut = listLines([...FOUR, DUE], { maxBytes: 140 }).split("\n");
+  assert.equal(cut[0], "suite-time-budget · proposed · due");
+  assert.ok(cut.slice(1).every(l => !l.endsWith(" · due")));
+});
+
+const HOME = "/h/agent-harness", isFile = s => s === "docs/specs/x.md";
+test("backlog due: dueLines gives the evidence, the queue-add step for a spec file, a spec-first step otherwise, the lapse before next; nothing for no due row", () => {
+  assert.deepEqual(dueLines(FOUR, { home: HOME, specIsFile: isFile }), []);
+  const long = { ...DUE, title: "t".repeat(100) }, [l] = dueLines([...FOUR, long], { home: HOME, specIsFile: isFile });
+  assert.equal(l, `- Due: **suite-time-budget** (${"t".repeat(79)}…) · ${triggerText(STB)} · met at agent-harness-2026-11-07-2, 2026-11-07: ${DUEW} · ${LAPSE} · next: ` +
+    "a spec is the first step; when it is written: `harness backlog set suite-time-budget specced --spec <path>`");
+  const still = { ...replay(ROW(STB), TENRUNS.slice(0, 5)).at(-1).rows[0], title: "b", spec: "docs/specs/x.md" };
+  assert.equal(dueLines([still], { home: HOME, specIsFile: isFile })[0], `- Due: **suite-time-budget** (b) · ${triggerText(STB)} · met at agent-harness-2026-11-07-2, 2026-11-07: ${DUEW} · next: ` +
+    "`harness queue add /h/agent-harness --spec docs/specs/x.md` then `harness backlog set suite-time-budget queued`");
+  assert.match(dueLines([{ ...still, spec: "retro-fixes R3" }], { home: HOME, specIsFile: isFile })[0], / · next: a spec is the first step; /);
+  const later = { ...still, id: "later", due: { ...still.due, since: "2026-11-20" } };
+  assert.deepEqual(dueLines([later, { ...still, status: "specced", id: "sp" }, still], { home: HOME, specIsFile: isFile }).map(x => x.split("**")[1]), ["suite-time-budget", "later"]);
+});
+
+test("backlog due: withDue puts a missing line first under Needs Michael, replaces a lone Nothing., adds the section before the next session's or at the end; a note holding them, or none due, byte for byte", () => {
+  const A = "- Due: **a** (t) · w · met at r, d: e · next: x", B2 = "- Due: **b** (t) · w · met at r, d: e · next: y";
+  const note = "## Headline\nh\n\n## Needs Michael\nparky B: set the gatus vars\n\n## For the next interactive session\nl\n";
+  assert.equal(noteWithDue(note, [A]), "## Headline\nh\n\n## Needs Michael\n- Due: **a** (t) · w · met at r, d: e · next: x\nparky B: set the gatus vars\n\n## For the next interactive session\nl\n");
+  const has = note.replace("parky", `${A}\nparky`);
+  assert.equal(noteWithDue(has, [A, B2]), has.replace(A, `${B2}\n${A}`), "only the missing one goes in");
+  assert.equal(noteWithDue(has, [A]), has, "held: byte for byte");
+  for (const n of [note, "", "no sections\n", "## Needs Michael\n_Nothing._\n"]) assert.equal(noteWithDue(n, []), n, "nothing due: byte for byte");
+  assert.equal(noteWithDue("## Needs Michael\n\n_Nothing._\n\n## Draft answers\nq\n", [A]), `## Needs Michael\n\n${A}\n\n## Draft answers\nq\n`);
+  assert.equal(noteWithDue("## Needs Michael\nNothing.\n", [A, B2]), `## Needs Michael\n${A}\n${B2}\n`);
+  assert.equal(noteWithDue("## Headline\nh\n\n## For the next interactive session\nl\n", [A]), `## Headline\nh\n\n## Needs Michael\n\n${A}\n\n## For the next interactive session\nl\n`);
+  assert.equal(noteWithDue("## Headline\nh\n", [A]), `## Headline\nh\n\n## Needs Michael\n\n${A}\n`);
+  assert.equal(noteWithDue("## Headline\nh", [A]), `## Headline\nh\n\n## Needs Michael\n\n${A}\n`);
+  assert.equal(noteWithDue("", [A]), `## Needs Michael\n\n${A}\n`);
+  assert.equal(noteWithDue("## Headline\nh\n\n## Needs Michael\n", [A]), `## Headline\nh\n\n## Needs Michael\n${A}\n`, "an empty section at the end keeps the final newline");
+  const crlf = `## Needs Michael\r\n${A}\r\n`;
+  assert.equal(noteWithDue(crlf, [A]), crlf, "a CRLF line is held");
+  const older = has.replace(A, "- Due: **a** (t) · w · met at r, d: e · no longer met (r2: x) · next: x");
+  assert.equal(noteWithDue(older, [A]), older, "the session's copy from before a run's end reread the row is held");
+});
+
+test("backlog due: the due and note-due sub-commands print the lines and the note with them, nothing and the note unchanged when none is due or there is no store", () => {
+  const dir = mkdtempSync(join(tmpdir(), "bk-")), st = join(dir, "s.jsonl"), nf = join(dir, "note.md");
+  mkdirSync(join(dir, "docs", "specs"), { recursive: true }); writeFileSync(join(dir, "docs", "specs", "x.md"), "x");
+  const run = (...a) => execFileSync("node", [BIN, ...a], { encoding: "utf8" });
+  const note = "## Headline\nh\n\n## Needs Michael\n_Nothing._\n";
+  writeFileSync(nf, note);
+  assert.equal(run("due", st, dir), "");
+  assert.equal(run("note-due", st, dir, nf), note);
+  writeFileSync(st, formatRows([...FOUR, { ...DUE, spec: "docs/specs/x.md" }, { ...DUE, id: "words", spec: "retro-fixes R3", due: { ...DUE.due, since: "2026-11-08" } },
+    { ...DUE, id: "outside", spec: "../x.md", due: { ...DUE.due, since: "2026-11-09" } }, { ...DUE, id: "spaced", spec: "docs/specs/x.md ", due: { ...DUE.due, since: "2026-11-10" } }]));
+  const ls = run("due", st, dir).split("\n");
+  assert.equal(ls.length, 5);
+  assert.ok(ls[0].endsWith(`next: \`harness queue add ${dir} --spec docs/specs/x.md\` then \`harness backlog set suite-time-budget queued\``));
+  assert.ok([1, 2, 3].every(i => ls[i].includes("a spec is the first step")), "words, a path out of the home, or one that is no plain path, are no spec file");
+  assert.equal(ls[4], "");
+  assert.equal(run("note-due", st, dir, nf), `## Headline\nh\n\n## Needs Michael\n${ls.slice(0, 4).join("\n")}\n`);
 });

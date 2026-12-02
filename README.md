@@ -57,7 +57,7 @@ in `queue/runner.log`, prefixed `gc <project>:`; no git prompt, killed after `HA
 | `harness queue [list]` · `queue show <n> [--parked]` · `queue add` · `queue start [--until]` · `queue stop` · `rm` · `clear` | the queue (`list` marks each continuation `(requested)`, yours, or `(automatic)`, the driver's or the debrief's: an automatic one is skipped for a run you stopped; a brief shows its first 30 characters, `show` prints the entry whole; `queue add` refuses a spec absent from `origin/main` or `--base` as `start` does, and the runner checks a start entry's spec again at dequeue: one gone by then is parked, never started, its reason the same line, a `parked <entry>: …` line in `queue/runner.log`, and the runner goes on to the next entry) |
 | `harness queue park <n> [<why>]` · `queue unpark <n>` | set an entry aside: `queue list` shows it with its reason, the runner skips it; unpark puts it back at the end; new entries are numbered past parked ones, and a park never overwrites one of the same name |
 | `harness sync` | the live harness checkout level with origin (merged PRs in, ledger commits pushed); the queue runner does this itself whenever no run is alive (`LIVE_SYNC=0` turns it off) |
-| `harness backlog [list]` · `backlog set <id> <status> [--spec] [--pr] [--note]` · `backlog import <file.jsonl>` · `backlog trigger <id> <measure> <above\|at-least\|below\|at-most> <bound> --in <k>/<n> \| --over <n> --min <m> [--project] [--since]` · `backlog trigger <id> --clear` | the retro backlog, `ledger/retro-backlog.jsonl`: one row per retro proposal across runs, `proposed` first, most seen first; `set` moves one (`proposed` · `specced` · `queued` · `merged` · `dropped`), `import` merges rows by id (a row's `trigger` too); `trigger` gives a `proposed` item the condition it waits on, one of six measures (`lib/backlog.mjs` `MEASURES`; decisions/2026-12-02-backlog-triggers); writes hold the ledger lock and are a ledger commit (`LEDGER_COMMIT`) (see [Retro backlog](#retro-backlog)) |
+| `harness backlog [list]` · `backlog set <id> <status> [--spec] [--pr] [--note]` · `backlog import <file.jsonl>` · `backlog trigger <id> <measure> <above\|at-least\|below\|at-most> <bound> --in <k>/<n> \| --over <n> --min <m> [--project] [--since]` · `backlog trigger <id> --clear` | the retro backlog, `ledger/retro-backlog.jsonl`: one row per retro proposal across runs, due items first (oldest due first, with their evidence), then `proposed`, most seen first, a `proposed` row with a note and no trigger ending ` · untriggered`; `set` moves one (`proposed` · `specced` · `queued` · `merged` · `dropped`), `import` merges rows by id (a row's `trigger` too); `trigger` gives a `proposed` item the condition it waits on, one of six measures (`lib/backlog.mjs` `MEASURES`; decisions/2026-12-02-backlog-triggers); writes hold the ledger lock and are a ledger commit (`LEDGER_COMMIT`) (see [Retro backlog](#retro-backlog)) |
 | `harness memory [--last <n>] [<project>]` | the curator's memory PRs, `ledger/memory.jsonl` (one row per memory PR, written by the run's `ledger()`): the newest `n` (10), one line each, `<run> · <project> · facts · <applied>/<dropped>/<proposed> · held <h> · failed <f> · <url> · <state>` or `<run> · <project> · rules · <n> · <sections> · held <h> · failed <f> · <url> · <state>`, the state asked of `gh pr view <url> --json state,mergedAt,commits` now and never written back (`open`, `closed`, `merged unchanged` when every commit is the driver's `memory: <run>: <n> facts`, `merged edited` when any other is there, `unknown` when gh can't say), then one tally line per tier, `facts: merged unchanged <a> · edited <b> · closed <c> · open <d>` and `rules: …` (` · unknown <e>` when gh could not say for some; a rules PR is unchanged when every commit is `memory: <run>: <n> rules`); `(none)` for no rows. `harness report`'s `Memory` row has a run's own counts (`2 applied · 1 rules · 0 dropped · 1 proposals · PR <url or none> · rules PR <url or none>`) Then `answers: accepted <a> · declined <d>` (Michael's verdicts on the shown runs), a run's first line marked ` · <k> answered`. Each line carries its review after its counts, `held <h> · failed <f>` (`unreviewed` for a row before the reviewer or a review none), and ends ` · override: merged against a fail` (merged unchanged over a failed op, by anyone but the driver and never a commit `auto` dropped the fails from) or ` · override: closed against a hold` (merged edited or closed with every op held; a closed one is none when its run has a declined answer); a fourth tally line follows, `review: held <h> · failed <f> · overrides <o> (merged against a fail <m> · edited or closed against a hold <e>) · unreviewed <u>`, and with a project the `auto:` line is last (`earned`, `not yet` or, for a project on `auto` under 80 % held, `revisit`; the *Memory reviewer* rule below). With a project, three readings more, none of them written anywhere or asked of gh beyond the states: `recurrence: facts landed <n> · with a later run <m> · restated later <k> · runs <run> (<hits>), …` between `review:` and `auto:` (read `with a later run` first: only those facts have had the chance to recur; `runs —` for none, then `· quoted <q>`, `· unread <u>`, `· not landed <p>` when not zero; `unread` is a merged facts PR whose run record cannot say what it landed, a damaged one or a run with two facts PRs, never counted as no recurrence); a facts PR's line ending ` · restated: <run> entries.jsonl:<line>` (` +<k>` for more) when a later run of the project filed one of its landed facts again or hit it as a dead end (open that line before concluding anything: a dead end is the incident again, so the line's wording or place is what to fix); and section lines, indented two spaces, under a tier line (`  ## How to verify: merged unchanged 2 · edited 0 · closed 1 · open 0`) or under `answers:` (`  rules · ## Code rules: accepted 1 · declined 2`, `  the facts PR: declined 1`) where they split it in two or more: the per-section signal for tier 2, which no rule reads yet (decisions/2026-11-07-memory-policy, decisions/2026-11-08-memory-rules-pr, decisions/2026-11-09-memory-graduation, decisions/2026-12-02-memory-recurrence) |
 | `harness memory proposals <run>` | the run's numbered tier-2 rules and tier-3 proposals (`<run>/<n> · rules\|proposal · <file> · <section> · <text>`, then any verdict), from the ledger's `memory-result.json` |
 | `harness memory accept\|decline <run>/<n> --why "<text>"` | Michael's verdict on one: a row of `ledger/memory-answers.jsonl` (one ledger commit); the next curator's prompt carries it and its `apply` drops that line (`declined by Michael (<run>/<n>: <why>)`), never proposed again (decisions/2026-11-08-memory-session-and-answers) |
@@ -433,6 +433,47 @@ once, when the trigger is first met, and stays until the trigger is set again or
 gets `backlog: <id> is due · <trigger> · <evidence>` for an item that just became due and `backlog triggers: <r> read
 · <d> due` always; those notes reach the run's record branch, not `main`, so `read` on the row is what lasts.
 
+**Give a deferred item a trigger** when you hold it "until the data says so": the condition becomes data the driver
+checks, not prose in `note` nobody reads. Two window forms:
+
+```
+harness backlog trigger suite-time-budget full_suite_runs_per_session above 0.2 --in 2/3 --project agent-harness
+harness backlog trigger fix-triage fix_rounds_unfixed_share at-least 0.3 --over 20 --min 5 --since 2026-11-05
+harness backlog trigger fix-triage --clear
+```
+
+`--in <k>/<n>`: met when k of the last n runs that have a value meet the comparison (guards against one run's slip).
+`--over <n> --min <m>`: the last n valued runs pooled (a share sums its counts), thin (not met) while fewer than m
+are pooled (rounds opened, or runs for a count): for a measure that is 0 of 0 in most runs. The comparison is one of
+`above`, `at-least`, `below`, `at-most`; `--project` limits it to one project's runs (every project's otherwise);
+`--since` (default: today) is the first day of runs it reads. Setting one replaces the earlier and starts with no
+history; `--clear` removes it and its reading. Only a `proposed` item takes one. The six measures:
+
+| measure | from | a value |
+|---|---|---|
+| `full_suite_runs_per_session` | the run's `summary.json`, `suite_runs.full ÷ sessions` (the counts, not the rounded figure) | none with 0 sessions |
+| `fix_rounds_opened` | `summary.json`, `fix_rounds.opened` | a count, 0 included |
+| `fix_rounds_unfixed` | `summary.json`, `opened − fixed` | a count |
+| `fix_rounds_unfixed_share` | `summary.json`, `(opened − fixed) ÷ opened` (a share: bound 0 to 1) | none with 0 opened |
+| `verify_fail_rate` | `ledger/runs.jsonl` (a rate: bound 0 to 1; `--in` only) | none when null |
+| `first_attempt_pass_rate` | `ledger/runs.jsonl` (a rate: bound 0 to 1; `--in` only) | none when null |
+
+**Reading the listing.** A triggered row shows `trigger <in words>` before its note, then one of: `not read yet` (no
+run has ended since it was set); `last read <run>: <reading>` (`<c> of <w> met: <run> <value> (<num> of <den>), …`
+for `--in`, five runs at most then `+<k> more`; `<value> (<num> of <den> in <w> runs)` or `thin (<den> of the <min>
+needed)` pooled; `no run with a value yet`); or `due since <date> (<run>): <evidence>`, the runs that met it, with
+`· no longer met (<run>: <reading>)` after it when the newest reading does not meet it (due stays: it never
+flickers out unseen). Due items list first. ` · untriggered` ends a `proposed` row that has a note and no trigger: a
+deferral nothing will ever check, so give it a trigger or decide it.
+
+**A due item reaches you through the debrief.** Its context carries `## Due backlog items` (computed by the harness)
+and the note's **Needs Michael** starts with one `- Due: **<id>** …` line per item, with the evidence and the next
+step; bash puts back any line the session left out, and the notification is high priority while an item is due and
+`proposed`. What to do with one: when its `spec` names a spec file, paste the line's `harness queue add … --spec …`
+then `harness backlog set <id> queued`; otherwise write the spec first, then `harness backlog set <id> specced --spec
+<path>`. If the data says it no longer matters, `harness backlog set <id> dropped --note "<why>"`. Moving it out of
+`proposed` ends the line.
+
 **Seed it once, by hand, on the live checkout** (the build that added the backlog never ran this; it writes the real
 ledger): `harness backlog import docs/specs/2026-10-25-memory.backlog-seed.jsonl`. It prints `backlog: imported 8
 rows (8 new, 0 updated)`, makes one `ledger: backlog import …` commit, and is idempotent by id: a second import never moves a row back to an
@@ -448,7 +489,7 @@ run whose driver started since the last debrief that produced a note, so a debri
 is caught up by the next one. Bash gathers the context (status, trends, the queue, the runner's log, and per run: end
 reason, summary, report, the checks that flaked in two or more of the project's last five ledgered runs, retro, INBOX.md, the open question items (`harness needs --json`), the usage-limit window; and the retro backlog), then one Sonnet session writes the
 note: a headline (what landed on main, what's blocked, spend against the usage window), 3–6 lines per run, **Needs
-Michael**, draft answers the project's docs support (it never writes to INBOX.md), and **For the next interactive
+Michael** (due backlog items first, as the harness computed them), draft answers the project's docs support (it never writes to INBOX.md), and **For the next interactive
 session** (merge conflicts, the retro backlog's open `proposed` items most seen first, and items re-raised though
 already `specced` or `queued`). It can ask for a continuation of a run that
 ran out of time or hit the usage limit (`CONTINUE: <run> :: <brief>`); the harness checks it and queues it with

@@ -13,6 +13,7 @@
 #   3. one headless session (DEBRIEF_MODEL), prompt on stdin, in dontAsk mode with an allowlist of read-only tools and
 #      the never-list as --disallowedTools; git status and refs of the ledger, worktrees and projects compared after
 #   4. its "CONTINUE: <run> :: <brief>" lines are checked here and queued (`harness queue add --continue … --automatic --keep-attempts`);
+#      a due backlog line (the context's ## Due backlog items) the note left out is put first under Needs Michael;
 #      the note overwrites <ledger>/debrief.md (git history is the archive), and debrief.html beside it shows a card per
 #      run (from summary.json) above the note; NOTIFY_CMD gets the headline and the note's path, DEBRIEF_PAGE_CMD the page
 #   5. DESK=1 and a non-empty "Needs Michael": `harness desk --debrief` (a Remote Control session briefs him on the note)
@@ -201,6 +202,11 @@ while IFS= read -r line || [[ -n $line ]]; do
     else echo "- Not queued: $run (${why:-harness queue add failed})"; fi
   else printf '%s\n' "$line"; fi
 done < "$WS/final.md" > "$WS/body.md"
+# the due backlog lines are the harness's, not the session's: one the note left out goes back first under Needs Michael
+if node "$HARNESS_HOME/lib/backlog.mjs" note-due "$LEDGER/retro-backlog.jsonl" "$HARNESS_HOME" "$WS/body.md" > "$WS/body-due.md" 2> "$WS/due.err"; then
+  n=$(diff "$WS/body.md" "$WS/body-due.md" | grep -c '^> - Due: ')
+  (( n > 0 )) && { mv "$WS/body-due.md" "$WS/body.md"; log "debrief: $n due line(s) put into the note (the session left them out)"; }
+else log "debrief: the due lines were not checked ($(head -c 300 "$WS/due.err" | head -1))"; fi
 CHANGED=$(diff "$WS/before.txt" "$WS/after.txt" | grep '^[<>]')
 if [[ -n $CHANGED ]]; then
   { echo; echo "## Warning: changed during the debrief session"; echo

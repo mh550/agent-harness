@@ -77,6 +77,12 @@ check "backlog run: the rendered retro prompt carries test-counts · specced" '
 check "debrief --dry-run gathers the retro backlog, not Earlier retros" '
   grep -qxF "## Retro backlog (ledger/retro-backlog.jsonl)" "$T/bk-dry.out" && ! grep -q "Earlier retros" "$T/bk-dry.out" &&
   grep -q "^{\"id\":\"no-retry-on-denial\",.*\"runs_seen\":\[\"bk1\",\"bk2\"\]" "$T/bk-dry.out" && ! grep -q "/retro\.md$" "$T/bk-dry.out"'
+# the due row bk2's end left: its line in the context's own section, above harness status; gone with its trigger
+check "debrief --dry-run: a due row's line under Due backlog items above harness status, no such section once its trigger is cleared" '
+  awk "/^## Due backlog items \(computed by the harness from the ledger\)$/ { d = NR } /^## harness status/ && !h { h = NR }
+    /^- Due: \*\*no-retry-on-denial\*\* / { l = NR } END { exit !(d && l > d && h > l) }" "$T/bk-dry.out" &&
+  $H backlog trigger no-retry-on-denial --clear > /dev/null && "$H" debrief --dry-run > "$T/bk-dry2.out" 2>&1 &&
+  grep "^## harness status" "$T/bk-dry2.out" > /dev/null && ! grep "Due backlog items\|^- Due: " "$T/bk-dry2.out" > /dev/null'
 # ---- the M1 review (M1-06): the run's ledger commit carries the backlog; a symlink or an unlistable store is noted ----
 GA=(GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t)
 env "${GA[@]}" HARNESS_CONFIG=$T/commit-config.sh HARNESS_LEDGER=$T/live/ledger STUB_RETRO_PROPOSALS=from-bk4 "$H" start "$T/proj" bk4 --spec SPEC.md --foreground > "$T/bk4.out" 2>&1

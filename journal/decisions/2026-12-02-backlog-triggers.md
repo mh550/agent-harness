@@ -68,6 +68,37 @@ what is due; no new session, `gh` call or notification; a row without a trigger 
 - **Rows not `proposed` are passed over** (*default*): their trigger stays as history, unread; rows without a trigger
   come back as the same objects, so the store's bytes do not move.
 
+## Choice (T1-03: the listing and the debrief's due lines)
+
+- **Due first.** `orderRows` puts `proposed` rows with `due` first, the oldest `due.since` first; every other row keeps
+  today's order (status, lifetime `seen`, age, id), so the listing, the retro's `{{BACKLOG}}` and the debrief's JSONL
+  move only for a due row. Past the byte cap a due row's short form is `<id> · <status> · due`.
+- **A triggered row's state** follows its trigger, before `note`: `not read yet`, `last read <run>: <reading>` or
+  `due since <date> (<run>): <evidence>`, with `· no longer met (<run>: <reading>)` when the newest reading is not met.
+  Values print with two decimals at most; evidence names five runs at most, then `+<k> more`. The state is folded to
+  one line, not cut at 200 characters (`oneLine`'s cut would halve the evidence; its parts are run ids and numbers).
+- **`· untriggered`** (*default*, the list's Decision 2 (b)): a `proposed` row with a note and no trigger ends with it.
+  It is the one byte change invariant 3 allows; a row with no note, or in another status, prints today's line.
+- **Lifetime `seen` unchanged, no recent count** (*default*): the spec's finding 2, a retro that names an item to say it
+  did not recur still counts as a sighting, so a recent count measures mentions; `last read` says whether a problem is
+  live.
+- **`prompts/retro.md` is not edited** (*default*): the retro gets the new listing through `{{BACKLOG}}` as it is; what
+  a retro proposes is out of this spec.
+- **`dueLines` writes the line, not a model**: `- Due: **<id>** (<title ≤ 80>) · <trigger> · met at <run>, <date>:
+  <evidence>[ · no longer met (…)] · next: <step>`, the step `harness queue add <home> --spec <spec>` then `harness
+  backlog set <id> queued` when the row's `spec` is a file in the harness's checkout (relative, no `..`), else "a spec
+  is the first step" with the `specced --spec <path>` command. `context_runs` writes them as `## Due backlog items
+  (computed by the harness from the ledger)` under the header's bullets, above `## harness status`, so the context's
+  cut from the end never reaches them; with none due the section is absent and the context is today's bytes.
+- **The prompt asks, bash guarantees** (*default*: the bash guard): `prompts/debrief.md` gains one paragraph under
+  *Needs Michael* (copy the lines first, exactly); `withDue` (`backlog.mjs note-due`, run by `lib/debrief.sh` after the
+  `CONTINUE:` pass) puts any line the note does not hold first under `## Needs Michael`, replacing a lone
+  `Nothing.`, or adds the section; runner.log says how many it put in. A note that holds them is left byte for byte.
+  A line counts as held verbatim or by its `- Due: **<id>** (` start: a run that ends while the session writes
+  rereads the row, and its `no longer met` text may change from the copy the session made, which is not doubled.
+- **High priority by the existing rule** (*default*): a due line makes *Needs Michael* non-empty, so the debrief's one
+  notification is high while an item is due and `proposed`; the priority code is unchanged, and moving the item ends it.
+
 ## Rejected
 
 - **A single window form.** `in` alone cannot read `fix-triage`: of the fix rounds since run resilience most runs
@@ -80,6 +111,18 @@ what is due; no new session, `gh` call or notification; a row without a trigger 
 - **Keeping an imported `read` or `due`.** A seed file could then mark an item due that no evaluation met.
 - **Clearing `due` when the window no longer meets it.** The item would vanish between two debriefs and Michael would
   never see that it was due; an item that flickers in and out of a list is one nobody trusts.
+- **The rounded figure** (`suite_runs.full_per_session`, one decimal). One full run in four sessions is 0.25 and reads
+  0.3; six in twenty-five is 0.24 and reads 0.2, not "above 0.2": a bound would move by up to 0.05. The measure is
+  read from the counts beside it.
 - **Comparing the unrounded value.** 1 full suite run in 5 sessions would sit on a floating-point edge of "above 0.2"
   for some counts; four decimals is well under any bound's meaning.
 - **The note as the only trace.** It does not reach `main` (finding 6 of the spec), and the record branch goes at `gc`.
+- **A recent `seen` beside the lifetime count** (T1-03). `suite-time-budget` would read 4 of the last 5 while its
+  measure read 0 in the newest three: mentions, not recurrences. It would also change every row's line (invariant 3)
+  and make the listing read `runs.jsonl`.
+- **The model deciding or wording a due line.** A session can skip, soften or misread one; the lines are computed and
+  the guard puts back any the note lacks (invariant 1).
+- **A notification of its own for a due item.** The debrief's one notification already goes high on a non-empty
+  *Needs Michael* (invariant 2).
+- **Reading past runs by default** (`since` before the day it is set). The deferral judged the runs so far; reaching
+  back would make a trigger due the moment it is set on the evidence it was deferred on.
