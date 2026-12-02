@@ -28,7 +28,9 @@
 #                                                open, merged unchanged, merged edited, closed; unknown: gh can't say),
 #                                                the review's held and failed (or unreviewed) and Michael's override,
 #                                                then the counts (facts, rules, Michael's answers, the review); with a
-#                                                project, last, auto: earned|not yet|revisit (the rule that earns auto)
+#                                                project, the recurrence: line (its landed facts a later run restated,
+#                                                a facts PR's line marked restated: <run> entries.jsonl:<line>) and,
+#                                                last, auto: earned|not yet|revisit (the rule that earns auto)
 #   harness memory proposals <run>               the run's numbered rules and proposals (<run>/<n>), each with its verdict
 #   harness memory accept|decline <run>/<n> --why "<text>"
 #                                                Michael's verdict on one, a row of ledger/memory-answers.jsonl (a ledger

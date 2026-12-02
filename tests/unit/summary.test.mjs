@@ -756,3 +756,73 @@ test("summary.mjs memory: memory-line on a continue's reused PR sums each landed
     assert.equal(memoryOverride(row(), "closed"), null, "an old segment's commit is unreviewed");
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
+
+// the recurrence measure in harness memory (C1-02): memoryView's last argument and the memory sub-command's ledger reading
+test("summary.mjs memoryView: a recurrence result marks a facts PR's line `· restated: <run> entries.jsonl:<line>` after its state and override, never a rules line, and prints recurrence: after review: and before auto:", () => {
+  const rows = [rv("f1", { held: 1, failed: 1, day: 8 }), { ...rv("f1", { day: 8 }), tier: "rules", rules: 1, sections: ["## Code rules"], url: "https://example.test/pr/f1r" }, rv("f3", { day: 6 }), rv("f4", { day: 5 })];
+  const gh = { [rows[0].url]: ghOf("f1", "merged unchanged"), [rows[1].url]: ghPr("OPEN"), [rows[2].url]: ghOf("f3", "merged edited"), [rows[3].url]: ghOf("f4", "open") };
+  const fact = (run, url, later, hits) => ({ run, url, key: `k ${run}`, text: `t ${run}`, section: "## Gotchas", landed_at: "2026-11-07T14:00:00Z", later, hits });
+  const rec = { facts: [fact("f1", rows[0].url, ["g1", "g2"], [{ run: "g1", line: 3, where: "discovery", kind: "restated" }, { run: "g2", line: 5, where: "dead_end.why", kind: "hit again" }]),
+    fact("f1", rows[0].url, ["g1", "g2"], [{ run: "g1", line: 4, where: "discovery", kind: "quoted" }]), fact("f3", rows[2].url, ["g2"], [{ run: "g2", line: 2, where: "discovery", kind: "restated" }]),
+    fact("f3", rows[2].url, ["g2"], [{ run: "g2", line: 7, where: "discovery", kind: "restated" }])], unread: [], not_landed: 1 };
+  const LINE = "recurrence: facts landed 4 · with a later run 4 · restated later 3 · runs g2 (3), g1 (1) · quoted 1 · not landed 1";
+  const base = memoryView(rows, gh, 10, "p"), out = memoryView(rows, gh, 10, "p", [], "pr", rec), u = r => `https://example.test/pr/${r}`;
+  assert.equal(out.find(l => l.startsWith("f1 · p · facts")), `f1 · p · facts · 2/0/0 · held 1 · failed 1 · ${u("f1")} · merged unchanged · override: merged against a fail · restated: g2 entries.jsonl:5 +1`);
+  assert.equal(out.find(l => l.startsWith("f3 · p · facts")), `f3 · p · facts · 2/0/0 · held 2 · failed 0 · ${u("f3")} · merged edited · override: closed against a hold · restated: g2 entries.jsonl:2 · restated: g2 entries.jsonl:7`);
+  assert.equal(out.find(l => l.startsWith("f1 · p · rules")), base.find(l => l.startsWith("f1 · p · rules")), "a rules line carries no mark");
+  assert.equal(out.find(l => l.startsWith("f4 · ")), base.find(l => l.startsWith("f4 · ")), "a fact that does not recur: no mark");
+  assert.equal(`${out.length} ${out.at(-2)}`, `${base.length + 1} ${LINE}`);
+  assert.match(out.at(-3), /^review: /); assert.match(out.at(-1), /^auto: /);
+  // every other line is today's, byte for byte: the marks stripped, the recurrence: line left out
+  assert.equal(out.filter(l => !l.startsWith("recurrence: ")).map(l => l.replace(/( · restated: .*)$/, "")).join("\n"), base.join("\n"));
+});
+
+test("summary.mjs memoryView: no recurrence: line or mark without a project (review: stays last), for a listing of rules rows alone or of no rows, and none without the argument", () => {
+  const rr = { ...rv("f1"), tier: "rules", rules: 1, sections: ["## Code rules"] }, rec = { facts: [], unread: [], not_landed: 0 };
+  // the measure is a project's (its later runs are the project's): the all-projects listing is today's, review: last
+  const f1 = rv("f1"), one = { facts: [{ run: "f1", url: f1.url, key: "k", text: "t", section: "## Gotchas", landed_at: "2026-11-07T14:00:00Z", later: ["g"], hits: [{ run: "g", line: 2, where: "discovery", kind: "restated" }] }], unread: [], not_landed: 0 };
+  assert.equal(memoryView([f1, rr], {}, 10, "", [], "pr", one).join("\n"), memoryView([f1, rr], {}, 10).join("\n"));
+  assert.match(memoryView([f1], {}, 10, "p", [], "pr", one)[0], / · restated: g entries\.jsonl:2$/);
+  assert.equal(memoryView([rr], {}, 10, "p", [], "pr", rec).join("\n"), memoryView([rr], {}, 10, "p").join("\n"));
+  assert.equal(memoryView([], {}, 10, "", [], "pr", rec).join("\n"), "(none)");
+  assert.equal(memoryView([rr], {}, 10, "none", [], "pr", rec).join("\n"), "(none)");
+  assert.ok(!memoryView([rv("f1")], {}, 10, "p").some(l => l.startsWith("recurrence:")));
+  assert.equal(memoryView([rv("f1")], {}, 10, "p", [], "pr", rec).at(-2), "recurrence: facts landed 0 · with a later run 0 · restated later 0 · runs —");
+});
+
+test("summary.mjs memory: with the ledger directory it reads the shown facts rows' memory-result.json (else memory-ops.json's tier-1 ops), runs.jsonl and the later runs' entries.jsonl; a missing or damaged file is unread, never an error", async () => {
+  const d = mkdtempSync(join(tmpdir(), "memr-")), L = join(d, "ledger"), w = (p, s) => { mkdirSync(join(L, p, ".."), { recursive: true }); writeFileSync(join(L, p), s); };
+  const FA = "the stub's A work sits in work-A.txt at the root", FB = "a check file name may not hold or sit inside another";
+  const u = n => `https://example.test/pr/${n}`, row = (run, n, o = {}) => ({ run, project: "proj", tier: "facts", url: u(n), applied: 1, dropped: 0, proposed: 0, at: `2026-11-0${n}T10:00:00Z`, ...o });
+  const rows = [row("mp", 1), row("mo", 2), row("mu", 3), { ...row("mp", 4), tier: "rules", rules: 1, sections: ["## Code rules"] }, row("mc", 5)];
+  const op = (text, section = "## Gotchas") => ({ op: "add", file: "CLAUDE.md", section, text, from: "entries.jsonl:1" });
+  try {
+    w("memory.jsonl", rows.map(r => JSON.stringify(r)).join("\n") + "\n");
+    w("proj/mp/memory-result.json", JSON.stringify({ applied: [op(`${FA} (mp 2026-11-01)`)], rules: [], proposed: [], dropped: [] }));
+    w("proj/mo/memory-ops.json", JSON.stringify([op(`${FB} (mo 2026-11-02)`), op("run the stub suite before each commit", "## Code rules")]));   // before the follow-up: no memory-result.json
+    w("proj/mu/memory-result.json", "{half");
+    w("runs.jsonl", [{ run: "mp", project: "proj", started: "2026-11-01T00:00:00.000Z" }, { run: "mq", project: "proj", started: "2026-11-08T00:00:00.000Z" },
+      { run: "mz", project: "proj", started: "2026-11-09T00:00:00.000Z" }, { run: "mx", project: "other", started: "2026-11-09T00:00:00.000Z" }].map(r => JSON.stringify(r)).join("\n") + "\n{half\n");
+    const e = o => JSON.stringify({ feature: "A", kind: "coding", outcome: "passes", summary: "s", ...o });
+    w("proj/mq/entries.jsonl", ["{half", e({ discoveries: [{ text: `${FA} (mq 2026-11-08)`, affects: ["project"] }] }), e({ dead_ends: [{ tried: FB, why: "w" }] })].join("\n") + "\n");
+    w("proj/mz/entries.jsonl", "{half\n");   // a damaged later run: no entries
+    w("other/mx/entries.jsonl", e({ discoveries: [{ text: `${FA} (mx 2026-11-09)`, affects: ["project"] }] }) + "\n");
+    const ans = join(d, "gh.jsonl"), merged = { ...ghPr("MERGED"), mergedAt: "2026-11-07T14:00:00Z" };
+    writeFileSync(ans, [1, 2, 3, 4].map(n => JSON.stringify({ url: u(n), pr: merged })).join("\n") + "\n" + JSON.stringify({ url: u(5), pr: ghPr("CLOSED") }) + "\n");
+    const args = ["memory", join(L, "memory.jsonl"), ans, "10", "proj", join(d, "none.jsonl"), "pr"];
+    const r = await sameAsCli("summary.mjs", [...args, L]), ls = r.out.split("\n");
+    assert.equal(r.rc, 0);
+    assert.equal(ls.find(l => l.startsWith("mp · proj · facts")), `mp · proj · facts · 1/0/0 · unreviewed · ${u(1)} · merged edited · restated: mq entries.jsonl:2`);
+    assert.equal(ls.find(l => l.startsWith("mo · proj · facts")), `mo · proj · facts · 1/0/0 · unreviewed · ${u(2)} · merged edited · restated: mq entries.jsonl:3`, "memory-ops.json's tier-1 op, its dead end hit again");
+    assert.equal(ls.filter(l => l.startsWith("recurrence: ")).join(), "recurrence: facts landed 2 · with a later run 2 · restated later 2 · runs mq (2) · unread 1 · not landed 1");
+    assert.equal(ls.at(-3), ls.find(l => l.startsWith("recurrence: ")), "before auto:, the last line");
+    // without the ledger argument: today's lines; a missing ledger: every merged row unread, no error
+    const old = (await sameAsCli("summary.mjs", args)).out;
+    assert.equal(r.out.replace(/ · restated: [^\n]*/g, "").replace(/^recurrence: [^\n]*\n/m, ""), old);
+    // without a project the ledger is not read: today's all-projects lines
+    assert.equal((await sameAsCli("summary.mjs", ["memory", join(L, "memory.jsonl"), ans, "10", "", join(d, "none.jsonl"), "pr", L])).out,
+      (await sameAsCli("summary.mjs", ["memory", join(L, "memory.jsonl"), ans, "10", "", join(d, "none.jsonl"), "pr"])).out);
+    const none = await sameAsCli("summary.mjs", [...args, join(d, "no-ledger")]);
+    assert.equal(`${none.rc} ${none.out.split("\n").find(l => l.startsWith("recurrence: "))}`, "0 recurrence: facts landed 0 · with a later run 0 · restated later 0 · runs — · unread 3 · not landed 1");
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});

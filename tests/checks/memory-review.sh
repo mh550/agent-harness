@@ -227,4 +227,38 @@ check "memory review: the memory: facts note, after both PR notes, is memreview.
   && hlog ep > "$T/ep-hlog.md" && a=$(grep -n -m1 " · memory: facts " "$T/ep-hlog.md" | cut -d: -f1) && b=$(grep -n -m1 " · memory rules PR opened" "$T/ep-hlog.md" | cut -d: -f1) \
   && [[ -n $a && -n $b ]] && (( a > b )) && ! hlog mp | grep -E " · memory: (facts|review none)" > /dev/null'
 
+# the recurrence measure (C1-02), no run added: mr's facts PR merged by hand (the stub gh's pr-N.merged) a minute before
+# mp started, so every later run of proj restates its two facts (each run's A and B first entries file them, own stamp)
+p=$(mpr mr) s=$(jq -r 'select(.run == "mp") | .started' "$T/ledger/runs.jsonl" 2> /dev/null)
+[[ -n $p && -n $s ]] && touch -d "@$(( $(date -d "$s" +%s) - 60 ))" "$p.merged"
+find "$T/ledger" -type f | sort | xargs sha256sum > "$T/ledger-before.sum"
+HARNESS_TTY=0 "$H" memory --last 40 "$T/proj" > "$T/mem-recur.out" 2>&1; mv "$T/gh.log" "$T/gh-recur.log" 2> /dev/null
+find "$T/ledger" -type f | sort | xargs sha256sum > "$T/ledger-after.sum"
+# "<facts landed> <restated later>" from memory.mjs's recurrence over the ledger's copies and the stub gh's merged files
+# (mergedAt: the file's mtime to the second), read here apart from summary.mjs's reading
+# (the paths in the environment: a module path in argv[1] reads as that module run as a CLI, isMain)
+recur() { RM=$HERE/../lib/memory.mjs RE=$HERE/../lib/entries.mjs L=$T/ledger P=$T/prs node --input-type=module -e '
+const { RM: m, RE: e, L, P } = process.env, { recurrence } = await import(m), { readEntries } = await import(e), fs = await import("node:fs");
+const jl = f => fs.readFileSync(f, "utf8").split("\n").filter(Boolean).map(l => JSON.parse(l)), merged = {}, facts = {};
+const rows = jl(`${L}/memory.jsonl`).filter(r => r.project === "proj" && r.tier !== "rules");
+for (const r of rows) {
+  const f = `${P}/pr-${r.url.split("/").pop()}.merged`, res = `${L}/proj/${r.run}/memory-result.json`;
+  if (fs.existsSync(f)) merged[r.url] = new Date(Math.floor(fs.statSync(f).mtimeMs / 1000) * 1000).toISOString();
+  facts[r.run] = fs.existsSync(res) ? JSON.parse(fs.readFileSync(res, "utf8")).applied : null;
+}
+const runs = jl(`${L}/runs.jsonl`).filter(r => r.project === "proj").map(r => ({ ...r, entries: readEntries(`${L}/proj/${r.run}/entries.jsonl`) }));
+const x = recurrence(rows, merged, facts, runs);
+console.log(x.facts.length, x.facts.filter(f => f.hits.some(h => h.kind !== "quoted")).length);
+'; }
+check "harness memory: the recurrence: line counts what memory.mjs recurrence gives over the ledger's run copies, the facts PR's line names the newest run's A entry, with one gh pr view per listed URL and the ledger unchanged" \
+  'x=$(recur) && read -r nl nr <<< "$x" && (( nl >= 2 && nr >= 2 )) \
+  && grep -E "^recurrence: facts landed $nl · with a later run [0-9]+ · restated later $nr · runs [a-z]" "$T/mem-recur.out" > /dev/null \
+  && z=$(jq -r "select(.project == \"proj\") | [.started, .run] | @tsv" "$T/ledger/runs.jsonl" | sort | tail -1 | cut -f2) && [[ $z != mr ]] \
+  && a=$(jq -s "map([.discoveries[]?.text] | any(test(\"work-A.txt\"))) | index(true) | if . == null then empty else . + 1 end" "$T/ledger/proj/$z/entries.jsonl") && [[ -n $a ]] \
+  && grep -E "^mr · proj · facts · .* · $(url "$(mpr mr)") · merged (unchanged|edited)( · .*)? · restated: $z entries.jsonl:$a( \+[0-9]+)?( · |$)" "$T/mem-recur.out" > /dev/null \
+  && k=$(node "$HERE/../lib/summary.mjs" memory-urls "$T/ledger/memory.jsonl" 40 proj | wc -l) && (( k > 0 )) \
+  && [[ $(grep -c "^gh pr view https://example.test/pr/[0-9]* --json state,mergedAt,commits$" "$T/gh-recur.log") == "$k" && $(wc -l < "$T/gh-recur.log") == "$k" ]] \
+  && [[ $(tail -n "$k" "$T/gh-memory.log") == "$(cat "$T/gh-recur.log")" ]] \
+  && cmp -s "$T/ledger-before.sum" "$T/ledger-after.sum" && [[ -s $T/ledger-before.sum ]]'
+
 suite_end

@@ -728,6 +728,7 @@ harness memory decline: one memory-answers.jsonl row and one ledger commit, its 
 harness memory proposals: a run's numbered rules and proposals, each <run>/<n> with its tier, file, section and text, then its verdict
 harness memory: a facts PR merged unchanged over a failed op is merged against a fail, in its line, the review: tally and the auto: line; the driver's auto merge over one is none
 harness memory: each PR's line carries its review's held and failed (unreviewed for a review none), the review: tally counts the failed eviction, and with a project the auto: line last
+harness memory: the recurrence: line counts what memory.mjs recurrence gives over the ledger's run copies, the facts PR's line names the newest run's A entry, with one gh pr view per listed URL and the ledger unchanged
 harness memory: the run's facts and rules PRs are a line each with its tier and its review's held and failed, then one tally line per tier and the review: tally; the facts PR merged unchanged after its merge, and with a project the auto: line
 harness merge keeps the harness version of the run (E1 review)
 harness merge leaves a legacy record as it was; its PR quotes the legacy verify entry
@@ -1792,8 +1793,11 @@ summary.mjs memory: memoryState reads unchanged, edited, closed and open from gh
 summary.mjs memory: memoryView prints the tier in each line and one tally line per tier, a row without tier a facts row
 summary.mjs memory: report prints the Memory row, zeros and PR none for a curator that wrote nothing
 summary.mjs memory: run.log's memory review line is its session; Spend by role and Time list memory-review after curator
+summary.mjs memory: with the ledger directory it reads the shown facts rows' memory-result.json (else memory-ops.json's tier-1 ops), runs.jsonl and the later runs' entries.jsonl; a missing or damaged file is unread, never an error
+summary.mjs memoryView: a recurrence result marks a facts PR's line `· restated: <run> entries.jsonl:<line>` after its state and override, never a rules line, and prints recurrence: after review: and before auto:
 summary.mjs memoryView: an answers: tally line after the tiers' and `· n answered` on a listed run's first line; none or no answers file still lists
 summary.mjs memoryView: held and failed columns, unreviewed for an old row or a review none, the two overrides from the row and gh's state, the review: tally line, and a run-level declined row is no override either
+summary.mjs memoryView: no recurrence: line or mark without a project (review: stays last), for a listing of rules rows alone or of no rows, and none without the argument
 summary.mjs: cause and rework read the log by exact id (E1 review)
 summary.mjs: checksDiff counts the names a tip adds and removes against a base; a removed and an added name in one hunk of the sorted file pair as replaced; an order mismatch pairs nothing
 summary.mjs: checksLine prints +a ~b −c with each milestone and its budget (over marked), the suite's count for a project without the fixture, not counted for none; build sums the lanes' checks-<m> files, else the test counts; the Checks row after Suite runs, none for an older summary

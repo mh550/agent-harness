@@ -1021,8 +1021,11 @@ summary.mjs memory: memoryState reads unchanged, edited, closed and open from gh
 summary.mjs memory: memoryView prints the tier in each line and one tally line per tier, a row without tier a facts row
 summary.mjs memory: report prints the Memory row, zeros and PR none for a curator that wrote nothing
 summary.mjs memory: run.log's memory review line is its session; Spend by role and Time list memory-review after curator
+summary.mjs memory: with the ledger directory it reads the shown facts rows' memory-result.json (else memory-ops.json's tier-1 ops), runs.jsonl and the later runs' entries.jsonl; a missing or damaged file is unread, never an error
+summary.mjs memoryView: a recurrence result marks a facts PR's line `· restated: <run> entries.jsonl:<line>` after its state and override, never a rules line, and prints recurrence: after review: and before auto:
 summary.mjs memoryView: an answers: tally line after the tiers' and `· n answered` on a listed run's first line; none or no answers file still lists
 summary.mjs memoryView: held and failed columns, unreviewed for an old row or a review none, the two overrides from the row and gh's state, the review: tally line, and a run-level declined row is no override either
+summary.mjs memoryView: no recurrence: line or mark without a project (review: stays last), for a listing of rules rows alone or of no rows, and none without the argument
 summary.mjs: cause and rework read the log by exact id (E1 review)
 summary.mjs: checksDiff counts the names a tip adds and removes against a base; a removed and an added name in one hunk of the sorted file pair as replaced; an order mismatch pairs nothing
 summary.mjs: checksLine prints +a ~b −c with each milestone and its budget (over marked), the suite's count for a project without the fixture, not counted for none; build sums the lanes' checks-<m> files, else the test counts; the Checks row after Suite runs, none for an older summary
