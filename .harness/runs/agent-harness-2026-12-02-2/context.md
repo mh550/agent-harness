@@ -1,9 +1,11 @@
-# Context pack for `T1-01`
+# Context pack for `T1-02`
 
 Chosen by the harness from entries.jsonl in a fixed order; each item names its line. The full record is entries.jsonl / progress-archive.md.
 
 ## Discoveries for this feature
 
+- Discovery (T1-01, affects T1-02): The T1-01 stub check leaves a trigger first_attempt_pass_rate at-least 0 --in 1/1 on no-retry-on-denial in $T/live/ledger's store only; bk4 runs on that ledger, so T1-02's evaluation will read it there → entries.jsonl:2
+- Discovery (T1-01, affects T1-02, T1-03): setTrigger(rows, id, trigger|null, date) throws one-line Errors; validateTrigger(t, date) fills since/set with date; triggerText has no ' · ' inside (the listing's separator) → entries.jsonl:2
 - Discovery (init, affects run): retro-backlog.sh's bk runs set no STUB_RUN_SUITE: lane.sh gives suite_full null without check-runs rows, so suite_runs.sessions is likely 0 and fix_rounds.opened 0; first_attempt_pass_rate is set once a feature is tried. Read $T/ledger/proj/bk1/summary.json before picking the stub trigger's measure → entries.jsonl:1
 - Discovery (init, affects run): retro-backlog.sh's check 'a malformed retro-proposals.json is noted … the backlog unchanged' takes sha256sum of the store before bk3 and after: once no-retry-on-denial carries a trigger, bk3's evaluation rewrites its read, so the comparison must drop .read (jq del) in T1-02 → entries.jsonl:1
 - Discovery (init, affects run): retro-backlog.sh: after the seed import no-retry-on-denial is the only proposed row (1 proposed, 7 queued); the lc ledger ($T/live/ledger) check expects git log -2 to be set|import, so a trigger-commit assertion goes after it; the dry run is after bk3 and before bk4 → entries.jsonl:1
@@ -15,6 +17,10 @@ Chosen by the harness from entries.jsonl in a fixed order; each item names its l
 - Discovery (init, affects run): tests/fixtures/check-names-fast.txt lists unit test names too (backlog.mjs's is there); a new unit name goes in both fixtures, a new slow stub check's name in check-names.txt only; both LC_ALL=C sorted → entries.jsonl:1
 - Discovery (init, affects run): the step lint flags 'under|within|at most <n> <s|m|h>' as unreproducible: state time bounds as 'a timeout of 900 s' or 'a budget of 1 s', and counts as the command that prints them → entries.jsonl:1
 
+## What it builds on
+
+- 2026-12-02 16:30 · T1-01 · passes: A backlog row carries a trigger: MEASURES (six), validateTrigger, triggerText, setTrigger in lib/backlog.mjs; norm appends trigger/read/due only when set; `harness backlog trigger … | --clear` under the lock as one ledger commit; import validates and carries a trigger, drops read/due; the listing shows `trigger <words>` before note. Decision file written.; tests 2061 → 2065; files lib/backlog.mjs, lib/backlog.sh, bin/harness, tests/unit/backlog.test.mjs, tests/checks/retro-backlog.sh, … → entries.jsonl:2
+
 ## Lately in the run
 
 - 2026-12-02 16:19 · init · passes: 4 features, one milestone T1 (check budget 24): T1-01 the trigger on a row (MEASURES, validateTrigger, harness backlog trigger, import), one stub check; T1-02 measuresOf, evaluate, evalNotes and the call in ledger(), two stub checks on existing runs; T1-03 the listing (due first, untriggered), dueLines, the context section, the prompt paragraph, withDue, docs; T1-04 the Opus review. → entries.jsonl:1
@@ -23,6 +29,7 @@ Chosen by the harness from entries.jsonl in a fixed order; each item names its l
 
 - The recurrence measure and acceptance per section: `harness memory <project>` reads the ledger's run copies by the fact key, and splits its tallies by section → journal/decisions/2026-12-02-memory-recurrence.md
 - Harness commands are ruled by what they do; a supervisor queues a piece on Michael's yes → journal/decisions/2026-12-02-harness-commands-by-effect.md
+- Backlog triggers: a deferred item carries its condition as data on its row, in a closed set of six measures → journal/decisions/2026-12-02-backlog-triggers.md
 - The user file keeps what is Michael's everywhere; how a change lands is the project's, run-time rules are the prompts' → journal/decisions/2026-11-11-user-file-homes.md
 - A session's environment carries no TMUX; a driver's hangup names itself → journal/decisions/2026-11-10-session-env-no-tmux.md
 - The card's verbs: request v2 `merge` and `close` on a memory PR the ledger knows, a close with a reason as a decline → journal/decisions/2026-11-10-review-surface-verbs.md
@@ -31,6 +38,5 @@ Chosen by the harness from entries.jsonl in a fixed order; each item names its l
 - The memory reviewer: one read-only session on what would land, four questions per operation, under the curator's deny list → journal/decisions/2026-11-09-memory-reviewer.md
 - The memory reviewer counted: its cost and time beside its verdict, the ledger's rows by tier, and the rule that earns `auto` → journal/decisions/2026-11-09-memory-graduation.md
 - The curator's write gate and its prompt say one rule: words may be left out after the first 40 characters, never added → journal/decisions/2026-11-09-curator-gate-words.md
-- A claim that never reached the list is named, retried once told, and given up with its reason → journal/decisions/2026-11-09-claim-gap.md
 
-_105 older rules: journal/decisions._
+_106 older rules: journal/decisions._
