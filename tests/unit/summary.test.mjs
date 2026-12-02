@@ -801,6 +801,7 @@ test("summary.mjs memory: with the ledger directory it reads the shown facts row
     w("proj/mp/memory-result.json", JSON.stringify({ applied: [op(`${FA} (mp 2026-11-01)`)], rules: [], proposed: [], dropped: [] }));
     w("proj/mo/memory-ops.json", JSON.stringify([op(`${FB} (mo 2026-11-02)`), op("run the stub suite before each commit", "## Code rules")]));   // before the follow-up: no memory-result.json
     w("proj/mu/memory-result.json", "{half");
+    w("proj/mu/memory-ops.json", JSON.stringify([op(`${FB} (mu 2026-11-03)`)]));   // a damaged result is unread, never read from the ops before it
     w("runs.jsonl", [{ run: "mp", project: "proj", started: "2026-11-01T00:00:00.000Z" }, { run: "mq", project: "proj", started: "2026-11-08T00:00:00.000Z" },
       { run: "mz", project: "proj", started: "2026-11-09T00:00:00.000Z" }, { run: "mx", project: "other", started: "2026-11-09T00:00:00.000Z" }].map(r => JSON.stringify(r)).join("\n") + "\n{half\n");
     const e = o => JSON.stringify({ feature: "A", kind: "coding", outcome: "passes", summary: "s", ...o });
@@ -824,6 +825,24 @@ test("summary.mjs memory: with the ledger directory it reads the shown facts row
       (await sameAsCli("summary.mjs", ["memory", join(L, "memory.jsonl"), ans, "10", "", join(d, "none.jsonl"), "pr"])).out);
     const none = await sameAsCli("summary.mjs", [...args, join(d, "no-ledger")]);
     assert.equal(`${none.rc} ${none.out.split("\n").find(l => l.startsWith("recurrence: "))}`, "0 recurrence: facts landed 0 · with a later run 0 · restated later 0 · runs — · unread 3 · not landed 1");
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test("summary.mjs memory: a run with two facts rows in memory.jsonl (a continue's new PR) is unread on each, never read from its latest memory-result.json", async () => {
+  const d = mkdtempSync(join(tmpdir(), "memr2-")), L = join(d, "ledger"), w = (p, s) => { mkdirSync(join(L, p, ".."), { recursive: true }); writeFileSync(join(L, p), s); };
+  const FY = "the second segment's fact sits in work-B.txt at the root", u = n => `https://example.test/pr/${n}`;
+  const row = (n, at) => ({ run: "mp", project: "proj", tier: "facts", url: u(n), applied: 1, dropped: 0, proposed: 0, at });
+  try {
+    w("memory.jsonl", [row(1, "2026-11-02T10:00:00Z"), row(2, "2026-11-01T10:00:00Z")].map(r => JSON.stringify(r)).join("\n") + "\n");
+    w("proj/mp/memory-result.json", JSON.stringify({ applied: [{ op: "add", file: "CLAUDE.md", section: "## Gotchas", text: `${FY} (mp 2026-11-01)`, from: "entries.jsonl:1" }], rules: [], proposed: [], dropped: [] }));
+    w("runs.jsonl", JSON.stringify({ run: "mq", project: "proj", started: "2026-11-08T00:00:00.000Z" }) + "\n");
+    w("proj/mq/entries.jsonl", JSON.stringify({ feature: "A", kind: "coding", outcome: "passes", summary: "s", discoveries: [{ text: `${FY} (mq 2026-11-08)`, affects: ["project"] }] }) + "\n");
+    const ans = join(d, "gh.jsonl");
+    writeFileSync(ans, JSON.stringify({ url: u(1), pr: { ...ghPr("MERGED"), mergedAt: "2026-11-07T14:00:00Z" } }) + "\n" + JSON.stringify({ url: u(2), pr: ghPr("OPEN") }) + "\n");
+    const line = async n => (await sameAsCli("summary.mjs", ["memory", join(L, "memory.jsonl"), ans, n, "proj", join(d, "none.jsonl"), "pr", L])).out.split("\n").filter(l => /^recurrence: | restated: /.test(l)).join("|");
+    assert.equal(await line("10"), "recurrence: facts landed 0 · with a later run 0 · restated later 0 · runs — · unread 1 · not landed 1");
+    // the other row off the list (--last 1) still makes the shown one unread: memory.jsonl's rows are counted, not the shown
+    assert.equal(await line("1"), "recurrence: facts landed 0 · with a later run 0 · restated later 0 · runs — · unread 1");
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
 

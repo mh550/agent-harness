@@ -36,6 +36,12 @@ nothing, makes no `gh` call it does not make today, and every existing line keep
 - **A row with no `memory-result.json`** reads its `memory-ops.json`'s tier-1 ops (`tierOf`) when they number the
   row's `applied` (*default*, PR #137's record); otherwise, or when nothing can be read, the row is `unread`, listed and
   never guessed. A PR not merged counts in `not landed`.
+- **Unread, never guessed, three more ways** (*default*, the C1-04 review: docs/plans/2026-12-02-C1-review.md): a
+  `memory-result.json` that is there but damaged (never read from the `memory-ops.json` before it); an add or replace
+  with no text; and every facts row of a run that has two in `memory.jsonl` (a continue's new PR beside its first: the
+  run's one `memory-result.json` says only its latest segment's ops, so neither row's facts can be told apart).
+  Rejected: reading the newest row from `memory-result.json` (it needs facts keyed by PR, a change to `recurrence`'s
+  shape, for a case the ledger has never held).
 - **Three kinds of hit** (*default*): `hit again` (a dead end's `tried` or `why`: the incident again), `restated` (a
   project discovery with no stamp or its own run's) and `quoted` (a project discovery stamped by another run: reported,
   never counted as recurring).

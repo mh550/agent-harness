@@ -1011,6 +1011,7 @@ suite tools: wait_for gives up after its limit with its still-failing line, exit
 suite tools: wait_for refuses a limit that isn't whole seconds with one line, exit 2
 suite tools: wait_for returns as soon as its command succeeds (a background touch, well under its 30 s limit)
 summary.mjs graduation: earned over the last 8 reviewed facts PRs at 10 ops, 90 % held and one override; not yet short of any; revisit for a project on auto under 80 %
+summary.mjs memory: a run with two facts rows in memory.jsonl (a continue's new PR) is unread on each, never read from its latest memory-result.json
 summary.mjs memory: a summary built before this run has no Memory row
 summary.mjs memory: build reads memory.json's keys, the rules PR's among them, none with no file
 summary.mjs memory: build reads the review's keys, cost, wall and model; memoryLine ends with held, failed, dollars and minutes, none (<why>) without a review, nothing for a memory.json without reviewed

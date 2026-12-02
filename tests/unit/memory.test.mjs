@@ -150,6 +150,9 @@ test("memory.mjs: recurrence counts only runs of the project started after merge
     { run: "m3", project: "other", started: "2026-11-09T00:00:00.000Z", entries: [same] }];
   const none = recurrence([ROW], { [URL]: "2026-11-08T10:00:00Z" }, { mp: [OP] }, runs).facts[0];
   assert.equal(`${none.later.length} ${none.hits.length}`, "0 0");
+  // where string order and time order disagree: .500Z sorts before Z as text, yet is half a second after the merge
+  const half = recurrence([ROW], { [URL]: "2026-11-08T10:00:00Z" }, { mp: [OP] }, [{ run: "mh", project: "proj", started: "2026-11-08T10:00:00.500Z", entries: [same] }]).facts[0];
+  assert.equal(`${half.later.join()} ${half.hits.length}`, "mh 1");
   // a copy of the landed line, with mp's stamp, is quoted; the same text with mq's own stamp is restated
   const q = [{ run: "mq", project: "proj", started: "2026-11-09T08:00:00.000Z", entries: [disc(FACT)] }];
   const quoted = recurrence([ROW], { [URL]: "2026-11-08T10:00:00Z" }, { mp: [OP] }, q);
@@ -173,6 +176,8 @@ test("memory.mjs: recurrence lists an unreadable row in unread and a PR not merg
   assert.equal(`${r.unread.join()} ${r.not_landed}`, "mu 1");
   // a count of readable facts that differs from the row's applied is unread, never guessed
   assert.equal(recurrence([{ ...ROW, applied: 2 }], merged, { mp: [OP] }, LATER).unread.join(), "mp");
+  // an add or replace with no text is no readable fact: its row is unread, its other ops not landed alone
+  assert.equal(recurrence([{ ...ROW, applied: 2 }], merged, { mp: [OP, { ...OP, text: undefined }] }, LATER).unread.join(), "mp");
   assert.equal(recurrenceLine(r), "recurrence: facts landed 2 · with a later run 2 · restated later 1 · runs mr (2), mq (1) · unread 1 · not landed 1");
 });
 
