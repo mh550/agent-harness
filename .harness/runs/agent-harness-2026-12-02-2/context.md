@@ -1,14 +1,14 @@
-# Context pack for `T1-03`
+# Context pack for `T1-04`
 
 Chosen by the harness from entries.jsonl in a fixed order; each item names its line. The full record is entries.jsonl / progress-archive.md.
 
 ## Discoveries for this feature
 
-- Discovery (T1-02, affects T1-03): readingText(g, trigger) in lib/backlog.mjs gives the reading/evidence words T1-03 needs ('<c> of <w> met: …', pooled, thin, 'no run with a value yet'); reuse it for last read and due lines → entries.jsonl:3
-- Discovery (T1-02, affects T1-03): after bk2 in retro-backlog.sh, no-retry-on-denial carries trigger, read and due (due.run bk2); bk3 rereads it (1 read · 1 due); the dry-run debrief after bk3 sees that row due → entries.jsonl:3
+- Discovery (T1-03, affects T1-04): withDue counts a due line held verbatim or by its '- Due: **<id>** (' start: a run ending during the debrief session rewrites read, so the lapse text can differ from the session's copy → entries.jsonl:4
+- Discovery (T1-03, affects T1-04): specFile accepts only a relative plain path ([A-Za-z0-9._/-], no ..) that is a file under the home; the dueLines command prints home unquoted → entries.jsonl:4
+- Discovery (T1-03, affects T1-04): orderRows puts proposed+due rows first, so list --jsonl (the debrief context) and {{BACKLOG}} move for due rows only; past the byte cap a due row's short form ends ' · due' → entries.jsonl:4
 - Discovery (T1-02, affects T1-03, T1-04): every run's harness-log.md now ends with a 'backlog triggers: …' note, so every run gets a 'HARNESS: ledger notes' record commit; the full suite was green with it → entries.jsonl:3
-- Discovery (T1-01, affects T1-02, T1-03): setTrigger(rows, id, trigger|null, date) throws one-line Errors; validateTrigger(t, date) fills since/set with date; triggerText has no ' · ' inside (the listing's separator) → entries.jsonl:2
-- Discovery (T1-01, affects T1-03): line() in lib/backlog.mjs already prints `trigger <triggerText>` between pr and note; T1-03 adds not read yet / last read / due after it → entries.jsonl:2
+- Discovery (T1-02, affects T1-04): evaluate passes over a stored trigger that no longer validates (validateTrigger(t, t.set)); the CLI refuses a '.'/'..' project or run as a path part, as summary.mjs does → entries.jsonl:3
 - Discovery (init, affects run): retro-backlog.sh's bk runs set no STUB_RUN_SUITE: lane.sh gives suite_full null without check-runs rows, so suite_runs.sessions is likely 0 and fix_rounds.opened 0; first_attempt_pass_rate is set once a feature is tried. Read $T/ledger/proj/bk1/summary.json before picking the stub trigger's measure → entries.jsonl:1
 - Discovery (init, affects run): retro-backlog.sh's check 'a malformed retro-proposals.json is noted … the backlog unchanged' takes sha256sum of the store before bk3 and after: once no-retry-on-denial carries a trigger, bk3's evaluation rewrites its read, so the comparison must drop .read (jq del) in T1-02 → entries.jsonl:1
 - Discovery (init, affects run): retro-backlog.sh: after the seed import no-retry-on-denial is the only proposed row (1 proposed, 7 queued); the lc ledger ($T/live/ledger) check expects git log -2 to be set|import, so a trigger-commit assertion goes after it; the dry run is after bk3 and before bk4 → entries.jsonl:1
@@ -22,12 +22,9 @@ Chosen by the harness from entries.jsonl in a fixed order; each item names its l
 
 ## What it builds on
 
-- 2026-12-02 16:54 · T1-02 · passes: measuresOf, evaluate, readingText, evalNotes (pure) and the evaluate sub-command in lib/backlog.mjs; ledger() in lib/driver.sh calls it once inside its flock on every run after ledger-line and the merge, noting each line. due is written once and stays; read is replaced. Decision file, architecture and README updated.; tests 2065 → 2072; files lib/backlog.mjs, lib/driver.sh, tests/unit/backlog.test.mjs, tests/checks/retro-backlog.sh, tests/fixtures/check-names.txt, … → entries.jsonl:3
-
-## Lately in the run
-
 - 2026-12-02 16:30 · T1-01 · passes: A backlog row carries a trigger: MEASURES (six), validateTrigger, triggerText, setTrigger in lib/backlog.mjs; norm appends trigger/read/due only when set; `harness backlog trigger … | --clear` under the lock as one ledger commit; import validates and carries a trigger, drops read/due; the listing shows `trigger <words>` before note. Decision file written.; tests 2061 → 2065; files lib/backlog.mjs, lib/backlog.sh, bin/harness, tests/unit/backlog.test.mjs, tests/checks/retro-backlog.sh, … → entries.jsonl:2
-- 2026-12-02 16:19 · init · passes: 4 features, one milestone T1 (check budget 24): T1-01 the trigger on a row (MEASURES, validateTrigger, harness backlog trigger, import), one stub check; T1-02 measuresOf, evaluate, evalNotes and the call in ledger(), two stub checks on existing runs; T1-03 the listing (due first, untriggered), dueLines, the context section, the prompt paragraph, withDue, docs; T1-04 the Opus review. → entries.jsonl:1
+- 2026-12-02 16:54 · T1-02 · passes: measuresOf, evaluate, readingText, evalNotes (pure) and the evaluate sub-command in lib/backlog.mjs; ledger() in lib/driver.sh calls it once inside its flock on every run after ledger-line and the merge, noting each line. due is written once and stays; read is replaced. Decision file, architecture and README updated.; tests 2065 → 2072; files lib/backlog.mjs, lib/driver.sh, tests/unit/backlog.test.mjs, tests/checks/retro-backlog.sh, tests/fixtures/check-names.txt, … → entries.jsonl:3
+- 2026-12-02 17:09 · T1-03 · passes: harness backlog lists due rows first with trigger, not read yet / last read / due since (· no longer met), ' · untriggered' on a proposed row with a note; dueLines and withDue with the due and note-due sub-commands; context_runs writes ## Due backlog items above ## harness status; prompts/debrief.md one paragraph; lib/debrief.sh's guard logs to runner.log. Docs and decision file done.; tests 2072 → 2079; files lib/backlog.mjs, lib/context.sh, lib/debrief.sh, prompts/debrief.md, tests/unit/backlog.test.mjs, … → entries.jsonl:4
 
 ## Current rules
 
@@ -41,6 +38,5 @@ Chosen by the harness from entries.jsonl in a fixed order; each item names its l
 - The thin verify names its missing steps; a comment line is not a Gotcha → journal/decisions/2026-11-09-thin-verify-and-comment-lines.md
 - The memory reviewer: one read-only session on what would land, four questions per operation, under the curator's deny list → journal/decisions/2026-11-09-memory-reviewer.md
 - The memory reviewer counted: its cost and time beside its verdict, the ledger's rows by tier, and the rule that earns `auto` → journal/decisions/2026-11-09-memory-graduation.md
-- The curator's write gate and its prompt say one rule: words may be left out after the first 40 characters, never added → journal/decisions/2026-11-09-curator-gate-words.md
 
-_106 older rules: journal/decisions._
+_107 older rules: journal/decisions._
