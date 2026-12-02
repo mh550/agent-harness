@@ -31,6 +31,15 @@ check "harness backlog with LEDGER_COMMIT=1 commits retro-backlog.jsonl alone, o
   (cd "$DOCS" && lc import "$SEED") > /dev/null && lc set step-lint merged --pr https://github.com/x/y/pull/1 > /dev/null &&
   [[ $(git -C "$T/live" log --format=%s -2 | paste -sd "|") == "ledger: backlog set step-lint merged|ledger: backlog import 2026-10-25-memory.backlog-seed.jsonl" ]] &&
   [[ $(git -C "$T/live" status --porcelain) == " M ledger/other" ]] && [[ $(git -C "$T/live" show HEAD:ledger/retro-backlog.jsonl | wc -l) == 8 ]]'
+# a trigger on the seed's one proposed row: the words, the listing, a refused measure, one ledger commit of the store
+check "harness backlog trigger sets a proposed row's trigger in one ledger commit; an unknown measure exits 1 naming the six, store unchanged" '
+  [[ $(lc trigger no-retry-on-denial first_attempt_pass_rate at-least 0 --in 1/1) == "backlog: no-retry-on-denial trigger: first_attempt_pass_rate at-least 0 in 1 of the last 1 runs"* ]] &&
+  HARNESS_LEDGER=$T/live/ledger $H backlog | grep "^no-retry-on-denial · proposed · .* · trigger first_attempt_pass_rate at-least 0 " > /dev/null &&
+  [[ $(git -C "$T/live" log --format=%s -1) == "ledger: backlog trigger no-retry-on-denial" ]] &&
+  [[ $(git -C "$T/live" show --name-only --format= HEAD) == ledger/retro-backlog.jsonl ]] &&
+  s=$(sha256sum < "$T/live/ledger/retro-backlog.jsonl") && { o=$(lc trigger no-retry-on-denial nonsense above 1 --in 1/1 2>&1 > /dev/null); e=$?; true; } &&
+  (( e == 1 )) && [[ $(printf "%s\n" "$o" | wc -l) == 1 && $o == *"unknown measure nonsense: one of full_suite_runs_per_session, fix_rounds_opened, fix_rounds_unfixed, fix_rounds_unfixed_share, verify_fail_rate, first_attempt_pass_rate"* ]] &&
+  [[ $(sha256sum < "$T/live/ledger/retro-backlog.jsonl") == "$s" && $(git -C "$T/live" log --format=%s -1) == "ledger: backlog trigger no-retry-on-denial" ]]'
 # ---- backlog run: the retro writes retro-proposals.json, the driver merges it into the ledger's backlog in finish() ----
 # The seed rows above are gone first: no-retry-on-denial is one of them. bk2's retro also edits the worktree's ledger/.
 rm -f "$ST"

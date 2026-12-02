@@ -215,6 +215,9 @@ backlog run: the rendered retro prompt carries test-counts · specced
 backlog run: the same id from a second run adds it to runs_seen, noted 0 new, 1 seen again
 backlog run: with LEDGER_COMMIT=1 the run's ledger commit carries retro-backlog.jsonl with its proposal
 backlog set: specced --spec flips the status and records the spec; an unknown id or status exits 1
+backlog trigger: importRows carries a trigger, replaces a differing one and clears read and due, keeps one the row lacks, fails whole on a bad one, drops read and due
+backlog trigger: setTrigger sets on a proposed row and drops read and due, refuses an unknown id or a specced row, clears; a row without one keeps today's bytes
+backlog trigger: validateTrigger refuses a measure outside the six, a share above 1, k over n, a pooled ledger rate, a bad date
 backlog validate: bad JSON, a missing id or a non-slug id exits 1 with one line, rows unchanged
 backlog validate: the why line of a huge bad id stays under 300 bytes
 backlog.mjs: STATUSES in order, mergeProposals adds a new id, orderRows of none is empty
@@ -704,6 +707,7 @@ gotchasLines: a wrapped bullet is one line and any # or ## heading ends the sect
 harness backlog import of the seed file gives 8 rows, and 8 again on a second import
 harness backlog set flips test-counts to specced and list shows the spec
 harness backlog set with an unknown id, a bad status or a missing argument exits 1, store byte-identical
+harness backlog trigger sets a proposed row's trigger in one ledger commit; an unknown measure exits 1 naming the six, store unchanged
 harness backlog with LEDGER_COMMIT=1 commits retro-backlog.jsonl alone, one ledger commit per write
 harness backlog with no store prints (empty)
 harness continue of a run stopped from the phone: INBOX.md's status: stop goes back to run, so it doesn't stop again
