@@ -23,6 +23,11 @@
 #   harness backlog set <id> <status> [--spec <path>] [--pr <url>] [--note <text>]
 #                                                move an item: proposed|specced|queued|merged|dropped (a ledger commit)
 #   harness backlog import <file.jsonl>          merge rows by id (the seed: docs/specs/2026-10-25-memory.backlog-seed.jsonl)
+#   harness backlog trigger <id> <measure> <above|at-least|below|at-most> <bound> --in <k>/<n> [--project <name>] [--since <date>]
+#   harness backlog trigger <id> <measure> <above|at-least|below|at-most> <bound> --over <n> --min <m> [--project <name>] [--since <date>]
+#                                                give a proposed item the condition it waits on (a ledger commit); the measures:
+#                                                lib/backlog.mjs MEASURES
+#   harness backlog trigger <id> --clear         remove an item's trigger and what was read of it
 #   harness memory [--last <n>] [<project>]      the last n (10) runs' memory PRs (ledger/memory.jsonl), newest first: run,
 #                                                project, applied/dropped/proposed, URL and what became of it (gh now:
 #                                                open, merged unchanged, merged edited, closed; unknown: gh can't say),

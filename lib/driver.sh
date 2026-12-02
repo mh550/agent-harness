@@ -340,6 +340,12 @@ ledger() {   # the whole run record into the harness's own record, for `harness 
       out=$(node "$HARNESS_HOME/lib/backlog.mjs" merge "$LEDGER/retro-backlog.jsonl" "$SCRATCH/retro-proposals.json" "$RUN_ID" "$(date +%F)" 2>> "$STATE/run.log")
       note "${out:-backlog: merge failed (run.log)}"
     fi
+    # every proposed row's trigger read against the ledger, this run's line in, on every run: a due line is computed,
+    # never a model's. Its notes reach the record branch only; the row's read is the durable trace. The date is UTC, as a
+    # trigger's since and set are (decisions/2026-12-02-backlog-triggers)
+    out=$(node "$HARNESS_HOME/lib/backlog.mjs" evaluate "$LEDGER/retro-backlog.jsonl" "$LEDGER/runs.jsonl" "$LEDGER" "$RUN_ID" "$(date -u +%F)" 2>> "$STATE/run.log")
+    x=$?; [[ -n $out ]] || out="backlog triggers: not read (exit $x, run.log)"
+    while IFS= read -r x; do [[ -n $x ]] && note "$x"; done <<< "$out"
     [[ -f $LEDGER/retro-backlog.jsonl ]] && paths+=("$LEDGER/retro-backlog.jsonl")
     # the curator's memory PR, one row per run (a continue's replaces it): harness memory reads its state from gh
     # one row per PR (the facts', the rules'), one note each
@@ -459,8 +465,9 @@ finish() {   # reason → every lane exited, summary, notification, retro, ledge
   [[ -n $(git status --porcelain -- "$RUN_DIR") ]] && { rec_commit "HARNESS: run end notes"; sync_record; }
   record_pr   # its note is one record commit past the merge, which gc's record_only allows
   [[ -n $(git status --porcelain -- "$RUN_DIR") ]] && { rec_commit "HARNESS: record PR"; sync_record; }
-  # after the record PR, so the ledger's copy holds its note; the backlog's and scratch_done's notes come after that copy,
-  # on the record branch only (past the merge). ledger reads the retro's proposals from scratch: scratch_done after it
+  # after the record PR, so the ledger's copy holds its note; the backlog's, its triggers' evaluation's and scratch_done's
+  # notes come after that copy, on the record branch only (past the merge). ledger reads the retro's proposals from
+  # scratch: scratch_done after it
   ledger
   scratch_done "$key"   # the record keeps the last suite and init output; the run's scratch goes (decisions/2026-10-25-scratch-cleanup)
   [[ -n $(git status --porcelain -- "$RUN_DIR") ]] && { rec_commit "HARNESS: ledger notes"; sync_record; }

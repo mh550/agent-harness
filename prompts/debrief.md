@@ -56,6 +56,9 @@ Only what only he can do: policy, permission and product questions; sudo steps (
 inbox questions the project's docs do not answer. Each with the run and where it was asked
 (`progress.md` entry, feature id). "Nothing." if there is nothing.
 
+When the Context has `## Due backlog items`, its lines go first in this section, copied exactly as they are, before
+anything else. The harness computed them from the ledger: do not judge, reword, add or drop one.
+
 ## Draft answers
 Only for questions the project's docs already answer: the question, the answer, and the doc path with a
 short quote. Michael pastes them into the run's `INBOX.md` himself. Leave this section out if there are none.
