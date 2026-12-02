@@ -1,0 +1,33 @@
+- 2026-12-02 16:11 · test count: parsed (generic)
+- 2026-12-02 16:19 · feature list written: 0/4 passing
+- 2026-12-02 16:19 · lint: clean
+- 2026-12-02 16:19 · lane T1 opened (slot 0, port 7839, from a3e06f33)
+- 2026-12-02 16:19 · context.md for T1-01: 5697 bytes
+- 2026-12-02 16:30 · T1-01: suite ran 2x (263 s) in the session
+- 2026-12-02 16:30 · T1-01: 1 question(s) for Michael recorded (harness needs)
+- 2026-12-02 16:31 · T1-01 · claude-opus-5-5 · passes=true · 11 min · 1/4 passing
+- 2026-12-02 16:31 · context.md for T1-02: 6795 bytes
+- 2026-12-02 16:54 · T1-02: suite ran 1x (132 s) in the session
+- 2026-12-02 16:54 · T1-02 · claude-opus-5-5 · passes=true · 23 min · 2/4 passing
+- 2026-12-02 16:54 · context.md for T1-03: 7972 bytes
+- 2026-12-02 17:09 · T1-03: suite ran 1x (132 s) in the session
+- 2026-12-02 17:09 · T1-03: 1 question(s) for Michael recorded (harness needs)
+- 2026-12-02 17:09 · T1-03 · claude-opus-5-5 · passes=true · 14 min · 3/4 passing
+- 2026-12-02 17:09 · review T1-04: 1000 changed lines, at or over 0; opus
+- 2026-12-02 17:09 · context.md for T1-04: 7891 bytes
+- 2026-12-02 17:21 · T1-04: suite ran 1x (132 s) in the session
+- 2026-12-02 17:21 · T1-04: 1 question(s) for Michael recorded (harness needs)
+- 2026-12-02 17:21 · T1-04 · claude-opus-5-5 · passes=true · 12 min · 4/4 passing
+- 2026-12-02 17:21 · verify T1: suite cache cleared; the suite runs in full on the verified tree
+- 2026-12-02 17:34 · context.md for T1: 13640 bytes
+- 2026-12-02 17:54 · T1: checks +20 ~0 −0 against a budget of 24
+- 2026-12-02 17:54 · T1 verified and tagged run/agent-harness-2026-12-02-2/T1
+- 2026-12-02 17:54 · T1 merged into main · https://github.com/mh550/agent-harness/pull/210
+- 2026-12-02 17:54 · lane T1 closed (T1 merged)
+- 2026-12-02 17:54 · lane T1: branch harness-lane/agent-harness-2026-12-02-2/T1 deleted (merged)
+- 2026-12-02 17:54 · every feature passes
+- 2026-12-02 17:54 · run ended (done): 4/4 passing · 6 sessions (6 real) · 4 features passed · $21.79 · 1.5 h · by kind: init 1 ($5.00), coding 4 ($14.29), verify 1 ($2.50) · by model: claude-fable-5-1 1 ($5.00), claude-opus-5-5 5 ($16.79)
+- 2026-12-02 17:54 · services stopped (done)
+- 2026-12-02 17:55 · curator: session denied Bash(git push:*), Bash(gh:*)
+- 2026-12-02 17:55 · curator: no operations
+- 2026-12-02 17:55 · summary.json and report.md kept in the state dir (harness report reads them after gc)
