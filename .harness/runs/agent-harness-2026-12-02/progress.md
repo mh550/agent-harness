@@ -7,6 +7,24 @@ How to read the feature list (`feature_list.json`): array order is priority; `af
 
 To steer: edit `INBOX.md` on this branch. Change its first line to `status: pause` or `status: stop`, or write an answer under `## Answers`. Every session reads it at startup.
 
+### 2026-12-02 01:37 · C1-02 · passes
+
+harness memory <project> prints recurrence: after review: and before auto:, and a facts PR's line ends · restated: <run> entries.jsonl:<line> per recurring fact. summary.mjs memory reads the ledger's run copies (7th arg, passed by memory.sh), read-only, no new gh call. Default: nothing new without a project. 3 unit tests, 1 stub check (no run added).
+
+- **Files:** lib/summary.mjs, lib/memory.sh, bin/harness, tests/unit/summary.test.mjs, tests/checks/memory-review.sh, tests/checks/memory-branch.sh, tests/fixtures/check-names.txt, tests/fixtures/check-names-fast.txt
+- **Verified:** Units written first, 3 red then green (summary+memory: 56/56). run.sh memory-review 29/29 (+conformance), run.sh memory-branch 32/32, check.sh --fast green 1170 tests. The grep audit adds no $GH/writeFileSync/renameSync/>> hit; existing hits are the answer sub-command, ledger-line/memory-line, the one gh pr view loop and >> to its mktemp file. The new check proved the ledger hashes the same before and after, and gh.log matches the listing before it line for line.
+- **Tests:** 1167 → 1170
+- **Dead end:** printing recurrence: in the all-projects listing too (last line there) — memory-review.sh's existing harness memory check asserts tail -1 of the no-project listing is review:; C1-04 requires it unchanged
+- **Dead end:** node --input-type=module -e '…' "$HERE/../lib/memory.mjs" … in a check — a module path in argv[1] makes that module's isMain true: memory.mjs ran its CLI and printed usage; pass paths through env
+- **Discovery** (affects C1-03, C1-04): Default (C1-02): the recurrence: line and the restated: mark print only with a project; the all-projects listing is byte for byte today's (review: last). C1-03's decision file records it *default*; rejected: the line last without a project (moves review: off tail -1).
+- **Discovery** (affects C1-04): memory-branch.sh's whole-output check of mp-memory3.out (with a project, facts PR merged) now expects `recurrence: facts landed 1 · with a later run 0 · restated later 0 · runs —` between review: and auto:, the spec's new line; no other assertion changed
+- **Discovery** (affects C1-04): In memory-review.sh's ledger, ea (auto, its failed eviction dropped by verdict) has row applied 2 but memory-result.json applied 1, so the listing reads it unread 1: C1-01's never-guessed rule working as written. The live ledger may show the same for any auto row with fails_dropped
+- **Discovery** (affects project): node --input-type=module -e with a lib/*.mjs path as argv[1] runs that module's CLI (isMain): pass paths to an inline node script via env (agent-harness-2026-12-02 2026-12-02)
+- **Question for Michael:** Default taken: harness memory prints the recurrence: line and the · restated: mark only with a project (harness memory <project>), never in the all-projects listing, so that listing keeps review: last. Keep it so, or print the line in the all-projects listing too (it would then be the last line)? Files: /home/mh550/worktrees/agent-harness/lanes/agent-harness-2026-12-02/slot-0/lib/summary.mjs, /home/mh550/worktrees/agent-harness/lanes/agent-harness-2026-12-02/slot-0/tests/checks/memory-review.sh
+- **Proposed change:** C1-02 step 1 should say the recurrence: line prints only with a project (no auto: line exists without one, and memory-review.sh asserts review: is the no-project listing's last line)
+- **Proposed change:** C1-04 step 3 should also name memory-branch.sh's harness memory check, whose expected project listing gained the recurrence: line in C1-02
+- *02-C1-02 · claude-opus-5-5*
+
 ### 2026-12-02 01:17 · C1-01 · passes
 
 recurrence, recurrenceLine and restatedMark in lib/memory.mjs (pure, factKey from entries.mjs); curator.mjs exports STAMP (said's suffix regex, said now uses it, behaviour unchanged). Four unit tests in memory.test.mjs written first (red on the missing export), names in both fixtures. No driver, record, summary, memory.sh or prompt change.

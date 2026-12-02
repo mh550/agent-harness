@@ -6,3 +6,8 @@
 - 2026-12-02 01:17 · C1-01: suite ran 1x (133 s) in the session
 - 2026-12-02 01:17 · C1-01: 1 question(s) for Michael recorded (harness needs)
 - 2026-12-02 01:17 · C1-01 · claude-opus-5-5 · passes=true · 5 min · 1/4 passing
+- 2026-12-02 01:17 · context.md for C1-02: 5508 bytes
+- 2026-12-02 01:37 · C1-02: suite ran 1x (132 s) in the session
+- 2026-12-02 01:37 · C1-02: a project fact is 175 characters, over 160
+- 2026-12-02 01:37 · C1-02: 1 question(s) for Michael recorded (harness needs)
+- 2026-12-02 01:37 · C1-02 · claude-opus-5-5 · passes=true · 19 min · 2/4 passing
