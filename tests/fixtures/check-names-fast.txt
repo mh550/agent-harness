@@ -66,6 +66,11 @@ ask with a TTY on stdout spawns (the view's colours are the spawn's); off a TTY 
 ask writes nothing to stderr when nothing is wrong
 ask: 20 summaries of 20 distinct lists start node once
 ask: each of the 20 answers is the spawn's bytes (cmp, the trailing newline included), and its exit code
+backlog evaluate: evalNotes gives one is-due line per new item, then the count line with (new) and the no-value suffix; 0 read · 0 due for none
+backlog evaluate: in 2 of 3 over the ten readings since the fast gate comes due at the 0.33 run, one run meeting stays quiet, a run with no value is passed and named
+backlog evaluate: measuresOf gives the six, the suite figure from the counts, no value for a missing row, 0 sessions, 0 opened, a null rate or no summary
+backlog evaluate: scope by project and since as dates, pooled thin then due, specced and untriggered rows untouched, values rounded to four decimals
+backlog evaluate: the sub-command prints 0 read · 0 due and leaves the store alone with no trigger, writes due once from the ledger, a broken store is one not-read line
 backlog import: 8 rows into an empty store, then again 8 (idempotent by id)
 backlog import: a known id takes status, spec, pr and note, keeps first_seen, unions runs_seen
 backlog import: a re-import keeps a later status and the links the row lacks (status never moves back)

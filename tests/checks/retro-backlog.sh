@@ -47,6 +47,11 @@ STUB_RETRO_PROPOSALS=no-retry-on-denial "$H" start "$T/proj" bk1 --spec SPEC.md 
 check "backlog run: a retro proposal lands as a proposed row, noted 1 new, 0 seen again" '
   [[ $(wc -l < "$ST") == 1 ]] && [[ $(jq -r "[.id, .status, .first_seen.run, (.runs_seen | join(\",\"))] | join(\" \")" "$ST") == "no-retry-on-denial proposed bk1 bk1" ]] &&
   hlog bk1 | grep -q " · backlog: 1 new, 0 seen again$" && [[ -f $T/ledger/proj/bk1/retro-proposals.json ]]'
+check "backlog run: with no trigger the run's end notes 0 read · 0 due, and the merged row keeps its eight keys" '
+  hlog bk1 | grep " · backlog triggers: 0 read · 0 due$" > /dev/null &&
+  [[ $(jq -c keys_unsorted "$ST") == "[\"id\",\"title\",\"first_seen\",\"runs_seen\",\"status\",\"spec\",\"pr\",\"note\"]" ]]'
+# a trigger a stub run with a tried feature meets (its copy's first_attempt_pass_rate), on bk1's row before bk2's end
+$H backlog trigger no-retry-on-denial first_attempt_pass_rate at-least 0 --in 1/1 > /dev/null
 STUB_RETRO_PROPOSALS=no-retry-on-denial STUB_RETRO_EDITS=1 "$H" start "$T/proj" bk2 --spec SPEC.md --foreground > "$T/bk2.out" 2>&1
 check "backlog run: the same id from a second run adds it to runs_seen, noted 0 new, 1 seen again" '
   [[ $(wc -l < "$ST") == 1 ]] && [[ $(jq -r "[.status, .first_seen.run, (.runs_seen | join(\",\"))] | join(\" \")" "$ST") == "proposed bk1 bk1,bk2" ]] &&
@@ -56,11 +61,15 @@ check "backlog run: restrict reverts a retro's edit to the backlog, and the merg
   [[ ! -e $T/wt/proj/bk2/ledger/retro-backlog.jsonl ]] && jq -e "select(.id == \"no-retry-on-denial\") | .runs_seen | index(\"bk2\")" "$ST" > /dev/null'
 # the retro's prompt carries the backlog as the list prints it (bk3's run, a specced row beside bk1's proposal)
 printf '%s\n' '{"id":"test-counts","title":"real test counts per runner","first_seen":{"run":"seed","date":"2026-10-25"},"runs_seen":[],"status":"specced","spec":"docs/specs/2026-10-21-retro-fixes.md","pr":null,"note":null}' >> "$ST"
-sum0=$(sha256sum < "$ST")
+sum0=$(jq -c "del(.read)" "$ST" | sha256sum)   # bk3's evaluation replaces the triggered row's read
 STUB_RETRO_PROPOSALS=bad "$H" start "$T/proj" bk3 --spec SPEC.md --foreground > "$T/bk3.out" 2>&1
 check "backlog run: a malformed retro-proposals.json is noted, the run finishes, the backlog unchanged" '
   hlog bk3 | grep -q " · backlog: retro-proposals.json invalid" && grep -q "\"run\":\"bk3\"" "$T/ledger/runs.jsonl" &&
-  [[ $(sha256sum < "$ST") == "$sum0" ]] && grep -q "run kept in" "$T/bk3.out"'
+  [[ $(jq -c "del(.read)" "$ST" | sha256sum) == "$sum0" ]] && grep -q "run kept in" "$T/bk3.out"'
+check "backlog run: a trigger met at bk2's end is noted due once with the row's due naming bk2, and bk3's end reads it without a new line" '
+  [[ $(hlog bk2 | grep -c " · backlog: no-retry-on-denial is due · ") == 1 ]] && hlog bk2 | grep " · backlog triggers: 1 read · 1 due (1 new)$" > /dev/null &&
+  [[ $(jq -r "select(.id == \"no-retry-on-denial\") | .due.run" "$ST") == bk2 ]] &&
+  hlog bk3 | grep " · backlog triggers: 1 read · 1 due$" > /dev/null && ! hlog bk3 | grep " is due · " > /dev/null'
 check "backlog run: the rendered retro prompt carries test-counts · specced" '
   P=$HARNESS_STATE/proj/bk3/prompt-retro.md; grep -q "^## Backlog" "$P" && grep -q "^test-counts · specced · seen 0" "$P" &&
   grep -q "^no-retry-on-denial · proposed · seen 2" "$P" && ! grep -q "{{BACKLOG}}" "$P"'

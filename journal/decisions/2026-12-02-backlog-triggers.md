@@ -46,6 +46,28 @@ what is due; no new session, `gh` call or notification; a row without a trigger 
 - **The listing** puts `trigger <in words>` before `note` on a triggered row (it supersedes the note's prose); a row
   without one prints the line it printed before.
 
+## Choice (T1-02: the evaluation at every run's end)
+
+- **`measuresOf`, `evaluate`, `evalNotes`** in `lib/backlog.mjs` are pure; `backlog.mjs evaluate <store> <runs.jsonl>
+  <ledger dir> <run> <date>` is the impure edge, called once by `ledger()` in `lib/driver.sh` inside its `flock 9`,
+  after `ledger-line` and the proposals' merge, on every run. It reads `runs.jsonl` only when a `proposed` row has a
+  trigger, a run's `summary.json` copy only for a run in a trigger's scope whose measure comes from the copy, and
+  rewrites the store only when a row changed. No session, `gh` call or notification.
+- **A run with no value is neither meeting nor not meeting**: the window is the last `n` runs *that have a value*,
+  reaching past a run without one, which the reading names (`no_value`). A window of fewer than `k` valued runs is
+  not met; a pooled window whose denominator (rounds opened, or runs pooled for a count) is under `min` is thin, not
+  met.
+- **A value is rounded to four decimals before it is compared** (*default*): no floating-point edge at a bound such as
+  0.2; the stored readings hold the same four decimals.
+- **`due` stays** (*default*): written once, with the run and window that met it, and never removed or rewritten by a
+  later evaluation; it goes when Michael sets a new trigger or clears it. `read.met` false beside it is how the
+  listing will say `no longer met` (T1-03).
+- **The row's `read` is the durable trace** (*default*): the evaluation's notes land in `harness-log.md` after the
+  record PR's merge, so they reach the record branch only and never `main`; `read` (which run's end read it, the
+  window's runs and values) is in the ledger, readable after `gc` by `harness backlog`.
+- **Rows not `proposed` are passed over** (*default*): their trigger stays as history, unread; rows without a trigger
+  come back as the same objects, so the store's bytes do not move.
+
 ## Rejected
 
 - **A single window form.** `in` alone cannot read `fix-triage`: of the fix rounds since run resilience most runs
@@ -56,3 +78,8 @@ what is due; no new session, `gh` call or notification; a row without a trigger 
   debrief's backlog context and the retro's prompt (invariant 3).
 - **A trigger on any status.** Nothing would read it; a row moved out of `proposed` keeps its trigger as history.
 - **Keeping an imported `read` or `due`.** A seed file could then mark an item due that no evaluation met.
+- **Clearing `due` when the window no longer meets it.** The item would vanish between two debriefs and Michael would
+  never see that it was due; an item that flickers in and out of a list is one nobody trusts.
+- **Comparing the unrounded value.** 1 full suite run in 5 sessions would sit on a floating-point edge of "above 0.2"
+  for some counts; four decimals is well under any bound's meaning.
+- **The note as the only trace.** It does not reach `main` (finding 6 of the spec), and the record branch goes at `gc`.

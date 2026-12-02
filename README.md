@@ -426,6 +426,13 @@ harness-log.md (`backlog: retro-proposals.json invalid: …`) and skipped whole.
 is shown that list, so it reuses an id and cites a specced or queued item's status instead of re-arguing it; the
 debrief reads it to rank the open proposals.
 
+**A trigger is read at every run's end.** In the same lock, after the merge, the driver reads each `proposed` row's
+`trigger` against the ledger (the runs in its scope that have a value for its measure, this run's line in). The row's
+`read` (which run's end read it, the window's runs and values, met or not) is replaced each time; `due` is written
+once, when the trigger is first met, and stays until the trigger is set again or cleared. The run's harness-log.md
+gets `backlog: <id> is due · <trigger> · <evidence>` for an item that just became due and `backlog triggers: <r> read
+· <d> due` always; those notes reach the run's record branch, not `main`, so `read` on the row is what lasts.
+
 **Seed it once, by hand, on the live checkout** (the build that added the backlog never ran this; it writes the real
 ledger): `harness backlog import docs/specs/2026-10-25-memory.backlog-seed.jsonl`. It prints `backlog: imported 8
 rows (8 new, 0 updated)`, makes one `ledger: backlog import …` commit, and is idempotent by id: a second import never moves a row back to an
