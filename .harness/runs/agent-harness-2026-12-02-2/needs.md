@@ -20,3 +20,24 @@
 ```sh
 harness needs done agent-harness-2026-12-02-2/1 --why "<answer>"
 ```
+
+## ⚠ T1-03 asked: Default kept: a due item makes the debrief's one notificati…
+
+`agent-harness-2026-12-02-2/2` · since 2026-12-02T22:09:12.095Z
+
+**blocked** nothing waits on it; T1-03's session took the default its question names
+
+**cost** the default stands until you answer
+
+**question** [entries.jsonl:4](https://github.com/mh550/agent-harness/blob/harness/agent-harness-2026-12-02-2/.harness/runs/agent-harness-2026-12-02-2/entries.jsonl?plain=1#L4)
+
+> Default kept: a due item makes the debrief's one notification high priority (existing Needs Michael rule) for as long as it is due and proposed. Keep it, or should a due item only go high on the debrief where it first became due? Files: /home/mh550/worktrees/agent-harness/lanes/agent-harness-2026-12-02-2/slot-0/journal/decisions/2026-12-02-backlog-triggers.md, /home/mh550/worktrees/agent-harness/lanes/agent-harness-2026-12-02-2/slot-0/lib/debrief.sh
+
+**where** [/home/mh550/worktrees/agent-harness/lanes/agent-harness-2026-12-02-2/slot-0/journal/decisions/2026-12-02-backlog-triggers.md](https://github.com/mh550/agent-harness/blob/harness-lane/agent-harness-2026-12-02-2/T1/journal/decisions/2026-12-02-backlog-triggers.md) · [/home/mh550/worktrees/agent-harness/lanes/agent-harness-2026-12-02-2/slot-0/lib/debrief.sh](https://github.com/mh550/agent-harness/blob/harness-lane/agent-harness-2026-12-02-2/T1/lib/debrief.sh) · [/home/mh550/worktrees/agent-harness/agent-harness-2026-12-02-2/.harness/runs/agent-harness-2026-12-02-2/entries.jsonl:4](https://github.com/mh550/agent-harness/blob/harness/agent-harness-2026-12-02-2/.harness/runs/agent-harness-2026-12-02-2/entries.jsonl?plain=1#L4)
+
+- (a) record the answer (in the decision file it names), then harness needs done **(recommended: the default stands until you do)**
+- (b) the default is right: harness needs done --why "default stands"
+
+```sh
+harness needs done agent-harness-2026-12-02-2/2 --why "<answer>"
+```

@@ -7,6 +7,20 @@ How to read the feature list (`feature_list.json`): array order is priority; `af
 
 To steer: edit `INBOX.md` on this branch. Change its first line to `status: pause` or `status: stop`, or write an answer under `## Answers`. Every session reads it at startup.
 
+### 2026-12-02 17:09 · T1-03 · passes
+
+harness backlog lists due rows first with trigger, not read yet / last read / due since (· no longer met), ' · untriggered' on a proposed row with a note; dueLines and withDue with the due and note-due sub-commands; context_runs writes ## Due backlog items above ## harness status; prompts/debrief.md one paragraph; lib/debrief.sh's guard logs to runner.log. Docs and decision file done.
+
+- **Files:** lib/backlog.mjs, lib/context.sh, lib/debrief.sh, prompts/debrief.md, tests/unit/backlog.test.mjs, tests/checks/retro-backlog.sh, tests/checks/queue-debrief.sh, tests/fixtures/check-names.txt, tests/fixtures/check-names-fast.txt, docs/architecture.md, README.md, journal/decisions/2026-12-02-backlog-triggers.md
+- **Verified:** fast tier 1187/1187 (was 1182); bash tests/run.sh retro-backlog 18/18 and queue-debrief 74/74 after the last code edit; both new stub checks seen red first (16/17, 72/73); git diff main -- tests/checks/backlog-cli.sh empty, backlog-cli 12 checks green; an Opus review's 2 real findings fixed with asserts
+- **Tests:** 2072 → 2079
+- **Dead end:** oneLine on the listing's state field — its 200-character cut halves a due row's evidence; the state is folded to one line, not cut
+- **Discovery** (affects T1-04): withDue counts a due line held verbatim or by its '- Due: **<id>** (' start: a run ending during the debrief session rewrites read, so the lapse text can differ from the session's copy
+- **Discovery** (affects T1-04): specFile accepts only a relative plain path ([A-Za-z0-9._/-], no ..) that is a file under the home; the dueLines command prints home unquoted
+- **Discovery** (affects T1-04): orderRows puts proposed+due rows first, so list --jsonl (the debrief context) and {{BACKLOG}} move for due rows only; past the byte cap a due row's short form ends ' · due'
+- **Question for Michael:** Default kept: a due item makes the debrief's one notification high priority (existing Needs Michael rule) for as long as it is due and proposed. Keep it, or should a due item only go high on the debrief where it first became due? Files: /home/mh550/worktrees/agent-harness/lanes/agent-harness-2026-12-02-2/slot-0/journal/decisions/2026-12-02-backlog-triggers.md, /home/mh550/worktrees/agent-harness/lanes/agent-harness-2026-12-02-2/slot-0/lib/debrief.sh
+- *03-T1-03 · claude-opus-5-5*
+
 ### 2026-12-02 16:54 · T1-02 · passes
 
 measuresOf, evaluate, readingText, evalNotes (pure) and the evaluate sub-command in lib/backlog.mjs; ledger() in lib/driver.sh calls it once inside its flock on every run after ledger-line and the merge, noting each line. due is written once and stays; read is replaced. Decision file, architecture and README updated.
