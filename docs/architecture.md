@@ -190,7 +190,7 @@ was; `report.md` has a `Lanes` row once a lane opened. Each lane's suite calls l
 ### Memory model
 
 Four buckets (CoALA), each store tied to a scope, with one writer kind and one mutation rule
-(`docs/specs/2026-10-25-throughput-and-memory-design.md` §6). The paths are the ones in the table above.
+(designed 2026-10-25; the design spec was pruned 2026-12-14 and is in git history). The paths are the ones in the table above.
 
 | Scope | Working (what this actor sees now) | Episodic (what happened; append-only) | Semantic (what is true now; in place) | Procedural (how to work; in place, reviewed) |
 |---|---|---|---|---|
@@ -841,7 +841,7 @@ block, parsed before it runs, for the same reason. `harness sync` does the same 
 | a new session kind | a template in `prompts/`, a `session <kind>` call, a `MET append … <role>`; extend `parseRunLog` for `"<kind> · model"` lines | stub branch on the prompt's exact first line |
 | scheduling rules | `features.mjs schedule()` (pure; unit-testable with node) | a feature list in the stub initializer |
 | a new stack | `detect_check` / `detect_smoke` in `config.sh` | `harness init` on a sample repo prints the detection |
-| notifications | a call site: `notify "<msg>" title=… priority=high click="$(gh_url …)"` in the driver (the plan's call-site table in `docs/plans/2026-10-19-P1-notifications.md`); a delivery path: `lib/notify.sh` (`NTFY_URL` built in; `NOTIFY_CMD` gets `$1` + `HARNESS_NOTIFY_*`) | `tests/stub-curl.sh` records each call as a block in `$STUB_DIR/curl.log` (`STUB_CURL_FAIL=1` → exit 22); the request shape is `tests/fixtures/ntfy-publish.txt` (from docs.ntfy.sh); `curl_with`/`curl_body` in `tests/lib.sh` |
+| notifications | a call site: `notify "<msg>" title=… priority=high click="$(gh_url …)"` in the driver; a delivery path: `lib/notify.sh` (`NTFY_URL` built in; `NOTIFY_CMD` gets `$1` + `HARNESS_NOTIFY_*`) | `tests/stub-curl.sh` records each call as a block in `$STUB_DIR/curl.log` (`STUB_CURL_FAIL=1` → exit 22); the request shape is `tests/fixtures/ntfy-publish.txt` (from docs.ntfy.sh); `curl_with`/`curl_body` in `tests/lib.sh` |
 | memory and process limits | `lib/scope.sh` (`scope_run` around the command, `scope_stop` after it) | `tests/stub-systemd-run.sh` / `tests/stub-systemctl.sh` (through `HARNESS_SYSTEMD_RUN` / `HARNESS_SYSTEMCTL`) log each call as a block in `$STUB_DIR/systemd.log` and keep unit state in `$STUB_DIR/scope/`; their shapes are the real captures `tests/fixtures/systemctl-*.txt`, `systemd-no-bus.txt` (`STUB_NO_SYSTEMD=1`); `sd_with`/`sd_count` in `tests/checks/run-scopes-services-gc.sh` (the only file that reads `systemd.log`). Free memory reads `HARNESS_MEMINFO` (the suite's default: the real capture `tests/fixtures/meminfo.txt`, 9 GB; the gate's run uses a copy with only `MemAvailable` rewritten to 2 GB) and polls every `HARNESS_MEM_POLL` s (1 in the suite). The suite's one real scope is `harness-test-<pid>-*` at 64M, stopped in its check |
 | a new failure signal from the CLI | `metrics.mjs environmental()`; capture the real transcript lines as a fixture | stub replays the fixture |
 

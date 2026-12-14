@@ -1,5 +1,7 @@
 # Backlog triggers: dispatch list (2026-12-02)
 
+**Outcome (2026-12-14: this list is closed).** The triggers are built and seeded (pieces 1 to 3, PRs #207, #210, #211): `suite-time-budget` and `fix-triage` carry triggers the driver reads at every run's end. Two rows were still open and moved to the prune effort (`docs/plans/2026-12-14-prune-dispatch.md`): the first real reading of the seed (row 3) is read at that effort's removal run (its piece 4), and the read-only mode (row 4, spec PR #215, unbuilt) is its piece 7, after the removal run cuts the verbs its table lists. Decision 2's draft rule lines were not written; the `untriggered` mark stands as built.
+
 **Goal.** Today a harness fix that is deferred "until the data says so" waits for Michael to remember it: its
 condition is free text in a note of the retro backlog (`ledger/retro-backlog.jsonl`, `harness backlog`), nothing
 evaluates it, and the backlog's one signal (`seen <n>`, the retros that ever named the item) never falls. When this
