@@ -31,7 +31,7 @@ A one-word alias, if wanted, goes in `~/.bashrc`: `alias sup='claude /supervise'
 |---|---|---|---|---|---|
 | 1 | switch the curator off: `MEMORY_POLICY=off` and no `EVENT_V2` in Michael's config, so no run spends on memory from now | Michael | – | given 2026-12-14 | – |
 | 2 | the docs prune: delete the finished and abandoned plans and specs and the raw findings dumps (about 490 files, 68,800 lines), docs only | the supervisor, in its planning session | – | done 2026-12-14 | this list's PR: 490 files and 68,791 lines removed (92 plans, 29 specs, 369 raw findings files), two citations in `docs/architecture.md` fixed; no code, prompt or test reads a deleted file (`git grep` of each name); the fast tier 1,189 of 1,189 in 2 min 14 s |
-| 3 | the removal spec: one harness run, three milestones in series (the memory work out · project facts without a curator · the request inbox and the desk out), defaults from Decisions 1 to 3 | `claude` session, delegated by the supervisor, docs only | – | running 2026-12-14 | – |
+| 3 | the removal spec: one harness run, three milestones in series (the memory work out · project facts without a curator · the request inbox and the desk out), defaults from Decisions 1 to 3 | `claude` session, delegated by the supervisor, docs only | – | done 2026-12-14 | PR #217 (`docs/specs/2026-12-14-prune.md`, 561 lines): three milestones, 9 features, a review last in each; every default names its Decision; five invariants (no kept behaviour loses its check, RAM untouched, no ledger file or origin branch touched, old records readable, removed whole); Predictions with a before column (2,080 names in `check-names.txt`, about 1,800 after; fast tier 1,189 checks in 134 s); falsifiers. Its estimate for the run: $45 to $75, 5 to 8 h |
 | 4 | the removal run: builds the spec; at its end, also the backlog triggers' first real reading (moved from that list's row 3) | harness run | the spec (3) merged; the docs prune (2) merged; piece 1 done; Decisions 1 to 3 answered or their defaults accepted; no run of this repo alive | not started | – |
 | 5 | n8n-home's half: remove what Decision 1 drops (by default the memory card, workflow 42, and the phone card's request path), under n8n-home's live-change protocol | `claude` session in `~/projects/n8n-home` | the removal run (4) merged, so the harness no longer sends what n8n stops taking | not started | – |
 | 6 | Michael's undo steps for what the run removed: disable the request inbox's installed unit; drop `DESK=` and other removed settings from his config | Michael | the removal run (4) merged | not started | – |
@@ -135,10 +135,12 @@ log no curator session; the new decision file and the "Updated in place" lines o
 `docs/architecture.md` and `README.md` changed in the same milestones; `harness backlog` shows `last read
 <run>: …` on `suite-time-budget` and `fix-triage`; `CLAUDE.md`'s line about `harness memory` proposed in the run's
 `proposed_changes` (Michael's edit).
-**Takes.** A guess: 4 to 6 hours unattended, $40 to $70 (the spec gives its own estimate).
+**Takes.** The spec's estimate: 5 to 8 hours unattended, $45 to $75 (the last two runs of this repo, four features each, cost $17.51 and $22.12 in about 2 hours).
+
+The command (from PR #217's body; the supervisor runs it on Michael's yes, or he pastes it):
 
 ```bash
-# the spec's PR body gives the exact command; the supervisor puts it here when the spec lands
+cd ~/projects/agent-harness && harness queue add ~/projects/agent-harness --spec docs/specs/2026-12-14-prune.md --brief "Build docs/specs/2026-12-14-prune.md in full: milestones P1 (the memory work out), P2 (a coding session writes one Gotchas line again, memlint kept) and P3 (the request inbox and the desk out) in series, each with its review last. Proceed on the spec's defaults (Decision 3 (a), Decisions 1 (b) and 2 (a), Decision 4) and mark each one *default* in journal/decisions/<run date>-memory-abandoned.md; never park. MEMORY_POLICY is off for this run. Keep the spec's five invariants: no kept behaviour loses or changes its check; RAM is untouched (MemoryMax, MemoryPeak, the memory gate, memory peaks); no ledger file and no origin branch is touched; old records stay readable; removed whole, not reverted. Every removed check name belongs to removed behaviour, both fixtures updated in the same commit; checks added stay within each milestone's check_budget. CLAUDE.md line 19 goes in proposed_changes, never edited. Plain writing: call everything by what it is with its code after it (the curator session, curator(); the request inbox, lib/requests.sh)." && harness queue start
 ```
 
 ### 5 · n8n-home's half
@@ -154,8 +156,9 @@ protocol applies: a removed workflow is unpublished, not deleted, on the instanc
 ### 6 · Michael's undo steps
 
 **What and why.** What the run removes from the code but cannot undo on the box. The commands are written when the
-run lands: by default, `systemctl --user disable --now harness-requests.path` and removing `DESK`, `DESK_MODEL` and
-`MEMORY_POLICY` from `~/.config/harness/config.sh`.
+run lands: by default, `systemctl --user disable --now harness-requests.path`, removing `DESK`, `DESK_MODEL` and
+`MEMORY_POLICY` from `~/.config/harness/config.sh`, and reinstalling the user file from `templates/user/CLAUDE.md`
+(P3 edits its lines about the removed verbs; `~/.claude` is Michael's).
 
 ### 7 · The read-only mode
 
@@ -172,4 +175,4 @@ cut to the verbs left, then the run is queued.
   the memory work spans about 3,000 lines of code and about 200 check names; reverting PR #200 alone conflicts and
   leaves the rest; of n8n-home's harness paths only the debrief path ever ran (three events); about 68,800 lines of
   docs are finished or abandoned. Given: piece 1 to Michael. Done by the supervisor: piece 2 (a delegated agent was blocked by the session's worktree confinement and changed nothing). Delegated: piece 3. The backlog triggers list
-  closed; its rows 3 and 4 moved here (pieces 4 and 7). Decisions 1 to 3 asked.
+  closed; its rows 3 and 4 moved here (pieces 4 and 7). Decisions 1 to 3 asked. **Later the same session:** the docs agent was blocked by the session's worktree confinement and changed nothing, so the supervisor did piece 2 itself (PR #216, with this list). The spec agent landed piece 3 (PR #217) once the confinement lifted; its checks held (row 3). The removal run's command is in piece 4.
