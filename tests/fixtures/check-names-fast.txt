@@ -705,7 +705,7 @@ needs.mjs: main's open, list, md, fields, done and sweep give the CLI's bytes, t
 needs: a run whose worktree and record branch are both gone resolves run removed (list hides it before any sweep); the branch alone keeps it
 next <m>: a feature without after waits on its own milestone's earlier features only
 night words: memlint says run-scope and that it goes in the run's brief
-night words: out of the docs, prompts, templates and code, but for memlint's patterns and the catch-up's lines
+night words: out of the docs, prompts, templates and code, but for memlint's patterns
 no claim gap for an entry that says not yet while the list says true (the gate's case)
 no claim gap when the list agrees with the entry (passes/true, not yet/false, parked/false)
 notify.mjs event: ROUTED is v1's four, the kinds notify.sh's routing arm names
@@ -908,7 +908,7 @@ status view: NEEDS YOU lists the crashed, the parked and the given-up run, oldes
 status view: NEEDS YOU lists the records' headlines, oldest first, none for the marker-only run
 status view: QUEUED shows the waiting entries as queue rows, a held one says which run holds it, parked ones counted; past three, +<k> more
 status view: RUNNING shows the live run as ● with feature, session and model alias; paused ‖; a usage-limit wait; two lanes as sub-rows
-status view: STATUS_SINCE defaults to 24h (lib/config.sh), commented in the user config template; the catch-up prompt asks for one project
+status view: STATUS_SINCE defaults to 24h (lib/config.sh), commented in the user config template
 status view: an empty state root prints the four empty sections and no footer
 status view: at 60 columns the cost stays beside a long reason; the footer keeps -p; a date window reads since <date>
 status view: colour only with HARNESS_TTY=1 (none under NO_COLOR); ASCII only under LC_ALL=C; paths with the home directory as a tilde

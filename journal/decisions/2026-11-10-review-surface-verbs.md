@@ -120,3 +120,5 @@ brief of 2026-11-10 19:21: proceed on every default the spec marks *default*, re
   spec's V2-02 step 1 names twelve stub-gh behaviours (each refusal, the decline rows per PR, gh's own refusal, the argv
   bytes) and V2-01's names every refusal reason, each its own check so a red one names the rule; V2-04's one is the
   review's M4, a unit test.
+
+Updated in place 2026-12-15: abandoned, code removed (decisions/2026-12-15-memory-abandoned).

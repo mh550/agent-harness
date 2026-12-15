@@ -66,3 +66,5 @@ Updated in place 2026-11-07: Michael — `pr` stays the default; `auto` is turne
 merged-unchanged count earns it, never box-wide. The review in the meantime is to be one click: the memory PR's ntfy
 notification carries the tally and merge / decline actions, and the n8n run-review flow shows the PR's ops (applied,
 proposed, dropped with reasons) beside the record PR.
+
+Updated in place 2026-12-15: abandoned, code removed (decisions/2026-12-15-memory-abandoned).

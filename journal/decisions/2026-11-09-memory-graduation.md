@@ -116,3 +116,5 @@ overrides, the rule and the card's text by R2-02); spec
   in twenty: a project with three ops a run would wait seven runs past its first fail); zero overrides (one mistaken
   click would bar a project for 8 PRs); a hard switch that turns `auto` off under 80 % (the policy is Michael's, the
   line only reads it); a second PR state for "closed, not an override" (the decline's `--why` already says it). For R2-03: a per-commit map in place of the per-segment one (the segment is what `ledger()` reruns, and one segment makes one facts commit); a sum of the counts and sections too (they are the curator's work in that segment, which the line has always shown).
+
+Updated in place 2026-12-15: abandoned, code removed (decisions/2026-12-15-memory-abandoned).

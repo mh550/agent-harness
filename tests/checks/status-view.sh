@@ -62,9 +62,9 @@ check "status view: -v adds each running run's lane lines (P2-06's text), its ow
   cp "$HARNESS_STATE/proj/running/run.log" "$T/rl.bak"; for i in $(seq 25); do echo "2026-10-27 23:40:$(printf %02d $i) note $i" >> "$HARNESS_STATE/proj/running/run.log"; done
   N=20 V > "$T/n20.out" || r=1; cp "$T/rl.bak" "$HARNESS_STATE/proj/running/run.log"
   (( r == 0 )) && [[ $(sec RUNNING < "$T/n20.out" | grep -c "^    2026-") == 20 && $(sec RUNNING < "$T/n20.out" | tail -1) == "    2026-10-27 23:40:25 note 25" ]]'
-check "status view: STATUS_SINCE defaults to 24h (lib/config.sh), commented in the user config template; the catch-up prompt asks for one project" '
+check "status view: STATUS_SINCE defaults to 24h (lib/config.sh), commented in the user config template" '
   ( source "$HERE/../lib/config.sh" && HARNESS_CONFIG=/dev/null harness_config /nonexistent && [[ $STATUS_SINCE == 24h ]] ) \
-  && grep "^# STATUS_SINCE=24h " "$HERE/../templates/user/config.sh" > /dev/null && grep -F "harness status --project <project>" "$HERE/../prompts/project-catchup.md" > /dev/null'
+  && grep "^# STATUS_SINCE=24h " "$HERE/../templates/user/config.sh" > /dev/null'
 check "status view: -v with a non-numeric N keeps 3 log lines; two lanes' sub-rows are ASCII under LC_ALL=C; only a path starting with the home directory becomes a tilde; no control byte from run.log" '
   [[ $(N=abc C=120 V -v | sec RUNNING | grep -c "^    2026-") == 3 ]] \
   && L=$HARNESS_STATE/proj/running/lanes && cp -r "$L/M1" "$L/M2" && echo "C · session 3" > "$L/M2/now" && env -u HARNESS_GLYPHS LC_ALL=C COLUMNS=80 "$H" status > "$T/a2.out"; r=$?; rm -rf "$L/M2"

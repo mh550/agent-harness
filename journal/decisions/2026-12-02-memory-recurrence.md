@@ -82,3 +82,5 @@ nothing, makes no `gh` call it does not make today, and every existing line keep
 - **The answers' section lines from the first answer, with or without a project** (the spec's "After the run" reading):
   it changes the all-projects listing and the lines an existing check pins for a one-section answer; the per-run
   `· <k> answered` mark and `harness memory proposals <run>` still say which item one answer was.
+
+Updated in place 2026-12-15: abandoned, code removed (decisions/2026-12-15-memory-abandoned).

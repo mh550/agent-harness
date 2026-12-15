@@ -58,3 +58,5 @@ provenance row on PR #137, corrected here.)*
     thin even at the count): a stricter rule than the one the runs were measured under, and not what the case needed.
   - Dropping the comment from the template instead of ignoring it in the count: the comment is the one line that tells
     a reader the section's rule, and every project initialized from the template already has it.
+
+Updated in place 2026-12-15: the curator half (capCheck, write) removed; the thin verify and the comment-line rule stand (decisions/2026-12-15-memory-abandoned).

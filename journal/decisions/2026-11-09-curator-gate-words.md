@@ -35,3 +35,5 @@ in place).)*
   Cutting a long fact at its end (the gate's rule, kept, with the prompt corrected to it): a 199-character fact at
   160 loses its second half, here the repair (`give it after ro_rescue`), and the fact lands as a warning without
   its fix. Cutting the fact at the ingest to 160: the same loss, made before the curator can choose which words go.
+
+Updated in place 2026-12-15: abandoned, code removed (decisions/2026-12-15-memory-abandoned).

@@ -152,3 +152,5 @@ Updated in place 2026-11-10: under `auto` a reused facts PR is merged only when 
 segment's own; the N2-02 continue that refreshed a failed body and merged the earlier commit with its own now leaves the
 PR open (decisions/2026-11-09-memory-reviewer, R1-03's review, I1: a `Memory-review: held` trailer any session could
 write was the only thing vouching for the earlier commit).
+
+Updated in place 2026-12-15: abandoned, code removed (decisions/2026-12-15-memory-abandoned).

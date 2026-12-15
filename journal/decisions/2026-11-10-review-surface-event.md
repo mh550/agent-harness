@@ -74,3 +74,5 @@ brief of 2026-11-10 19:21: proceed on every default the spec marks *default*, re
   - Renamed within V1 (no count): V1-03's review (`docs/plans/2026-11-10-V1-review.md` M4) widened V1-01's `notify.mjs
     event: ROUTED is v1's four and ROUTED_V2 is it plus memory` to also read `lib/notify.sh`'s routing arms, as `… plus
     memory, the kinds notify.sh's routing arms name`, so the constants cannot drift from the `case` line that routes.
+
+Updated in place 2026-12-15: abandoned, code removed (decisions/2026-12-15-memory-abandoned).
