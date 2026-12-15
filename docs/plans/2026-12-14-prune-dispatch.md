@@ -9,6 +9,10 @@ debrief path that has real use. Shown by: the full suite green on main with the 
 behaviour, `docs/architecture.md` and `README.md` with no section about removed parts, and the next real run ending
 with no curator session and no memory PR.
 
+**Held, 2026-12-14.** The removal run (piece 4) and everything behind it wait on the engine comparison (piece 8):
+Michael wants the harness weighed against lighter ways of getting the same result before more is spent on it. The
+curator is off (piece 1), so waiting spends nothing.
+
 **Sources.**
 - Three read-only inventories (2026-12-14, this effort's planning session): the code's removal map, the docs'
   classification and n8n-home's harness parts. Their findings are in the spec and in the pieces below.
@@ -32,19 +36,24 @@ A one-word alias, if wanted, goes in `~/.bashrc`: `alias sup='claude /supervise'
 | 1 | switch the curator off: `MEMORY_POLICY=off` and no `EVENT_V2` in Michael's config, so no run spends on memory from now | Michael | – | done 2026-12-14 | Michael's paste: `MEMORY_POLICY=off` on lines 30 and 31 of his config (the append ran twice; harmless, the last wins), no `EVENT_V2` line: held |
 | 2 | the docs prune: delete the finished and abandoned plans and specs and the raw findings dumps (about 490 files, 68,800 lines), docs only | the supervisor, in its planning session | – | done 2026-12-14 | this list's PR: 490 files and 68,791 lines removed (92 plans, 29 specs, 369 raw findings files), two citations in `docs/architecture.md` fixed; no code, prompt or test reads a deleted file (`git grep` of each name); the fast tier 1,189 of 1,189 in 2 min 14 s |
 | 3 | the removal spec: one harness run, three milestones in series (the memory work out · project facts without a curator · the request inbox and the desk out), defaults from Decisions 1 to 3 | `claude` session, delegated by the supervisor, docs only | – | done 2026-12-14 | PR #217 (`docs/specs/2026-12-14-prune.md`, 561 lines): three milestones, 9 features, a review last in each; every default names its Decision; five invariants (no kept behaviour loses its check, RAM untouched, no ledger file or origin branch touched, old records readable, removed whole); Predictions with a before column (2,080 names in `check-names.txt`, about 1,800 after; fast tier 1,189 checks in 134 s); falsifiers. Its estimate for the run: $45 to $75, 5 to 8 h |
-| 3b | the remote workflow and the three decisions: Michael's way of working on this box from his laptop and phone chosen first (ssh drops, no dictation, awkward images; herdr and other options researched), then Decisions 1 to 3 answered in its light and the spec amended to match | interactive `claude` session (handoff `docs/plans/2026-12-14-prune-handoff.md`) | – | given 2026-12-14 | – |
-| 4 | the removal run: builds the spec; at its end, also the backlog triggers' first real reading (moved from that list's row 3) | harness run | the spec (3) merged; the docs prune (2) merged; piece 1 done; the remote workflow session (3b) ended with Decisions 1 to 3 answered; no run of this repo alive | not started | – |
-| 5 | n8n-home's half: remove what Decision 1 drops (by default the memory card, workflow 42, and the phone card's request path), under n8n-home's live-change protocol | `claude` session in `~/projects/n8n-home` | the removal run (4) merged, so the harness no longer sends what n8n stops taking | not started | – |
+| 3b | the remote workflow and the three decisions: Michael's way of working on this box from his laptop and phone chosen first (ssh drops, no dictation, awkward images; herdr and other options researched), then Decisions 1 to 3 answered in its light and the spec amended to match | interactive `claude` session (handoff `docs/plans/2026-12-14-prune-handoff.md`) | – | done 2026-12-14 | `findings-and-research/2026-12-14-remote-workflow.md` on main (herdr, Remote Control and the other terminal and Claude Code options compared; the two videos Michael brought; the ledger's split of spend). Chosen: Remote Control for the phone, dictation and images; herdr on trial for a week for hand sessions; tmux unchanged under the harness. Decisions 1 to 3 answered as the spec's defaults, so the spec is unchanged; the run's brief now says decided, not default. The removal run held (Decision 7); pieces 3c, 8, 9 and 10 added |
+| 3c | Michael's remote setup: the ssh config and Windows Terminal profile, the tmux lines, one standing Remote Control server with `DESK_URL` pointed at it, and herdr installed on the box and the laptop for a one-week trial | Michael | – | given 2026-12-14 | – |
+| 4 | the removal run: builds the spec; at its end, also the backlog triggers' first real reading (moved from that list's row 3) | harness run | the spec (3) merged; the docs prune (2) merged; piece 1 done; the remote workflow session (3b) ended with Decisions 1 to 3 answered; **the engine comparison (8) ended, saying which engine builds this spec (Decision 9)**; no run of this repo alive | not started | held 2026-12-14 for the engine comparison (Decision 7) |
+| 5 | n8n-home's half: remove what Decision 1 (b) drops (the memory card, workflow 42; the phone card, workflows 40 and 41, with its request path), under n8n-home's live-change protocol | `claude` session in `~/projects/n8n-home` | the removal run (4) merged, so the harness no longer sends what n8n stops taking; the park push (9) merged, so a park still reaches the phone once the card is gone | not started | – |
 | 6 | Michael's undo steps for what the run removed: disable the request inbox's installed unit; drop `DESK=` and other removed settings from his config | Michael | the removal run (4) merged | not started | – |
 | 7 | the read-only mode of the CLI (moved from the backlog triggers list, row 4): its spec's verb table cut to the verbs that remain, then built | harness run | the removal run (4) merged | not started | – |
+| 8 | the engine comparison: what a run must deliver written as a test, the candidates (the harness pruned · one Claude Code session with a scripted workflow of subagents · a board with attended sessions in panes) described, and one experiment designed on a real task with the ledger's yardsticks and its stop conditions | interactive `claude` session (handoff `docs/plans/2026-12-14-engine-comparison-handoff.md`) | – | not started | – |
+| 9 | the park push: a park, a needs-Michael and a blocked notification go straight from the harness to ntfy with the "Answer with Claude" link; only the debrief is still sent to n8n first | built by the engine Decision 9 picks (a small spec first) | the engine comparison (8) ended | not started | – |
+| 10 | a session's environment carries no `HERDR_*` variable, as it carries no `TMUX` | built by the engine Decision 9 picks | the herdr trial (3c) ended with herdr kept (Decision 8) | not started | – |
 
 <!-- status: not started · given <date> · running · ended short: <why> · missed: <what> · done · dropped -->
 
 ## Decisions (Michael's)
 
-*(2026-12-14: Michael held Decisions 1 to 3 for more context: his choice of remote workflow (piece 3b) changes them. The answer desk is itself a Remote Control session, so it may become the main way he answers a run rather than something to remove.)*
-
-1. **Open** · Which n8n parts stay? Of everything n8n-home built for the harness, only one path ever ran: a debrief
+1. **Decided 2026-12-14: (b)** (Michael picked "(b) Keep only the debrief path": the memory card, the phone card and
+   the request inbox go; the debrief → desk report → ntfy path stays. In the light of his workflow: the phone answers
+   a run by talking to a Remote Control session, which is what he asked for, "simple answers from me in text form for
+   an LLM to parse … and maybe allow a quick back-and-forth", not by a form. It adds piece 9.) · As asked: Which n8n parts stay? Of everything n8n-home built for the harness, only one path ever ran: a debrief
    event to the intake (workflow 10), a desk report (workflow 20) and an ntfy push, three times, the newest on
    2026-12-02. The memory card (workflow 42), the phone card (workflows 40 and 41) and the request inbox never fired
    once (no file under `/srv/n8n/files/cards/`). · waits on it: the run's third milestone (P3) and piece 5 · options:
@@ -52,11 +61,14 @@ A one-word alias, if wanted, goes in `~/.bashrc`: `alias sup='claude /supervise'
    debrief → desk report → ntfy path; (c) drop the whole event path: the harness posts to ntfy directly again, and
    n8n-home runs no workflow for the harness · recommended: **(b)**. It keeps the one path with real use (and an
    n8n piece for the portfolio), and removes everything that never ran.
-2. **Open** · Does the answer desk stay? With `DESK=1` in your config, a Remote Control Claude session opens to brief
+2. **Decided 2026-12-14: (a)** (Michael picked "(a) Remove it": the same conversation is reached without it, by the
+   park push's "Answer with Claude" link (`DESK_URL`), a standing Remote Control server and the harness-answer skill,
+   all kept by the spec.) · As asked: Does the answer desk stay? With `DESK=1` in your config, a Remote Control Claude session opens to brief
    you whenever a run needs you (`lib/desk.sh`, built 2026-10-19). The default is off, and no record shows it in use.
    · waits on it: P3 · options: (a) remove it; (b) keep it · recommended: **(a)**, unless your config has `DESK=1` and
    you use it.
-3. **Open** · Who writes a project fact into `CLAUDE.md` once the curator is gone? Today a coding session may not
+3. **Decided 2026-12-14: (a)** (Michael picked "(a) The coding session"; his remote workflow does not change this
+   one.) · As asked: Who writes a project fact into `CLAUDE.md` once the curator is gone? Today a coding session may not
    edit `## Gotchas` (the one-writer rule of 2026-11-07); the curator was the only writer. · waits on it: P2 · options:
    (a) back to the rule before 2026-11-07: a session adds its one Gotchas line itself, and the cap check (memlint: 120
    lines, 15 Gotchas) stays at each run's start; (b) no automatic writer: facts stay in the run's journal, and you add
@@ -69,6 +81,29 @@ A one-word alias, if wanted, goes in `~/.bashrc`: `alias sup='claude /supervise'
    learning), the findings write-ups, the general memory research (`Agent Memory Field Guide.md`, `Agent Memory,
    Mapped`), every decision file (memory ones marked abandoned in place), `harness eval` and `evals/`, the
    every-project testing design, the retro, the retro backlog and its triggers, and the debrief.
+6. **Decided 2026-12-14** · The remote workflow (Michael picked "Trial herdr for a week"; before it: "I really like
+   herdr's UI: multiple terminals per tab, different spaces"). Three layers: Remote Control (claude.ai/code on the
+   laptop, the Claude app on the phone) for answering, dictation and images; herdr on a one-week trial as the
+   laptop's terminal for the sessions he drives by hand, with ssh and tmux made robust as the fallback; tmux
+   unchanged under the harness, which cannot move into herdr (the findings file, *herdr*). His steps: piece 3c.
+7. **Decided 2026-12-14** · The removal run is held for the engine comparison (Michael picked "Hold it for the
+   comparison"). His words: "I want runs to stay unattended, with our current solution, but also to explore
+   alternative ways of working. I've already been considering just using agents + subagents to get the same result
+   as harness runs, so I want to compare an approach like that, or like the youtube video, against the existing
+   solution. I want to be critical about the overall goals of what we've built and be ruthlessly efficient in
+   exploring and evaluating new & potentially better solutions." What he was shown: of the ledger's 43 runs, 23
+   (283 features, $1,257, 164.5 h) were the harness building itself, every run since 2026-10-25 among them; the
+   other 20 built 520 features on seven projects for $1,985.
+8. **Open** · Is herdr kept after its week? · waits on it: piece 10 · how it is judged (the findings file, step 4):
+   text pasted into a Claude pane arrives; Ctrl+C does not close the client; the client is back by itself after a
+   sleep; the sidebar shows a blocked session in the fullscreen interface; an image pasted on the laptop reaches the
+   session; the server did not crash. Four or more of six and no lost work: keep it · else the fallback, already set
+   up, is the terminal.
+9. **Open** · Which engine builds the removal spec, and so the pieces behind it? · waits on it: pieces 4, 5, 6, 7, 9
+   and 10 · options: (a) the harness, as piece 4's command has it; (b) the removal spec becomes the test task of
+   the engine comparison, built the agents-and-subagents way and measured against the spec's predictions; (c) the
+   comparison uses another task and the removal waits for its result · recommended: none yet; the engine
+   comparison (8) ends with one.
 
 ## Names
 
@@ -81,13 +116,22 @@ A one-word alias, if wanted, goes in `~/.bashrc`: `alias sup='claude /supervise'
 | the answer desk | `DESK=1`: a Remote Control session that briefs Michael when a run needs him |
 | the debrief path | the one n8n path with real use: a debrief event, the intake (workflow 10), the desk report (workflow 20), an ntfy push |
 | memlint | the cap check on a project's `CLAUDE.md` (120 lines, 15 Gotchas), run at each run segment's start; older than the memory work |
+| Remote Control | Claude Code's own feature: a `claude` session stays on the box, and claude.ai/code or the Claude app is a second window onto it; on for every interactive session here (`remoteControlAtStartup`) |
+| the standing server | `claude remote-control` kept running in the harness directory (tmux session `rc`), so a session can be started from the phone; `DESK_URL` points at it |
+| herdr | a terminal multiplexer made for coding agents (herdr.dev): workspaces, tabs, panes, a sidebar of each session's state; on trial as Michael's terminal for hand sessions, beside tmux |
+| a hand session | an interactive `claude` session Michael starts and steers himself, as against a harness run's headless sessions |
+| the engine | whatever turns a spec into verified, merged features unattended: today the harness's driver |
+| the engine comparison | piece 8: the harness weighed against one Claude Code session with a scripted workflow of subagents, and against a board with attended sessions |
+| the park push | the ntfy notification the harness sends when a run parks, with the "Answer with Claude" link (`park_actions`, `DESK_URL`) |
 | the read-only mode | `HARNESS_READONLY=1`: `bin/harness` refuses every verb that writes, starts or answers (spec `docs/specs/2026-12-02-harness-readonly.md`) |
 
 ## Rules for this effort
 
 - **Binds beyond `CLAUDE.md`:** n8n-home changes only from a session in its own directory, under its live-change
   protocol (suite and backup gates, snapshots, `scripts/deploy.sh --dry-run` first, the Check after).
-- **Order:** pieces 2 and 3 run beside each other (docs only). The removal run (4) runs alone. Then 5, 6, 7.
+- **Order:** pieces 2 and 3 ran beside each other (docs only). Michael's setup (3c) runs beside everything. The engine
+  comparison (8) comes first; then, by the engine Decision 9 picks: the removal run (4), alone; the park push (9);
+  then 5, 6, 7. Piece 10 follows the herdr trial.
 - **The supervisor may queue** the removal run and the read-only mode's run on Michael's yes to that exact command
   (the user file's *Harness commands*).
 - **Check hardest:** that no check of kept behaviour left with the removed ones (every removed name maps to removed
@@ -157,10 +201,14 @@ log no curator session; the new decision file and the "Updated in place" lines o
 `proposed_changes` (Michael's edit).
 **Takes.** The spec's estimate: 5 to 8 hours unattended, $45 to $75 (the last two runs of this repo, four features each, cost $17.51 and $22.12 in about 2 hours).
 
-The command (from PR #217's body; the supervisor runs it on Michael's yes, or he pastes it):
+**Held (Decision 7).** Not to be queued until the engine comparison (8) has ended and Decision 9 says the harness
+builds this spec. The brief's sentence on the decisions was changed on 2026-12-14: they are Michael's now, not
+defaults.
+
+The command (from PR #217's body, the sentence on the decisions amended; the supervisor runs it on Michael's yes, or he pastes it):
 
 ```bash
-cd ~/projects/agent-harness && harness queue add ~/projects/agent-harness --spec docs/specs/2026-12-14-prune.md --brief "Build docs/specs/2026-12-14-prune.md in full: milestones P1 (the memory work out), P2 (a coding session writes one Gotchas line again, memlint kept) and P3 (the request inbox and the desk out) in series, each with its review last. Proceed on the spec's defaults (Decision 3 (a), Decisions 1 (b) and 2 (a), Decision 4) and mark each one *default* in journal/decisions/<run date>-memory-abandoned.md; never park. MEMORY_POLICY is off for this run. Keep the spec's five invariants: no kept behaviour loses or changes its check; RAM is untouched (MemoryMax, MemoryPeak, the memory gate, memory peaks); no ledger file and no origin branch is touched; old records stay readable; removed whole, not reverted. Every removed check name belongs to removed behaviour, both fixtures updated in the same commit; checks added stay within each milestone's check_budget. CLAUDE.md line 19 goes in proposed_changes, never edited. Plain writing: call everything by what it is with its code after it (the curator session, curator(); the request inbox, lib/requests.sh)." && harness queue start
+cd ~/projects/agent-harness && harness queue add ~/projects/agent-harness --spec docs/specs/2026-12-14-prune.md --brief "Build docs/specs/2026-12-14-prune.md in full: milestones P1 (the memory work out), P2 (a coding session writes one Gotchas line again, memlint kept) and P3 (the request inbox and the desk out) in series, each with its review last. Decisions 1 (b), 2 (a) and 3 (a) are Michael's, answered 2026-12-14, and Decision 4 before them: record them as decided, with that date, in journal/decisions/<run date>-memory-abandoned.md; every other default the spec marks stays *default*; never park. MEMORY_POLICY is off for this run. Keep the spec's five invariants: no kept behaviour loses or changes its check; RAM is untouched (MemoryMax, MemoryPeak, the memory gate, memory peaks); no ledger file and no origin branch is touched; old records stay readable; removed whole, not reverted. Every removed check name belongs to removed behaviour, both fixtures updated in the same commit; checks added stay within each milestone's check_budget. CLAUDE.md line 19 goes in proposed_changes, never edited. Plain writing: call everything by what it is with its code after it (the curator session, curator(); the request inbox, lib/requests.sh)." && harness queue start
 ```
 
 ### 5 · n8n-home's half
@@ -169,6 +217,9 @@ cd ~/projects/agent-harness && harness queue add ~/projects/agent-harness --spec
 branches in the intake and card code), and under Decision 1 (b) the phone card's request path (workflows 40 and 41
 and the requests mount in `deploy/compose.yml`). Only a session in n8n-home may change it, and its live-change
 protocol applies: a removed workflow is unpublished, not deleted, on the instance.
+**After the park push (9).** With the phone card gone, n8n's intake has nothing to do with a park, a needs-Michael or a
+blocked event; piece 9 stops the harness sending them, so the intake's routing for those three kinds goes with the
+card. Until piece 9 is merged the card stays.
 **The supervisor checks.** n8n-home's PR merged and deployed (`/srv/n8n/DEPLOYED` names it); healthz ok; workflows
 10, 20, 21, 30 and 90 active; then one debrief by hand reaches the phone (Michael's word).
 **Takes.** 1 to 2 hours, attended for the deploy. The command is written when the run lands.
@@ -187,8 +238,78 @@ table lists `memory`, `memlint`, `requests`, `desk` and `context` forms, some of
 cut to the verbs left, then the run is queued.
 **Takes.** A spec edit (minutes), then a run of one milestone (a guess: 2 to 3 hours, $20 to $35).
 
+### 3c · Michael's remote setup and the herdr trial
+
+**What and why.** The workflow of Decision 6, set up by hand: the laptop's terminal comes back by itself, tmux shows
+where things are, a session can be started and a run answered from the phone, and herdr gets a week to prove itself
+on the Windows-to-box path, where it has open bugs. Every command and config line is in
+`findings-and-research/2026-12-14-remote-workflow.md`, *The chosen workflow and its setup*, steps 1 to 4 (about 45
+minutes).
+**The supervisor checks** (Michael's word for each, nothing here is read from his machines): `ssh pop` lands in tmux
+session `main` and Enter brings a dropped tab back; a `claude` window that waits turns red in tmux's status line; a
+session started from the phone in the standing server answers "what does the harness need?"; a park push carries
+"Answer with Claude" (`DESK_URL` set); herdr's six trial questions answered after a week (Decision 8). Before any run
+starts with herdr's Claude integration installed: `~/.claude/hooks/herdr-agent-state.sh` does nothing when
+`HERDR_PANE_ID` is unset (he pastes its first lines).
+**Takes.** 45 minutes, then a week of use.
+
+### 8 · The engine comparison (interactive)
+
+**What and why.** For seven weeks the harness has run only on itself, while Michael's product work moved to hand
+sessions; he has been "considering just using agents + subagents to get the same result as harness runs" and brought
+a video of a board with attended sessions. Before more is spent on the harness, one sitting settles what a run must
+deliver, describes each candidate concretely, and designs one experiment on a real task. It decides which engine
+builds the removal spec (Decision 9).
+**Produces.** `findings-and-research/2026-12-<dd>-engine-comparison.md`: the test any engine must pass; the
+candidates, each with what Claude Code itself offers today from its own docs; the experiment (the task, the
+yardsticks with the ledger's numbers beside them, the stop conditions, who starts it); Decision 9 answered. The
+experiment itself as a new row and block here, with its start command.
+**The supervisor checks.** The findings file on main; the yardsticks each carry the ledger's number ($4.04 per
+feature over 803 features; $3.82 on other projects, $4.44 on this repo); stop conditions written before the
+experiment's command; Decision 9 closed with Michael's words; nothing started.
+**Takes.** One sitting, attended.
+
+```bash
+cd ~/projects/agent-harness && claude "$(cat docs/plans/2026-12-14-engine-comparison-handoff.md)"
+```
+
+### 9 · The park push comes straight from the harness
+
+**What and why.** Today a park, a needs-Michael and a blocked event go to n8n first (`ROUTED` in `lib/notify.mjs`),
+which hands them to the phone card; the harness's own push, the one with "Answer with Claude" on it, goes out only
+when n8n refuses. Decision 1 (b) retires the card, so those three kinds must stop going to n8n: only the debrief is
+routed. Found in piece 3b; outside the removal spec, which keeps the routing as it is.
+**Produces.** A short spec, then the change: `ROUTED` is the debrief alone, the three kinds post to ntfy directly with
+their actions, the event checks renamed for the kept half, `docs/architecture.md` and `README.md` in step.
+**The supervisor checks.** A stub run's park posts to ntfy with the "Answer with Claude" action and sends nothing to
+`EVENT_URL`; a debrief still sends its event; no check of kept behaviour gone.
+**Takes.** A guess: one feature, under an hour, $5 to $10 by the harness's own average. The command is written when
+Decision 9 is answered.
+
+### 10 · A session's environment carries no `HERDR_*`
+
+**What and why.** herdr gives each pane `HERDR_PANE_ID` and `HERDR_SOCKET_PATH`. A tmux server first started from
+inside a herdr pane keeps them, and every harness session it starts would then report its state into that pane: the
+leak of `decisions/2026-11-10-session-env-no-tmux`, with another program's variables. Wanted only if herdr is kept
+(Decision 8); until then the rule is to start the queue runner from a plain ssh shell.
+**Produces.** `session()` in `lib/record.sh` drops the two variables beside `TMUX`; one check; a line in the decision
+file, updated in place.
+**Takes.** A guess: one feature, under an hour. The command is written when Decisions 8 and 9 are answered.
+
 ## Log
 
+- **2026-12-14, the remote workflow session (piece 3b), end.** Researched from primary sources: herdr (two products
+  that do not share sessions; the terminal program's Windows client reconnects by itself and pastes images, with
+  top-priority bugs open on that path), the other terminal and Claude Code options, practices from people who run
+  agents remotely, and the box's own settings and usage (Remote Control already on for every interactive session;
+  0 pasted images in 291 prompts). Michael brought two video transcripts (a herdr walkthrough; a hosted roadmap
+  board). Chosen: Decision 6. Answered: Decisions 1 (b), 2 (a), 3 (a), the spec's defaults, so the spec is
+  unchanged and only the run's brief was amended. Then Michael asked to weigh the harness itself against lighter
+  ways of working (Decision 7): the removal run is held, not queued. Added: pieces 3c (his setup and the herdr
+  trial), 8 (the engine comparison, with its handoff file), 9 (the park push, a gap the removal leaves once
+  n8n-home's phone card goes) and 10 (no `HERDR_*` in a session, if herdr is kept); Decisions 8 and 9 opened. Also
+  checked: the "Tailworm" report against Tailscale's ssh server is real and was fixed in 1.104.4; the box runs
+  1.104.5.
 - **2026-12-14, planning session, end.** Michael held Decisions 1 to 3 for more context and asked to hand the work to a fresh interactive session, together with a better remote workflow (herdr or similar): piece 3b and its handoff file. Piece 1 (the curator off) confirmed by Michael's paste the same evening.
 - **2026-12-14, planning session** (in the redesign supervisor's terminal, at Michael's ask). Michael asked for a
   short supervisor command, whether to keep the recent memory commits, whether `harness memory` still needs checking,
