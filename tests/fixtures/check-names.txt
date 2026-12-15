@@ -42,6 +42,7 @@ NOTIFY_CMD-only: $1 unchanged, fields as env
 NTFY_TOKEN: bearer header sent, never logged
 NTFY_URL: curl posts the fields as headers, NOTIFY_CMD not called
 PAUSE stops the services before its poll, and the next init starts them again
+Promote to Gotchas leaves out a fact a Gotchas line of the worktree holds
 SPEC_FILES in the project's .harness/config.sh and no --spec: a missing path is refused
 WEEKLY_STOP_AT raises the bar
 a $( ask ) before this shell has a helper spawns and starts none: a coproc started in a subshell would die with it
@@ -56,6 +57,8 @@ a body over the cap is trimmed
 a brief is pasted as written: its {{X}} isn't filled (E3 review F7)
 a claim that never reached the list is named at the session's end
 a coding entry's project fact and proposed change reach entries.jsonl and progress.md; CLAUDE.md stays main's
+a coding session's .harness/project.md and .claude/ edits stay and merge
+a coding session's Gotchas line stays and merges, with one gotchas +1 ~0 -0 note
 a continued run whose suite is cached green keeps its test count (the green marker holds it, not scratch)
 a cwd that is gone: declined and spawned (the spawn's exit code), not a restart, no line from the helper
 a dead desk is replaced
@@ -169,6 +172,7 @@ a usage-limit wait over SVC_IDLE_STOP_MIN stops the services first
 a usage-limit wait under SVC_IDLE_STOP_MIN keeps the services
 a usage-limit window at the deadline: no verify session to be refused, M1 left for a continue
 a verify pack lists failed rows before dead ends
+a verify's CLAUDE.md edit is still reverted, the coding session's Gotchas line beside it kept
 a waiting-on-Michael run end: priority high, click = report.md
 a window of the run's name that never showed a URL is replaced
 a window past the 5 h cap: no session (the next debrief covers it)
@@ -381,7 +385,7 @@ cli.mjs: the modules a served script imports have no module-level let or var
 cli.mjs: the tail awaits a main that returns a promise
 cli.mjs: the tail gives main the process's cwd, environment and stdin
 cli.mjs: the tail writes main's out to stdout and exits its rc
-coding and verify prompts: a fact to discoveries affecting project, a workflow line to proposed_changes, a stale one to resolved; no Gotchas write
+coding and verify prompts: a coding session's fact to one line under Gotchas, a workflow line to proposed_changes, a stale fact to resolved; a verify's fact to discoveries affecting project
 coding prompt names CLAUDE.md but doesn't paste it
 coding prompt: reviews go to subagents on the session's own model (A's prompt, its metrics row, prompt.sh's render: claude-sonnet-5-5)
 conflict_files: the conflicted paths of git merge-tree --write-tree --name-only (a real conflict's output)
@@ -469,7 +473,7 @@ entries survive: the stub answers --resume of an unknown id with the CLI's two l
 entries survive: the stub's resume keeps the session id and a cumulative total_cost_usd
 entries survive: {{ENTRY_CHECK}} renders as lib/entries.mjs validate in the coding, verify and initializer prompts
 entries.mjs fill: a question without Files: gets the session's files appended (entry's first, absolute, deduplicated, 8 at most, no run dir); the rest byte for byte; a bold or backticked Files: counts
-entries.mjs pack: Promote to Gotchas lists project facts newest first within cap/8, whatever CLAUDE.md's Gotchas hold
+entries.mjs pack: Promote to Gotchas lists project facts newest first within cap/8, until a Gotchas line holds them
 entries.mjs pack: a fact restated by key is listed once, at its first unresolved entry; another key is listed too
 entries.mjs pack: a later entry's resolved dismisses a fact in any case, markup or spacing, or a question as context.md shows it
 entries.mjs: Current rules is the last part within cap/4, the rest one older-rules line
@@ -1009,13 +1013,7 @@ memory gate: every session starts with the services up, a verify after its wait 
 memory gate: the real fixture's 9 GB passes without a note
 memory gate: the wait stops the services (services stopped (memory wait))
 memory gate: under 5 GB the driver waits, then starts the session anyway (HARNESS_MEMINFO, HARNESS_MEM_POLL)
-memory: a coding session's .claude/CLAUDE.md and .claude/rules/ files are reverted the same way, one note each
-memory: a coding session's .harness/project.md edit is reverted the same way
-memory: a coding session's CLAUDE.md edit is reverted with one note in the coding prompt's words, and the run ends done
-memory: a session that leaves CLAUDE.md and .harness/project.md alone gets no revert note
 memory: the initializer's Gotchas write stays reverted with its outside-the-record note
-memory: the same session's lib, tests and journal/decisions edits stay on the branch and merge
-memory_guard: after a session's own merge of main, main's CLAUDE.md lines stay; only the session's own edit goes
 merge-sorted: a base line one side removed stays removed
 merge-sorted: a line both sides added is one line
 merge-sorted: a side not in LC_ALL=C order falls back to git's text merge: clean is 0, a conflict exits 1 with markers in A
@@ -1435,7 +1433,6 @@ resolve: the resolution's note names its files, model and minutes, and the verif
 resolve: the resolve prompt names README.md and a commit subject from each side
 resolve: the resolved merge takes one verify round, then M2 merges (one resolve line, two verify lines)
 resolve: the tree on main is the tree verified as run/<run>/M2 (the invariant)
-restrict memory: CLAUDE.md, .harness/project.md, .claude/CLAUDE.md and .claude/rules/ go back, added, edited or deleted; .claude/settings.json, docs/CLAUDE.md, lib/ and .harness/config.sh stay
 resume reloads config merged from main
 retro edits reverted
 review gate: a review at or over REVIEW_OPUS_LINES runs on opus
@@ -1463,7 +1460,7 @@ routing: coding.md points at the block, draft-claude-md.md asks for the block an
 routing: the project template has the block and an empty Gotchas after Decisions and plans, a commented DECISIONS=
 routing: the rendered initializer prompt sends a durable fact to discoveries affecting project, a run-only fact affecting run, no decision number
 routing: the template and the drafting prompt say how a change lands (the session merges; the harness in a run), the user template no longer does
-routing: the template, the drafting prompt and this repo's Where things go send a fact to the entry, never to CLAUDE.md by a session
+routing: the template and the drafting prompt send a fact to one line under Gotchas that a coding session writes
 routing: this repo has the block (journal/decisions/, never numbered), an empty Gotchas and DECISIONS=journal/decisions
 run start with the guard: nothing
 run start without the deploy guard: one note, one notification
@@ -1861,7 +1858,7 @@ view: when and duration use local time: 00:19 and a local midnight under TZ=Amer
 view: when gives 2026-10-27 00:19 (10h ago) under TZ=UTC, and (now) under a minute
 waitsOn: a feature's and a milestone's unfinished dependants through after, every unfinished one for run
 what lands on main is byte for byte what was verified
-where things go: the block and its read-only variant send a fact to discoveries affecting project, no Gotchas write
+where things go: the block sends a fact to one line under Gotchas, its read-only variants to discoveries affecting project for the next coding session to promote
 where things go: the coding, initializer and verify prompts carry the block once when CLAUDE.md lacks the heading
 where things go: the retro prompt carries the read-only variant once, with or without a CLAUDE.md
 where things go: the verify prompt has the read-only variant (discoveries, no Gotchas edit)

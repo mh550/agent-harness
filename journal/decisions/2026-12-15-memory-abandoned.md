@@ -28,9 +28,15 @@ it, builds P1 and P2 (the list's piece 11); a harness run then builds P3 (piece 
   - the report's `Memory` row and the `memory` key of `summary.json` and of the ledger row. An old record that has
     them is still read; the key is ignored.
 - **Decision 3 (a): a coding session writes a project fact itself again**, one line under `## Gotchas` in `CLAUDE.md`,
-  as before 2026-11-07, and the cap check (memlint: 120 lines, 15 Gotchas) stays at each run's start. Built by P2,
-  after P1. Until then the old guard stands: a coding session's `CLAUDE.md` edit is reverted (`memory_guard`, whose
-  note still names the curator) and its fact stays in its entry's `discoveries`.
+  as before 2026-11-07, and the cap check (memlint: 120 lines, 15 Gotchas) stays at each run's start. Built by
+  P2-01 (the behaviour: `2026-10-26-gotchas-in-place`, restored):
+  - the guard goes (`memory_guard`, `restrict`'s `memory` mode); verify, the retro and the initializer still have their
+    `CLAUDE.md` edit reverted;
+  - `gotchas()` (`lib/lane.sh`) notes `<feature>: gotchas +<a> ~<e> -<d>` after a coding session's journal;
+  - the coding prompt asks for the line, whatever the project's own `## Where things go` says: one written from
+    2026-11-07 on still sends the fact to the entry, as this repo's does until Michael changes it;
+  - a read-only session's fact goes in its entry's `discoveries` with `affects: ["project"]`; the pack's `Promote to
+    Gotchas` lists it until a `## Gotchas` line of the worktree holds its first 40 characters or a later entry resolves it.
 - **Decision 1 (b): of the n8n parts only the debrief path stays** (the debrief event, n8n-home's desk report, ntfy).
   The memory card, the phone card and the request inbox go. The harness's share, the request inbox
   (`harness requests`), is built by P3; n8n-home's is the list's piece 5.
@@ -49,8 +55,8 @@ it, builds P1 and P2 (the list's piece 11); a harness run then builds P3 (piece 
 - *default* (P1): `MEMORY_POLICY=off` stays in the tests, where it now does nothing (the list below).
 - *default* (P1): a doc the spec deletes is deleted if it is there, and noted "already gone" if not. Both were there:
   `docs/2026-11-10-review-surface-n8n-home.md` and `docs/plans/2026-10-24-handoff.md`.
-- *default* (P2, not built yet): memlint stays whole, with no code change.
-- *default* (P2, not built yet): nothing guards a coding session's edits to `.harness/project.md` and `.claude/` any
+- *default* (P2): memlint stays whole, with no code change.
+- *default* (P2): nothing guards a coding session's edits to `.harness/project.md` and `.claude/` any
   more, as before 2026-11-07.
 - *default* (P3, not built yet): the run ids `desk` and `debrief` are no longer reserved; `tests/checks/park-desk.sh`
   keeps its name, whose second word will be stale.
@@ -63,15 +69,18 @@ it, builds P1 and P2 (the list's piece 11); a harness run then builds P3 (piece 
   files run again for no behaviour.
 - `ledger/memory.jsonl` and `ledger/memory-answers.jsonl`: history that nothing reads or writes.
 - The `harness-memory/*` and `harness-rules/*` branches on origin: Michael's to delete or keep.
+- This repo's `CLAUDE.md`, *Where things go*: its fact line still says "never this file (a coding session's edit is
+  reverted)", which is no longer so. Michael's; the new wording is in P2's PR.
 - `CLAUDE.md` line 19 and `~/.claude/CLAUDE.md`, which name `memory` among the listing forms: Michael's. The new
   wording for line 19 is in P1's PR. `templates/user/CLAUDE.md` line 31, the source of the user file, names it too; the
   word goes there when it goes from the installed copy.
 
 **Not the memory work, and unchanged:** RAM (the session, suite and services scopes, the memory gate, the report's
-memory peaks); memlint; the pack's `Promote to Gotchas` and `Current rules`; the four-bucket memory model of
-`docs/architecture.md` §4, which is older (2026-10-25).
+memory peaks); memlint; the pack's `Promote to Gotchas` (P2-01 gave it its Gotchas rule back) and
+`Current rules`; the four-bucket memory model of `docs/architecture.md` §4, which is older (2026-10-25).
 
-The twelve decision files of the memory work each end with one dated `Updated in place` line that names this file.
+The twelve decision files of the memory work each end with one dated `Updated in place` line that names this file
+(`2026-11-07-memory-one-writer` with a second, from P2-01).
 `2026-11-09-thin-verify-and-comment-lines` is only half the curator's: its thin verify and its comment-line rule stand.
 
 ## Rejected

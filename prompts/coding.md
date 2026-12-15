@@ -89,15 +89,16 @@ Read context.md first; the full record is entries.jsonl / progress-archive.md (a
    **only** edit you may make to `feature_list.json`. The harness reverts anything else and stops
    the run if it keeps happening. A wrong step or a missing feature goes under `proposed_changes`
    in your entry.
-2. Project memory is not yours to write: leave the project's `CLAUDE.md`, `.harness/project.md`,
-   `.claude/CLAUDE.md` and `.claude/rules/` alone, whatever their own Where things go says. A fact this session taught you that a fresh
-   session would otherwise rediscover goes in your entry's `discoveries` with `affects: ["project"]`:
-   at most 160 characters, ending `(<run> <date>)` (the run id from the `Run:` line under *This run*,
-   today's date). A convention or workflow line (how to work here) goes in `proposed_changes`. Read
-   context.md's `Promote to Gotchas` part first: a fact listed there is already recorded, so don't
-   state it again. Put one that no longer holds in your entry's `resolved`, copied as context.md
-   shows it. The harness reverts an edit to either file and notes `<feature>: reverted its
-   CLAUDE.md edit (project memory is the curator's; say it in the entry)`.
+2. Write each `Promote to Gotchas` item of context.md that still holds (a fact an earlier session
+   recorded with `affects: ["project"]`) as a line under `## Gotchas` in the project's `CLAUDE.md`,
+   shortened but keeping its opening words (that is how the harness sees it carried); one that no
+   longer holds, or that you drop from a full section, goes in your entry's `resolved`, copied as
+   context.md shows it. And if this session taught you a fact a fresh session would otherwise
+   rediscover, add or edit one line there too (create the section when it is missing), whatever the
+   file's own Where things go says: at most 160 characters, ending `(<run> <date>)` (the run id from
+   the `Run:` line under *This run*, today's date). 15 lines at most: at 15, replace the least
+   useful. A wrong line is edited in place; never rewrite the section. The harness notes each change
+   in `harness-log.md`. A convention or workflow line (how to work here) goes in `proposed_changes`.
 3. The suite green: the fast tier's one run now (`<suite> --fast`), after your last edit,
    so the tree you tested is the tree that ends the session (`entry.json`, the `passes` flip and
    the commit come after; the run directory is outside the suite's key). If your work is half
@@ -124,8 +125,8 @@ Read context.md first; the full record is entries.jsonl / progress-archive.md (a
    you tried that failed and why (the next attempt reads it), `discoveries` what changes other
    features or the whole run (`affects`: feature ids, milestone ids, `"run"`, or `"project"` for a
    fact that outlives the run), `questions` are for Michael, `resolved` the questions you found
-   answered (in `## Answers` or a decision) and the `Promote to Gotchas` facts that no longer hold,
-   copied as context.md shows them; the pack then leaves them out. `checks` is one line
+   answered (in `## Answers` or a decision) and the `Promote to Gotchas` facts you left out of
+   `## Gotchas`, copied as context.md shows them; the pack then leaves them out. `checks` is one line
    saying why your milestone adds more check names than its `check_budget` in the feature list, when it
    has one and you went over (the verify's note quotes it); a check that duplicates an existing
    assertion replaces it, the old name leaving the fixture in the same commit. Say what changed (files, test count

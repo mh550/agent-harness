@@ -355,15 +355,12 @@ _flakes_note() {
   echo $(( off + $(printf %s "$chunk" | wc -c) )) > "$STATE/flakes-noted"
 }
 
-# Revert what a session changed since <base> outside what it may change: "record" (the run record), "nothing" (a
-# lane's .harness/runs/ is lane_guard's) or, inverted, "memory": the project's memory from the repo root (CLAUDE.md,
-# .harness/project.md, and the twins Claude Code loads the same way, .claude/CLAUDE.md and all of .claude/rules/:
-# decisions/2026-11-08-memory-rules-pr) and nothing else. Its commits stay in history; a new commit puts the files back.
-# Prints what it reverted.
-restrict() {   # base record|nothing|memory who
+# Revert what a session changed since <base> outside what it may change: "record" (the run record) or "nothing" (a
+# lane's .harness/runs/ is lane_guard's). Its commits stay in history; a new commit puts the files back. Prints what it
+# reverted.
+restrict() {   # base record|nothing who
   local base=$1 spec=(. ':!.harness/runs') st path
   [[ $2 == nothing ]] && spec=(.)
-  [[ $2 == memory ]] && spec=(CLAUDE.md .harness/project.md .claude/CLAUDE.md .claude/rules)   # from the root: docs/CLAUDE.md and .claude/settings.json are code
   commit_all "WIP: uncommitted at session end (harness)"
   # -z: a path git would quote (a rules file named café.md) comes verbatim, the path the revert needs
   while IFS= read -r -d '' st && IFS= read -r -d '' path; do
@@ -665,7 +662,7 @@ journal_() {   # who kind id name model outcome worktree: the ingest and the ren
   # a summary or header over its cap, the entry's only fault: cut and kept, not minimal (docs/plans/2026-10-29-R2-entries.md)
   while read -r f n; do [[ -n $n ]] && note "$1: entry.json $f $n characters; cut to $([[ $f == header ]] && echo 2000 || echo 400) and kept"
   done < <(sed -n 's/^trimmed //p' <<< "$out"); out=$(grep -v '^trimmed ' <<< "$out")
-  # a project discovery over prompts/coding.md's 160 characters: named and kept whole, no stop (the curator's gate writes it short)
+  # a project discovery over prompts/coding.md's 160 characters: named and kept whole, no stop
   while read -r n; do [[ -n $n ]] && note "$1: a project fact is $n characters, over 160"; done < <(sed -n 's/^long //p' <<< "$out"); out=$(grep -v '^long ' <<< "$out")
   if (( rc == 3 )); then note "$1: entry.json ${ENTRY_RESUMED:+still }$out${ENTRY_RESUMED:+ after one resume}; recorded a minimal entry"
   elif (( rc == 0 && ${ENTRY_RESUMED:-0} )); then note "$1: entry.json written on a resume"; fi
@@ -1279,16 +1276,6 @@ lane_guard() {
   git ls-files -z -- "$RUN_DIR" | xargs -0 -r git update-index --skip-worktree
   note "$2: a lane commit touched the run record; reverted"
   sync_lane
-}
-# A coding session's edit to the project's memory goes back, one note per file: the curator is its one writer
-# (decisions/2026-11-07-memory-one-writer). Base: the merge-base with main, as lane_guard's, so the CLAUDE.md lines a
-# session's own merge of main brought in stay main's; <start commit> when there is none. The caller pushes.
-memory_guard() {   # start who
-  local mb f; mb=$(git merge-base HEAD "origin/$MAIN_BRANCH" 2> /dev/null) || mb=$1
-  while IFS= read -r f; do
-    [[ -n $f ]] && note "$2: reverted its $f edit (project memory is the curator's; say it in the entry)"
-  done < <(restrict "$mb" memory "$2")
-  return 0
 }
 # <start commit>: a merge since it whose second parent is main's history (a session's own `git merge origin/main`)
 main_merged() {

@@ -355,6 +355,16 @@ lane_done() {
   [[ $mf == 1 ]] && merge_failed "$M" unknown
   lane_exit "${a%% *}" "${a#* * }"
 }
+# <feature> <start commit> → a note when the `## Gotchas` lines of CLAUDE.md differ between the session's start commit
+# and HEAD (lib/memlint.mjs gotchasDiff; decisions/2026-10-26-gotchas-in-place). Coding sessions only: verify, the retro
+# and the initializer have their CLAUDE.md reverted (restrict).
+gotchas() {
+  local d
+  git show "$2:CLAUDE.md" > "$SCRATCH/gotchas-before.md" 2> /dev/null || : > "$SCRATCH/gotchas-before.md"
+  git show HEAD:CLAUDE.md > "$SCRATCH/gotchas-after.md" 2> /dev/null || : > "$SCRATCH/gotchas-after.md"
+  d=$(ask memlint.mjs gotchas "$SCRATCH/gotchas-before.md" "$SCRATCH/gotchas-after.md") && [[ -n $d ]] && note "$1: gotchas $d"
+  return 0
+}
 in_lane() { local m; m=$(F milestone "$LIST" "$1"); [[ ${m:-default} == "$M" ]]; }
 
 if [[ ${LANE_MERGE:-0} == 1 ]]; then   # opened on the verified commit (slot_open) for its re-base and merge alone
@@ -464,8 +474,7 @@ while :; do
   slog="$LOGS/$(printf '%02d' "$n")-$id.jsonl"
   sstart=$(git rev-parse HEAD)
   t0=$(date +%s.%6N); session coding "$mdl" "$slog" "$id"; t1=$(date +%s.%6N)   # the session's own suite calls are check-runs.log's rows in between
-  commit_all "WIP: $id — uncommitted at session end (harness)"   # the copy is excluded: code only
-  memory_guard "$sstart" "$id"; sync_lane   # its CLAUDE.md edit goes before the journal and the gate see the tree
+  commit_all "WIP: $id — uncommitted at session end (harness)"; sync_lane   # the copy is excluded: code only
   # the full and fast ones apart for metrics.jsonl's suite_runs, suite_full and suite_fast: no log, no third field, so all
   # null (decisions/2026-10-31-one-full-run, decisions/2026-11-03-fast-gate)
   read -r sn ss sf sk < <(awk -F'\t' -v a="$t0" -v b="$t1" '$1 > a && $1 < b && $2 != "cached" { n++; s += $3; f += ($2 == "full"); k += ($2 == "fast") }
@@ -476,6 +485,7 @@ while :; do
   inbox_repair "$id" "$LS/inbox-before.md" "$SLOT/$RUN_DIR/INBOX.md"   # a question inside the comment, moved out first
   take_question   # what it asked above ## Answers, into the record's INBOX.md
   lane_guard "$sstart" "$id"
+  gotchas "$id" "$sstart"   # a limited session's edit is noted too
 
   # A usage/rate limit, an API error or a session that did no work is not the feature's fault: give the attempt back.
   # Its work stays (committed above); its claims never reach the record (the copy goes).
