@@ -32,7 +32,8 @@ A one-word alias, if wanted, goes in `~/.bashrc`: `alias sup='claude /supervise'
 | 1 | switch the curator off: `MEMORY_POLICY=off` and no `EVENT_V2` in Michael's config, so no run spends on memory from now | Michael | – | given 2026-12-14 | – |
 | 2 | the docs prune: delete the finished and abandoned plans and specs and the raw findings dumps (about 490 files, 68,800 lines), docs only | the supervisor, in its planning session | – | done 2026-12-14 | this list's PR: 490 files and 68,791 lines removed (92 plans, 29 specs, 369 raw findings files), two citations in `docs/architecture.md` fixed; no code, prompt or test reads a deleted file (`git grep` of each name); the fast tier 1,189 of 1,189 in 2 min 14 s |
 | 3 | the removal spec: one harness run, three milestones in series (the memory work out · project facts without a curator · the request inbox and the desk out), defaults from Decisions 1 to 3 | `claude` session, delegated by the supervisor, docs only | – | done 2026-12-14 | PR #217 (`docs/specs/2026-12-14-prune.md`, 561 lines): three milestones, 9 features, a review last in each; every default names its Decision; five invariants (no kept behaviour loses its check, RAM untouched, no ledger file or origin branch touched, old records readable, removed whole); Predictions with a before column (2,080 names in `check-names.txt`, about 1,800 after; fast tier 1,189 checks in 134 s); falsifiers. Its estimate for the run: $45 to $75, 5 to 8 h |
-| 4 | the removal run: builds the spec; at its end, also the backlog triggers' first real reading (moved from that list's row 3) | harness run | the spec (3) merged; the docs prune (2) merged; piece 1 done; Decisions 1 to 3 answered or their defaults accepted; no run of this repo alive | not started | – |
+| 3b | the remote workflow and the three decisions: Michael's way of working on this box from his laptop and phone chosen first (ssh drops, no dictation, awkward images; herdr and other options researched), then Decisions 1 to 3 answered in its light and the spec amended to match | interactive `claude` session (handoff `docs/plans/2026-12-14-prune-handoff.md`) | – | given 2026-12-14 | – |
+| 4 | the removal run: builds the spec; at its end, also the backlog triggers' first real reading (moved from that list's row 3) | harness run | the spec (3) merged; the docs prune (2) merged; piece 1 done; the remote workflow session (3b) ended with Decisions 1 to 3 answered; no run of this repo alive | not started | – |
 | 5 | n8n-home's half: remove what Decision 1 drops (by default the memory card, workflow 42, and the phone card's request path), under n8n-home's live-change protocol | `claude` session in `~/projects/n8n-home` | the removal run (4) merged, so the harness no longer sends what n8n stops taking | not started | – |
 | 6 | Michael's undo steps for what the run removed: disable the request inbox's installed unit; drop `DESK=` and other removed settings from his config | Michael | the removal run (4) merged | not started | – |
 | 7 | the read-only mode of the CLI (moved from the backlog triggers list, row 4): its spec's verb table cut to the verbs that remain, then built | harness run | the removal run (4) merged | not started | – |
@@ -40,6 +41,8 @@ A one-word alias, if wanted, goes in `~/.bashrc`: `alias sup='claude /supervise'
 <!-- status: not started · given <date> · running · ended short: <why> · missed: <what> · done · dropped -->
 
 ## Decisions (Michael's)
+
+*(2026-12-14: Michael held Decisions 1 to 3 for more context: his choice of remote workflow (piece 3b) changes them. The answer desk is itself a Remote Control session, so it may become the main way he answers a run rather than something to remove.)*
 
 1. **Open** · Which n8n parts stay? Of everything n8n-home built for the harness, only one path ever ran: a debrief
    event to the intake (workflow 10), a desk report (workflow 20) and an ntfy push, three times, the newest on
@@ -124,6 +127,23 @@ removed and why, the defaults from Decisions 1 to 3.
 invariants (no kept behaviour loses its check; the finish still commits retro and summary); Predictions with a before
 column (lines per area, check names, the suite's 1,721 checks and 637.1 s solo wall); falsifiers.
 
+### 3b · The remote workflow and the three decisions (interactive)
+
+**What and why.** Michael works over ssh and tmux from a Windows laptop; terminals expire, the connection drops, and
+there is no dictation or easy image paste. How he will work changes what the harness should keep (the answer desk, the
+phone card, the debrief path), so the workflow is chosen first and Decisions 1 to 3 after. The planning session's
+context ran long, so this is a fresh session with a handoff file.
+**Produces.** `findings-and-research/2026-12-<dd>-remote-workflow.md` (the options compared, a recommendation, what it
+implies for each decision); Decisions 1 to 3 closed here; the spec amended if an answer differs from its default.
+**The supervisor checks.** The findings file on main with herdr and Claude Code's Remote Control among the compared
+options; each decision closed with Michael's words and date; the spec's milestones and the run's brief agree with the
+answers.
+**Takes.** One sitting, attended.
+
+```bash
+cd ~/projects/agent-harness && claude "$(cat docs/plans/2026-12-14-prune-handoff.md)"
+```
+
 ### 4 · The removal run
 
 **What and why.** Builds the spec: about 3,000 lines of memory code, its prompts and fixtures and about 200 check
@@ -169,6 +189,7 @@ cut to the verbs left, then the run is queued.
 
 ## Log
 
+- **2026-12-14, planning session, end.** Michael held Decisions 1 to 3 for more context and asked to hand the work to a fresh interactive session, together with a better remote workflow (herdr or similar): piece 3b and its handoff file. Piece 1 (the curator off) not yet confirmed.
 - **2026-12-14, planning session** (in the redesign supervisor's terminal, at Michael's ask). Michael asked for a
   short supervisor command, whether to keep the recent memory commits, whether `harness memory` still needs checking,
   and the harness pruned to a working state. Three read-only agents mapped the code, the docs and n8n-home. Found:
