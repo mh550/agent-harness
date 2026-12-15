@@ -41,3 +41,4 @@
   never covered coding sessions, so "Michael's" in Where things go was advisory; memlint found 0 findings in 31 runs,
   inventory rather than safety. What the field guide forbids is a rewriter, not a curator: this one emits itemized
   operations the driver validates and applies (decisions/2026-11-07-memory-one-writer).
+  Updated in place 2026-12-15: restored; the curator is removed (decisions/2026-12-15-memory-abandoned).

@@ -84,7 +84,7 @@ then lands every proposed milestone, dependencies first, re-basing in a slot eac
 
 | File | What | Required |
 |---|---|---|
-| `CLAUDE.md` | durable rules: code rules, how to verify, off-limits; a `## Where things go` block (what goes in which store: your entry, a decision file, a plan, `CLAUDE.md`) and `## Gotchas` (15 lines, edited in place, facts a fresh session would rediscover; no session writes it: a coding session puts a fact in its entry's `discoveries` with `affects: ["project"]`, and the harness reverts its edit to `CLAUDE.md`); the harness appends its own routing block to the prompts only when `CLAUDE.md` lacks the `## Where things go` heading; `## Live system` for live projects. Claude Code loads it in every session; the harness prompt names it, it doesn't paste it | yes (template: `harness init`, or `harness init --draft` to have Claude draft it) |
+| `CLAUDE.md` | durable rules: code rules, how to verify, off-limits; a `## Where things go` block (what goes in which store: your entry, a decision file, a plan, `CLAUDE.md`) and `## Gotchas` (15 lines, edited in place, facts a fresh session would rediscover: a coding session adds or edits one line as it finishes, and `harness-log.md` notes `<feature>: gotchas +<a> ~<e> -<d>`); the harness appends its own routing block to the prompts only when `CLAUDE.md` lacks the `## Where things go` heading; `## Live system` for live projects. Claude Code loads it in every session; the harness prompt names it, it doesn't paste it | yes (template: `harness init`, or `harness init --draft` to have Claude draft it) |
 | `.harness/config.sh` | `POLICY=build-only` or `POLICY=live-staged`, plus real overrides only; `DECISIONS=<path>` names the decisions store (a directory of one file each, or one file) when it isn't `docs/decisions.md` | recommended |
 | `.mcp.json` | the MCP servers runs may use. Sessions run with `--strict-mcp-config`, so a committed `.mcp.json` (passed as `--mcp-config <worktree>/.mcp.json`) is what run worktrees load; without one they get none, whatever your user config holds | no |
 | `.harness/check.sh` · `init.sh` · `smoke.mjs` | only if the conventions don't fit: a sandboxed suite, a dev server, a browser smoke test | no |
@@ -122,11 +122,10 @@ conformance check or a FAIL in a file that exited 0), and `CHECK_RERUN=auto` the
 `derivable-count` (a stored `<n> tests`), `run-scope` (a line tied to one run: `this run`, `as of <date>`), `decisions` (no
 store, no current-rule-set header, a superseded entry without an `Updated in place` line) and `twin` (both `CLAUDE.md`
 and `.claude/CLAUDE.md`: Claude Code loads both; each is linted on its own cap). Every run segment starts
-with the same lint as `memlint: …` notes in `harness-log.md`; they never stop the run. A coding session's edit to
-project memory (`CLAUDE.md`, `.harness/project.md`, `.claude/CLAUDE.md` or anything under `.claude/rules/`) is reverted and noted (`<feature>: reverted its CLAUDE.md edit (project memory is
-the curator's; say it in the entry)`): a fact goes in the entry's `discoveries` with `affects: ["project"]`, a
-workflow line in `proposed_changes` (decisions/2026-11-07-memory-one-writer; the twins: decisions/2026-11-08-memory-rules-pr). Nothing else checks the two
-caps: this lint is where a file over them shows.
+with the same lint as `memlint: …` notes in `harness-log.md`; they never stop the run. Nothing else checks the two
+caps: a coding session writes its fact under `## Gotchas` itself (decisions/2026-10-26-gotchas-in-place), and this lint
+is where a file over them shows. A read-only session's fact goes in its entry's `discoveries` with `affects:
+["project"]`, for the next coding session to promote; a workflow line goes in `proposed_changes`.
 
 Everything else is detected or defaulted: the suite (`npm run check`/`npm test`/pytest/…, run by `lib/check.sh` in
 its own scope capped at 3G under a 15m timeout: `CHECK_MEMORY_MAX`, `CHECK_TIMEOUT`; a red full run rerun once, never after a timeout or a cap kill, by `CHECK_RERUN`: `auto` (the `HARNESS_FAILED=` files, else the whole suite) · `failed` (the named files only) · `suite` (the whole suite) · `off`, a rerun that goes green counted as a flake in `harness-log.md`, `summary.json` and report.md's `Flakes` row; cached per code tree, whose key

@@ -29,3 +29,5 @@
   line would read as an edit and a deleted line shift every one after it).
 - Updated in place 2026-11-07: a coding session no longer edits `## Gotchas`; restrict's memory spec reverts it and
   gotchas() and its note are gone (decisions/2026-11-07-memory-one-writer).
+- Updated in place 2026-12-15: restored; the curator is removed (decisions/2026-12-15-memory-abandoned). `gotchas()` is in
+  `lib/lane.sh` now, its checks in `tests/checks/gotchas-pack.sh`.

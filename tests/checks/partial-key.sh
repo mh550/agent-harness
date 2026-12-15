@@ -163,8 +163,8 @@ check "check partial: a timeout in a partial run is said as such, no rerun, no m
 
 # ---- the driver with the map (S2-05): a mapped-file-only session gets a partial init; verify's run_init fresh runs in full ----
 # The throwaway project commits the map in its .harness/config.sh (row 4a: the exported map must be the tree's), on
-# README.md: a coding session's CLAUDE.md edit is reverted (M1-03), so its tree would never differ in CLAUDE.md. A
-# counting suite as red-marker's: each call appends `<treekey> <args>` to $CS_LOG and prints what tests/run.sh prints.
+# README.md, which no stub session edits unasked. A counting suite as red-marker's: each call
+# appends `<treekey> <args>` to $CS_LOG and prints what tests/run.sh prints.
 echo 'CHECK_KEY_MAP="README.md:readme"' >> .harness/config.sh && git add -A && git commit -qm "the map" && git push -q origin main
 cat > "$T/cs.sh" <<EOF
 echo "\$(node $HERE/../lib/treekey.mjs) \$*" >> "\$CS_LOG"

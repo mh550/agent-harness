@@ -18,8 +18,8 @@
 - What happened, what was tried, what failed → the session's entry (the harness keeps the journal), never here.
 - A decision → the decisions store above. Overturned → rewrite it in place, plus one `Updated in place <date>: …`
   line; never a new entry beside a dead one.
-- A fact a fresh session would otherwise rediscover → the session's entry (`discoveries`, `affects: ["project"]`);
-  never written here by a session.
+- A fact a fresh session would otherwise rediscover → one line under `## Gotchas`, edited in place (a coding session
+  writes it).
 - The run's scope (what to build, drop or do first) → the run's brief, never this file.
 - How to work here (rules, conventions, workflow) → Michael's: the entry's `proposed_changes`.
 - A finished change → `main`, merged by the session that made it once the suite is green (push, `gh pr merge --merge`

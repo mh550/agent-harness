@@ -155,15 +155,15 @@ test("entries.mjs: the pack drops a question a later entry resolves", () => {
   assert.equal(has([c({ questions: [q] }), { feature: "M1", kind: "verify", outcome: "passes", summary: "v", resolved: [q] }]), false);
 });
 
-// Promote to Gotchas (M3-03, M1-02 of 2026-11-07): project discoveries in a coding pack, newest first, each key (its first
-// 40 characters, loose) once, at its first unresolved entry, at most cap/8 bytes (the rest counted, the pack goes on);
-// CLAUDE.md's `## Gotchas` clear nothing (a session no longer writes them); a milestone pack has no such part
-test("entries.mjs pack: Promote to Gotchas lists project facts newest first within cap/8, whatever CLAUDE.md's Gotchas hold", () => {
+// Promote to Gotchas (M3-03): project discoveries in a coding pack, newest first, each key (its first 40 characters, loose)
+// once, at its first unresolved entry, left out once a `## Gotchas` line holds it (P2-01), at most cap/8 bytes (the rest
+// counted, the pack goes on); a milestone pack has no such part
+test("entries.mjs pack: Promote to Gotchas lists project facts newest first within cap/8, until a Gotchas line holds them", () => {
   const c = (f, d) => coding(f, { discoveries: d });
   const list = [{ id: "X", milestone: "M1" }, { id: "Y", milestone: "M1" }], P = t => ({ text: t, affects: ["project"] });
   const e = [c("Y", [P("old fact about the port being 7900 for every run here"), { text: "for X only", affects: ["X"] }]), c("Y", [P("old fact about the port being 7900 for every run, newer wording")]), c("Y", [P("the stub writes work files")])];
   const p = pack(e, { feature: "X", list }), pr = sec(p, "Promote to Gotchas"), ls = pr.split("\n").filter(l => l.startsWith("- "));
-  const g = pack(e, { feature: "X", list, gotchas: ["- note: the stub writes work files (r 2026-10-26)", "- old fact about the port being 7900 for every run here"] }), m = pack(e, { feature: "M1", list });
+  const g = pack(e, { feature: "X", list, gotchas: ["- Note: The `stub` **writes** work  files (r 2026-10-26)", "- old fact about the port"] }), m = pack(e, { feature: "M1", list });
   const many = Array.from({ length: 30 }, (_, i) => c("Y", [P(i + " " + "z".repeat(300))])), f = pack([...many, c("Y", [{ text: "late run fact", affects: ["run"] }])], { feature: "X", list, cap: 4096 });
   assert.equal(ls.length, 2);
   assert.equal(ls[0], "- the stub writes work files → entries.jsonl:3");
@@ -172,7 +172,8 @@ test("entries.mjs pack: Promote to Gotchas lists project facts newest first with
   assert.ok(sec(p, "Discoveries for this feature").includes("for X only"), "the feature's discovery");
   assert.ok(p.indexOf("## Promote to Gotchas") > p.indexOf("## Discoveries"), "Promote after Discoveries");
   assert.ok(p.indexOf("## Promote to Gotchas") < p.indexOf("## Lately"), "Promote before Lately");
-  assert.equal(sec(g, "Promote to Gotchas"), pr, "a Gotchas line cleared a fact");
+  assert.ok(!sec(g, "Promote to Gotchas").includes("stub writes"), "a fact a Gotchas line holds is still promoted");
+  assert.ok(sec(g, "Promote to Gotchas").includes(ls[1]), "a line with only part of a fact's key cleared it");
   assert.ok(!m.includes("Promote to Gotchas"), "a milestone pack with a Promote part");
   assert.ok(B(sec(f, "Promote to Gotchas")) <= 512, `${B(sec(f, "Promote to Gotchas"))} bytes`);
   assert.ok(f.includes("## Lately in the run"), "the pack goes on after the cut Promote part");

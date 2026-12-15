@@ -46,3 +46,5 @@ doing the same job is no guard); whether `.claude/rules/*.md` loads the same way
 specced. A follow-up feature, not built in this run (walkthrough, `journal/learning/2026-11-07-memory-curator.md`).
 
 Updated in place 2026-12-15: abandoned, code removed (decisions/2026-12-15-memory-abandoned).
+Updated in place 2026-12-15: overturned: a coding session writes one `## Gotchas` line itself again, `memory_guard` and
+`restrict`'s `memory` mode are gone (decisions/2026-12-15-memory-abandoned).

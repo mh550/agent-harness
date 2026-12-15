@@ -36,10 +36,9 @@
 # Every headless session records its argv in $STUB_DIR/argv/<n>-<kind>.args (one per line, the prompt as <prompt>,
 # then PWD= and HARNESS_RUN_ID=; <kind> from the prompt's first line: coding, verify, retro, entry-resume, …).
 # STUB_GOTCHA=<id>: that feature's first coding session adds a `## Gotchas` line to CLAUDE.md (and the section when
-# it has none), committed with its work (M3; the driver reverts it since M1-03). STUB_README_ONLY=<id>: that feature's
+# it has none), committed with its work (M3). STUB_README_ONLY=<id>: that feature's
 # first coding session passes with one README.md line as its only change (no work-<id>.txt: a tree differing from the
-# last in a mapped file alone, S2-05). STUB_TOUCH_CODE=<id>: that feature's first coding session also writes a file
-# under lib/, tests/ and journal/decisions/ (M1-03). STUB_PROJECT_MD=<id>: that feature's first coding session edits
+# last in a mapped file alone, S2-05). STUB_PROJECT_MD=<id>: that feature's first coding session edits
 # .harness/project.md (M1-03). STUB_INIT_GOTCHA=1: the initializer adds a ## Gotchas line to CLAUDE.md, uncommitted (M1-03).
 # STUB_DOT_CLAUDE=<id>: that feature's first coding session writes .claude/CLAUDE.md and adds .claude/rules/r.md (N1-02).
 # STUB_ASK=<id>: that feature's first coding session's entry asks "Should <id> default to off?"; STUB_RESOLVE=<id>: its later sessions' entries list it in `resolved`. STUB_ASK_TWO=<id>:
@@ -365,8 +364,6 @@ JSON
       grep -qx '## Gotchas' CLAUDE.md 2> /dev/null || printf '\n## Gotchas\n\n' >> CLAUDE.md
       echo "- the stub's work files sit at the repo root, one per feature ($HARNESS_RUN_ID $(date +%F))" >> CLAUDE.md
     fi
-    if [[ ${STUB_TOUCH_CODE:-} == "$id" && $n == 1 ]]; then mkdir -p lib tests journal/decisions
-      echo ": $id" > "lib/stub-$id.sh"; echo "$id" > "tests/stub-$id.txt"; echo "# stub $id" > "journal/decisions/stub-$id.md"; fi
     if [[ ${STUB_PROJECT_MD:-} == "$id" && $n == 1 ]]; then mkdir -p .harness && echo "$id fact" >> .harness/project.md; fi
     if [[ ${STUB_DOT_CLAUDE:-} == "$id" && $n == 1 ]]; then mkdir -p .claude/rules && echo "- $id rule" >> .claude/CLAUDE.md && echo "# $id rule" > .claude/rules/r.md; fi
     # main may already have work-<id>.txt as written here (run demo merged it): a file only this run adds, for the minimal entry's files
