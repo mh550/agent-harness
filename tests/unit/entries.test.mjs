@@ -206,8 +206,8 @@ test("entries.mjs pack: a later entry's resolved dismisses a fact in any case, m
   assert.ok(renderEntry(c("X", { resolved: [q] })).includes("- **Resolved:** " + q), "progress.md's Resolved line");
 });
 
-// M1-02: the part names a fact once, at the first entry that states it unresolved (the line a curator's `from` names): a
-// restatement adds nothing, a resolved one restated later is listed at the restatement, another key is its own line
+// M1-02: the part names a fact once, at the first entry that states it unresolved: a restatement
+// adds nothing, a resolved one restated later is listed at the restatement, another key is its own line
 test("entries.mjs pack: a fact restated by key is listed once, at its first unresolved entry; another key is listed too", () => {
   const c = coding, list = [{ id: "X", milestone: "M1" }, { id: "Y", milestone: "M1" }], P = t => ({ text: t, affects: ["project"] });
   const fact = "the stub writes work files at the repo root, one per feature", again = "The `stub` writes work files at the repo root (said again)";
@@ -326,7 +326,7 @@ test("journal: a project fact over 160 characters is kept whole and named long w
   const r = journalEntry(JSON.stringify(e), { ...o, feature: "N1-01" });
   assert.equal(r.why, "");
   assert.deepEqual(r.long, [[...fact].length, 161]);
-  assert.equal(r.entry.discoveries[0].text, fact);   // kept whole: the curator's gate, not the ingest, decides what is written
+  assert.equal(r.entry.discoveries[0].text, fact);   // kept whole: the ingest names it long, it never cuts it
   assert.deepEqual(journalEntry(JSON.stringify({ ...e, discoveries: [] }), { ...o, feature: "N1-01" }).long, []);
   assert.deepEqual(journalEntry(JSON.stringify({ ...e, outcome: "maybe" }), { ...o, feature: "N1-01" }).long, []);   // a minimal entry has no facts
 });

@@ -42,7 +42,7 @@ it, builds P1 and P2 (the list's piece 11); a harness run then builds P3 (piece 
 
 - *default* (the list's Decision 5): kept are the journal whole, every decision file (the memory ones marked abandoned
   in place), the retro, the retro backlog and its triggers, the debrief, `harness eval` and the general memory research.
-- *default* (P1): `harness memory …` gets the CLI's unknown-command error, no message of its own.
+- *default* (P1): `harness memory …` prints the usage header and exits 0, as any unknown verb does; no message of its own.
 - *default* (P1): a request file with `"v": 2` is refused as any unknown version is.
 - *default* (P1): `S_DENY`, the deny list only the curator and the memory reviewer set in `session()`, goes with them.
 - *default* (P1): a config that still sets a removed setting sets an unused variable; nothing warns.
@@ -64,7 +64,8 @@ it, builds P1 and P2 (the list's piece 11); a harness run then builds P3 (piece 
 - `ledger/memory.jsonl` and `ledger/memory-answers.jsonl`: history that nothing reads or writes.
 - The `harness-memory/*` and `harness-rules/*` branches on origin: Michael's to delete or keep.
 - `CLAUDE.md` line 19 and `~/.claude/CLAUDE.md`, which name `memory` among the listing forms: Michael's. The new
-  wording for line 19 is in P1's PR.
+  wording for line 19 is in P1's PR. `templates/user/CLAUDE.md` line 31, the source of the user file, names it too; the
+  word goes there when it goes from the installed copy.
 
 **Not the memory work, and unchanged:** RAM (the session, suite and services scopes, the memory gate, the report's
 memory peaks); memlint; the pack's `Promote to Gotchas` and `Current rules`; the four-bucket memory model of
