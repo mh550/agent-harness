@@ -29,7 +29,7 @@ A one-word alias, if wanted, goes in `~/.bashrc`: `alias sup='claude /supervise'
 
 | # | piece | kind | needs | status | result |
 |---|---|---|---|---|---|
-| 1 | switch the curator off: `MEMORY_POLICY=off` and no `EVENT_V2` in Michael's config, so no run spends on memory from now | Michael | – | given 2026-12-14 | – |
+| 1 | switch the curator off: `MEMORY_POLICY=off` and no `EVENT_V2` in Michael's config, so no run spends on memory from now | Michael | – | done 2026-12-14 | Michael's paste: `MEMORY_POLICY=off` on lines 30 and 31 of his config (the append ran twice; harmless, the last wins), no `EVENT_V2` line: held |
 | 2 | the docs prune: delete the finished and abandoned plans and specs and the raw findings dumps (about 490 files, 68,800 lines), docs only | the supervisor, in its planning session | – | done 2026-12-14 | this list's PR: 490 files and 68,791 lines removed (92 plans, 29 specs, 369 raw findings files), two citations in `docs/architecture.md` fixed; no code, prompt or test reads a deleted file (`git grep` of each name); the fast tier 1,189 of 1,189 in 2 min 14 s |
 | 3 | the removal spec: one harness run, three milestones in series (the memory work out · project facts without a curator · the request inbox and the desk out), defaults from Decisions 1 to 3 | `claude` session, delegated by the supervisor, docs only | – | done 2026-12-14 | PR #217 (`docs/specs/2026-12-14-prune.md`, 561 lines): three milestones, 9 features, a review last in each; every default names its Decision; five invariants (no kept behaviour loses its check, RAM untouched, no ledger file or origin branch touched, old records readable, removed whole); Predictions with a before column (2,080 names in `check-names.txt`, about 1,800 after; fast tier 1,189 checks in 134 s); falsifiers. Its estimate for the run: $45 to $75, 5 to 8 h |
 | 3b | the remote workflow and the three decisions: Michael's way of working on this box from his laptop and phone chosen first (ssh drops, no dictation, awkward images; herdr and other options researched), then Decisions 1 to 3 answered in its light and the spec amended to match | interactive `claude` session (handoff `docs/plans/2026-12-14-prune-handoff.md`) | – | given 2026-12-14 | – |
@@ -189,7 +189,7 @@ cut to the verbs left, then the run is queued.
 
 ## Log
 
-- **2026-12-14, planning session, end.** Michael held Decisions 1 to 3 for more context and asked to hand the work to a fresh interactive session, together with a better remote workflow (herdr or similar): piece 3b and its handoff file. Piece 1 (the curator off) not yet confirmed.
+- **2026-12-14, planning session, end.** Michael held Decisions 1 to 3 for more context and asked to hand the work to a fresh interactive session, together with a better remote workflow (herdr or similar): piece 3b and its handoff file. Piece 1 (the curator off) confirmed by Michael's paste the same evening.
 - **2026-12-14, planning session** (in the redesign supervisor's terminal, at Michael's ask). Michael asked for a
   short supervisor command, whether to keep the recent memory commits, whether `harness memory` still needs checking,
   and the harness pruned to a working state. Three read-only agents mapped the code, the docs and n8n-home. Found:
