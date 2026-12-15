@@ -72,3 +72,5 @@ rule, improve not grow, and check it per op) and §13 item 5; decisions/2026-11-
     the curator's offer of a line to give up, taken only when the cap needs it.
   - **Order the writes by their position in the file**: the position moves as the writes go (a delete shifts every line
     after it), and the ops' own order is the curator's; a stable sort by kind keeps it within each group.
+
+Updated in place 2026-12-15: abandoned, code removed (decisions/2026-12-15-memory-abandoned).

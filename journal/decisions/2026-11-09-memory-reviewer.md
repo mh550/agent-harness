@@ -145,3 +145,5 @@ built: decisions/2026-11-08-memory-rules-pr, decisions/2026-11-08-memory-session
   dropped under `pr` too (the PR would be the reviewer's, not the curator's, and nothing would be left to override); a
   failed op removed from the list before `apply` (the duplicate-key loser or an op the cap dropped could land in its
   place, unseen); tier 3 reviewed (it lands nowhere); dropping failed rules by verdict (the rules PR is Michael's).
+
+Updated in place 2026-12-15: abandoned, code removed (decisions/2026-12-15-memory-abandoned).

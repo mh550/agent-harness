@@ -72,8 +72,7 @@ test("decisionsStore: a quoted DECISIONS= naming a missing file wins over docs/d
     '{"path":"docs/d.md","kind":"file","exists":false}');
 });
 
-// The store lookup is one function: the grep of the self-lint check file M3-01 retired (its lint of this checkout
-// went to the write: curator.mjs capCheck; decisions/2026-11-07-memory-policy). A second lookup would repeat a path.
+// The store lookup is one function: the grep of the self-lint check file M3-01 retired (its lint of this checkout went with it). A second lookup would repeat a path.
 test("memlint: the store lookup is decisionsStore, the one function reading .harness/config.sh and docs/decisions.md, each on one line", () => {
   const src = readFileSync(new URL("../../lib/memlint.mjs", import.meta.url), "utf8"), n = s => src.split("\n").filter(l => l.includes(s)).length;   // lines, as grep -c
   assert.equal(`${n('".harness/config.sh"')} ${n('"docs/decisions.md"')}`, "1 1");
@@ -141,7 +140,7 @@ test("memlint.mjs: main with a wrong argument count is the usage error: exit 2, 
 // The 15 cases the memlint check file (39-memlint-m4) ran through the CLI until the shape (decisions/2026-11-05-suite-shape),
 // under the same names: each is the CLI's own bytes and exit code (sameAsCli: main's are held to them), on a worktree
 // under the OS temp dir with the empty docs/ and .harness/ every case there had. The lint of a checkout's own
-// files is the driver: its notes at each segment start (tests/checks/memlint-run.sh) and the cap at the write (curator.mjs capCheck).
+// files is the driver: its notes at each segment start (tests/checks/memlint-run.sh).
 const MM = fileURLToPath(new URL("../../lib/memlint.mjs", import.meta.url));
 const fx = name => readFileSync(new URL(`../fixtures/memlint/${name}`, import.meta.url), "utf8");
 // files: path → text, null for a directory; fn(d) may be async (the worktree outlives its awaits)

@@ -29,8 +29,8 @@ check "context.md lists the decisions store's rules newest first" '
   [[ $(grep "^## " "$GL/01-A.context.md" | tail -1) == "## Current rules" ]] &&
   [[ $(sed -n "/^## Current rules/,\$p" "$GL/01-A.context.md" | grep -o "^- D[0-9]* .*→ docs/decisions.md:[0-9]*$" | sed "s/^- \(D[0-9]*\) .*:\([0-9]*\)$/\1@\2/" | tr "\n" " ") == "D3@15 D2@13 D1@7 " ]] &&
   grep -q -- "^- D1 default · Playback model: hybrid. Mixxx.s clock plays the track while the platter is within tolerance of the expected .*… → docs/decisions.md:7$" "$GL/01-A.context.md"'
-# M1-02: A and B state one project fact, C resolves it, A proposes a workflow line; main's CLAUDE.md (a Gotchas line,
-# committed to main as the curator would, carries the fact) is read by no pack, and the run changes it nowhere
+# M1-02: A and B state one project fact, C resolves it, A proposes a workflow line; main's CLAUDE.md (a Gotchas line
+# committed to main carries the fact) is read by no pack, and the run changes it nowhere
 git pull -q --ff-only origin main && printf '\n## Gotchas\n\n- %s\n' "the stub's work files sit at the repo root, one per feature (main)" >> CLAUDE.md &&
   git commit -qam "a Gotchas line" && git push -q origin main
 m0=$(git -C "$T/origin.git" rev-parse main)

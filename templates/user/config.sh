@@ -7,7 +7,6 @@
 # NTFY_TOKEN=<access token>          # optional; sent as "Authorization: Bearer …", never logged
 # NOTIFY_CMD='curl -s -H "Title: $HARNESS_NOTIFY_TITLE" -d "$1" https://ntfy.sh/<topic>'   # $1 = "[<run>] <message>"
 # EVENT_URL=http://127.0.0.1:5678/webhook/harness-event   # park, needs-you, blocked and debrief go here first (v1 event JSON); ntfy/NOTIFY_CMD when it fails
-# EVENT_V2=1                         # the memory event (a run's memory PRs) goes to EVENT_URL too, as v2: set it after n8n-home's v2 deploy
 # EVENT_TIMEOUT=5                    # seconds a dead n8n may hold the driver, then the ntfy fallback
 
 # "Answer with Claude" on a park's notification opens this: your Remote Control environment's URL from the Claude app.
@@ -45,9 +44,6 @@
 # RESOLVE_TIMEOUT=30m                # its wall time; none starts with less than this left before the run's deadline, when it has one
 # MAX_RESOLVES=3                     # resolve sessions per milestone per run; past them a conflict needs you
 # RECORD_PR=end                      # the run record's own PR, opened when the run ends; off = none
-# MEMORY_POLICY=pr                   # the curator at the run's end, tier-1 Gotchas edits in a memory: <run> PR: pr = left for you · auto = the driver merges it only when the memory review ran and every committed op held (failed ones dropped), with its body on it (facts only: the memory rules: <run> PR is always yours) · off = no curator (separate from MERGE_POLICY)
-# CURATOR_MODEL=opus                 # the curator session's model (40 turns, $3)
-# MEMORY_REVIEW_MODEL=opus           # the memory reviewer session's model, which checks the curator's ops before they land (40 turns, $3)
 # HOURS=                             # a run's end time: empty or 0 none; a whole number, that many hours (anything else is refused)
 #                                    #     With none, what still bounds a run: MAX_SESSIONS, MAX_ATTEMPTS, MAX_VERIFY_ROUNDS, MAX_FIX_ROUNDS, MAX_REBASE_ROUNDS, MAX_RESOLVES,
 #                                    #     MAX_LIMIT_HITS and the limit waits, WEEKLY_STOP_AT, AUTO_CONTINUE_MAX, SESSION_TIMEOUT, SESSION_BUDGET_USD,

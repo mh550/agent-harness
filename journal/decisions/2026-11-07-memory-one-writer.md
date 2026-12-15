@@ -44,3 +44,5 @@ Updated in place 2026-11-07: Michael — M1-03's question (`.claude/CLAUDE.md`):
 the curator's `FILES` take `.claude/CLAUDE.md` too (Claude Code loads it as project memory; a guard beside a second file
 doing the same job is no guard); whether `.claude/rules/*.md` loads the same way is checked before the feature is
 specced. A follow-up feature, not built in this run (walkthrough, `journal/learning/2026-11-07-memory-curator.md`).
+
+Updated in place 2026-12-15: abandoned, code removed (decisions/2026-12-15-memory-abandoned).

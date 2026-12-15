@@ -231,14 +231,14 @@ deadline_verify() {
   fi
 }
 
-# <start> <file> <role> [<max bytes>]: a read-only session's one output file, $RUN_DIR/<file>, rescued to $SCRATCH/<file> (restrict
-# deletes it) only when this session wrote it (not a continued run's earlier copy) as a plain file of at most <max bytes> (64 KB by default; a
+# <start> <file> <role>: a read-only session's one output file, $RUN_DIR/<file>, rescued to $SCRATCH/<file> (restrict
+# deletes it) only when this session wrote it (not a continued run's earlier copy) as a plain file of at most 64 KB (a
 # symlink would carry another file into the record); then every edit since <start> reverted, the paths in RO_REVERTED
 # (the rescued file left out)
 ro_rescue() {
   local p=$RUN_DIR/$2
   rm -f "$SCRATCH/$2"
-  [[ -f $p && ! -L $p ]] && (( $(stat -c %s "$p") <= ${4:-65536} )) && ! git show "$1:$p" 2> /dev/null | cmp -s - "$p" && cp "$p" "$SCRATCH/$2"
+  [[ -f $p && ! -L $p ]] && (( $(stat -c %s "$p") <= 65536 )) && ! git show "$1:$p" 2> /dev/null | cmp -s - "$p" && cp "$p" "$SCRATCH/$2"
   RO_REVERTED=$(restrict "$1" nothing "$3" | { [[ -f $SCRATCH/$2 ]] && grep -vxF "$p" || cat; } | paste -sd' ')
 }
 
@@ -265,70 +265,6 @@ retro() {   # a short read-only session that turns this run's evidence into prop
   record MET append "$rlog" "$REC/metrics.jsonl" "$RUN_ID" retro "" "$(F model "$RETRO_MODEL")" true "$S_WALL" "$S_EXIT" false retro "$S_PEAK"
 }
 
-# One read-only session after the retro that turns the run's project facts into operations on CLAUDE.md and
-# .harness/project.md (memory-ops.json); the driver validates and applies them, never the session (MEMORY_POLICY=pr
-# leaves the memory PR for Michael, auto merges it, off runs none with no note; another value is noted and runs as pr,
-# the safe one). decisions/2026-11-07-memory-tiers, decisions/2026-11-07-memory-policy
-# a floor, not a knob: no push and no gh from the curator or the memory reviewer, whatever the mode or a project's allow
-# says (deny wins); memory_foreign stays the second layer for a push in another form (decisions/2026-11-08-memory-session-and-answers)
-CURATOR_DENY=("Bash(git push:*)" "Bash(gh:*)")
-curator() {
-  local clog=$LOGS/zz-curator-$(date +%H%M%S).jsonl cstart reverted x
-  case $MEMORY_POLICY in off) return 0 ;; pr|auto) ;;
-    *) note "memory PR: MEMORY_POLICY=$MEMORY_POLICY is none of pr, auto, off; treated as pr"; MEMORY_POLICY=pr ;; esac
-  # the retro's notes, retro.md, its proposals and metrics row are uncommitted here: restrict commits the tree and then
-  # reverts everything since cstart, so they are committed first or the curator's revert takes them
-  rec_commit "HARNESS: retro"; sync_record
-  cstart=$(git rev-parse HEAD)
-  memory_base || return 0   # the texts the apply will see, in $SCRATCH/memory-base/
-  # Michael's verdicts (harness memory accept|decline) in its prompt; memory_pr's apply drops what they closed
-  HARNESS_MEMORY_ANSWERS=$(memory_answers) HARNESS_MEMORY_BASE=$SCRATCH/memory-base HARNESS_STATE=$STATE prompt curator
-  log "curator · $(F model "$CURATOR_MODEL") · deny ${CURATOR_DENY[*]}"
-  local S_DENY=("${CURATOR_DENY[@]}")
-  MAX_TURNS=40 SESSION_BUDGET_USD=3 session curator "$(F model "$CURATOR_MODEL")" "$clog" curator
-  ro_rescue "$cstart" memory-ops.json curator; reverted=$RO_REVERTED   # its one output file, as the retro's proposals
-  rm -f "$STATE/memory.json"   # the driver's alone: memory_pr writes it, or no file says no curation
-  for x in "${S_NOTES[@]}"; do note "$x"; done   # after restrict, as the retro's: session() leaves them to us
-  x=$(printf '%s, ' "${CURATOR_DENY[@]}"); note "curator: session denied ${x%, }"
-  [[ -n $reverted ]] && note "curator: reverted edits (it is read-only): $reverted"
-  [[ -n $RULES_NOTE ]] && note "$RULES_NOTE"   # memory_base's: the rules half stopped, the facts half goes on
-  record MET append "$clog" "$REC/metrics.jsonl" "$RUN_ID" curator "" "$(F model "$CURATOR_MODEL")" true "$S_WALL" "$S_EXIT" false curator "$S_PEAK"
-  CURATOR_COST=$(MET cost "$clog" 2> /dev/null)   # the bound the reviewer's cost is read against (memory_cost_note)
-  [[ -f $SCRATCH/memory-ops.json ]] || { note "curator: wrote no memory-ops.json"; return 0; }
-  cp "$SCRATCH/memory-ops.json" "$REC/"   # in the run record, as retro-proposals.json
-  memory_pr
-  # beside memory-ops.json: the numbered rules and proposals (harness memory accept|decline names them) and the counts
-  # (none this segment: an earlier one's goes, so it never sits beside other ops)
-  # the record keeps the ops and the numbered items, not ruleTexts (whole files, the rules commit has them)
-  if [[ -f $SCRATCH/memory-result.json ]]; then jq -c 'del(.ruleTexts)' "$SCRATCH/memory-result.json" > "$REC/memory-result.json" 2> /dev/null || cp "$SCRATCH/memory-result.json" "$REC/"
-  else rm -f "$REC/memory-result.json"; fi
-}
-
-# One read-only session between memory_pr's dry apply and its landing (decisions/2026-11-09-memory-reviewer): it reads
-# memory-review-input.json (committed before rstart: restrict deletes an uncommitted new file) and writes
-# memory-review.json alone, rescued around the revert and kept in the run record, under the curator's deny list and
-# bound. REVIEW_NONE ← why there is no review ("" when there is a file to validate: memory_verdict's); REVIEW_COST,
-# REVIEW_S, REVIEW_MODEL ← its cost from the transcript, its wall and its model, as the metrics row reads them
-memory_review() {
-  local mlog=$LOGS/zz-memory-review-$(date +%H%M%S).jsonl rstart reverted x model
-  model=$(F model "$MEMORY_REVIEW_MODEL") rstart=$(git rev-parse HEAD) REVIEW_NONE=""
-  HARNESS_STATE=$STATE prompt memory-review
-  log "memory review · $model · deny ${CURATOR_DENY[*]}"
-  local S_DENY=("${CURATOR_DENY[@]}")
-  MAX_TURNS=40 SESSION_BUDGET_USD=3 session memory-review "$model" "$mlog" memory-review
-  ro_rescue "$rstart" memory-review.json memory-review 262144; reverted=$RO_REVERTED   # 50 ops × 4 rows of 200-character cells: ~92 KB
-  for x in "${S_NOTES[@]}"; do note "$x"; done   # after restrict, as the curator's
-  x=$(printf '%s, ' "${CURATOR_DENY[@]}"); note "memory review: session denied ${x%, }"
-  [[ -n $reverted ]] && note "memory review: reverted edits (it is read-only): $reverted"
-  record MET append "$mlog" "$REC/metrics.jsonl" "$RUN_ID" memory-review "" "$model" true "$S_WALL" "$S_EXIT" false memory-review "$S_PEAK"
-  REVIEW_COST=$(MET cost "$mlog" 2> /dev/null) REVIEW_S=$S_WALL REVIEW_MODEL=$model
-  # the file is kept whenever rescued; a limit, a failed exit (a timeout's too) or no file is no review (invariant 3)
-  [[ -f $SCRATCH/memory-review.json ]] && cp "$SCRATCH/memory-review.json" "$REC/"   # in the run record, as memory-ops.json
-  if MET limit "$mlog" "$S_WALL" "$S_EXIT" > /dev/null; then REVIEW_NONE="the reviewer hit a limit"
-  elif [[ $S_EXIT != 0 ]]; then REVIEW_NONE="the reviewer failed (exit $S_EXIT)"
-  elif [[ ! -f $SCRATCH/memory-review.json ]]; then REVIEW_NONE="the reviewer wrote no memory-review.json"; fi
-}
-
 ledger() {   # the whole run record into the harness's own record, for `harness trends`, retros and calibration
   local d=$LEDGER/$PROJECT_NAME/$RUN_ID
   mkdir -p "$d" && cp -r "$REC/." "$d/"
@@ -347,10 +283,6 @@ ledger() {   # the whole run record into the harness's own record, for `harness 
     x=$?; [[ -n $out ]] || out="backlog triggers: not read (exit $x, run.log)"
     while IFS= read -r x; do [[ -n $x ]] && note "$x"; done <<< "$out"
     [[ -f $LEDGER/retro-backlog.jsonl ]] && paths+=("$LEDGER/retro-backlog.jsonl")
-    # the curator's memory PR, one row per run (a continue's replaces it): harness memory reads its state from gh
-    # one row per PR (the facts', the rules'), one note each
-    out=$(SUM memory-line "$REC/summary.json" "$LEDGER/memory.jsonl" 2>> "$STATE/run.log") && while IFS= read -r x; do [[ -n $x ]] && note "$x"; done <<< "$out"
-    [[ -f $LEDGER/memory.jsonl ]] && paths+=("$LEDGER/memory.jsonl")
     if [[ $LEDGER_COMMIT == 1 ]] && git -C "$LEDGER" rev-parse --show-toplevel > /dev/null 2>&1; then
       git -C "$LEDGER" add -- "${paths[@]}" \
         && git -C "$LEDGER" commit -q -m "ledger: $RUN_ID ($PROJECT_NAME): $(F summary "$LIST")" -- "${paths[@]}" \
@@ -401,7 +333,6 @@ finish() {   # reason → every lane exited, summary, notification, retro, ledge
   wait_lanes   # each stops between sessions: a stop, the deadline, a cap
   unmaterialize; rec_cd   # a copy a killed lane left in its slot
   echo "$1 · $(date '+%F %T')" > "$STATE/ended"   # now, not at exit: the summary reads it
-  rm -f "$STATE/memory.json"   # an earlier segment's: the summary, report and ledger read this segment's curator's or none
   # after ended, so the item an end opens below is never swept by its own finish; committed with the run's end
   needs_sweep
   local nr="" ehigh=1 edesk=0 k v   # no answer: loud (high priority), and no card kind
@@ -438,10 +369,8 @@ finish() {   # reason → every lane exited, summary, notification, retro, ledge
   # a failed post notes it in harness-log.md: commit it now, before a retro that may never finish
   [[ -n $(git status --porcelain -- "$RUN_DIR") ]] && { rec_commit "HARNESS: run-end notification failed"; sync_record; }
   [[ $edesk == 1 ]] && desk "ended: $1"   # after that commit: its note is no failed post
-  # the curator needs no retro and runs after it, before the summary (M3's summary.memory reads its memory.json)
   local rc=0
   if [[ $RETRO == 1 && -f $LIST ]]; then retro; helper_note; rc=1; fi
-  if [[ -f $LIST && $MEMORY_POLICY != off ]]; then curator; helper_note; rc=1; fi
   (( rc )) && SUM build "$RWT" "$RUN_ID" "$STATE" > "$REC/summary.json"
   SUM report --md "$REC/summary.json" > "$REC/report.md"
   # the state dir outlives the worktree gc removes: harness report reads these there (decisions/2026-10-27-record-after-gc)

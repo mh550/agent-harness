@@ -160,3 +160,5 @@ Updated in place 2026-11-07: Michael — M2-05's question: build the deny list. 
 Updated in place 2026-11-08: N2-01 (run agent-harness-2026-11-08) built it, closing the known limit above: `curator()` passes
 `CURATOR_DENY=("Bash(git push:*)" "Bash(gh:*)")` to `session()` as `S_DENY`, `--disallowedTools` on the curator's `claude -p` line
 alone, noted per session; `memory_foreign` stays the second layer (decisions/2026-11-08-memory-session-and-answers).
+
+Updated in place 2026-12-15: abandoned, code removed (decisions/2026-12-15-memory-abandoned).
