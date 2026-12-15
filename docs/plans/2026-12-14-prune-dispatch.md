@@ -49,7 +49,7 @@ A one-word alias, if wanted, goes in `~/.bashrc`: `alias sup='claude /supervise'
 | 8 | the engine comparison: what a run must deliver written as a test, the candidates (the harness pruned · one Claude Code session with a scripted workflow of subagents · a board with attended sessions in panes) described, and one experiment designed on a real task with the ledger's yardsticks and its stop conditions | interactive `claude` session (handoff `docs/plans/2026-12-14-engine-comparison-handoff.md`) | – | done 2026-12-15 | `findings-and-research/2026-12-15-engine-comparison.md` on main: the test (4 must-pass lines from Michael's answers: hours unattended, a cost record, survives a crash, a queue across projects; 4 wanted; 3 frictions), the three candidates against it from Claude Code's own docs, the experiment. Found: a native session alone fails the queue and the unattended resume by construction, and the board is attended, so the harness is not retired; open is whether a native workflow can do the inside of a run. Decision 9 answered (split); piece 11 and Decision 10 added |
 | 9 | the park push: a park, a needs-Michael and a blocked notification go straight from the harness to ntfy with the "Answer with Claude" link; only the debrief is still sent to n8n first | built by the harness, unless Decision 10 is answered first and names another engine (a small spec first) | both arms of the removal (11 and 4) ended: they change the same files | not started | – |
 | 10 | a session's environment carries no `HERDR_*` variable, as it carries no `TMUX` | built by the harness, unless Decision 10 is answered first and names another engine | the herdr trial (3c) ended with herdr kept (Decision 8); both arms of the removal (11 and 4) ended | not started | – |
-| 11 | the native arm of the engine experiment: one interactive Claude Code session in tmux, in auto mode, with a workflow per milestone (a builder per feature, a review, a separate verifier, a PR per milestone), builds P1 and P2 of the removal spec and writes its own record | `claude` session in tmux, started by Michael (brief `docs/plans/2026-12-15-native-arm-brief.md`) | the engine comparison (8) on main; no run of this repo alive; the 5-hour usage window fresh | given 2026-12-15 | its start is set for 01:42 on 2026-12-15, just after Michael's 5-hour window resets at 01:40 (first set for 05:50, moved at his word), by the engine comparison session at his ask, in tmux session `native` (`tmux kill-session -t native` before then cancels it) |
+| 11 | the native arm of the engine experiment: one interactive Claude Code session in tmux, in auto mode, with a workflow per milestone (a builder per feature, a review, a separate verifier, a PR per milestone), builds P1 and P2 of the removal spec and writes its own record | `claude` session in tmux, started by Michael (brief `docs/plans/2026-12-15-native-arm-brief.md`) | the engine comparison (8) on main; no run of this repo alive; the 5-hour usage window fresh | running: waits on Michael (Decision 11) | started 01:42 as set; since about 01:56 it has stood at Claude Code's "Yes, run it" prompt for the P1 workflow, unanswered (read 09:40: no commit, no changed file, no PR). Stop condition 1 (P1 merged within 6 hours) passed at 07:42 during that wait. Before: its start is set for 01:42 on 2026-12-15, just after Michael's 5-hour window resets at 01:40 (first set for 05:50, moved at his word), by the engine comparison session at his ask, in tmux session `native` (`tmux kill-session -t native` before then cancels it) |
 
 <!-- status: not started · given <date> · running · ended short: <why> · missed: <what> · done · dropped -->
 
@@ -123,6 +123,18 @@ A one-word alias, if wanted, goes in `~/.bashrc`: `alias sup='claude /supervise'
     harness's own range of $2.52 to $8.23 per feature, with the verify, the PRs and the push shown: thinned;
     retired is not reachable, a native session has no queue and no unattended resume) · read from:
     `findings-and-research/2026-12-15-engine-experiment-result.md` and the harness arm's `harness report`.
+11. **Open** · Does the native arm go on, with its 6 hours counted again? It stood from about 01:56 on 2026-12-15 at
+    Claude Code's approval prompt for its first workflow, so stop condition 1 (P1 not merged 6 hours after the start)
+    passed at 07:42 with no feature begun. The brief leaves out only time at a usage limit, so as written the
+    condition is tripped. · waits on it: piece 11, then piece 4 (which of its commands) · options: (a) approve the
+    prompt and count the 6 hours from the approval, with the wait recorded as a failed unattended start and the
+    message that says so counted as prompt 1 of 3; (b) hold the condition as written: the session ends, and the
+    harness builds the whole spec (piece 4's fallback command) · recommended: **(a)**. The wait says something about
+    the setup (a first launch needs one approval) and nothing yet about the experiment's question, whether a native
+    workflow can do the inside of a run. Claude Code's docs
+    (`code.claude.com/docs/en/workflows`, *Approve the plan before it runs*): in auto mode "First launch only. Any
+    **Yes** records consent in your user settings, and later launches start without prompting", so P2 should not stop
+    there again. How to carry (a): block 11, *Going on after the approval prompt*.
 
 ## Names
 
@@ -340,6 +352,17 @@ cd ~/projects/agent-harness && git fetch -q origin && tmux new -d -s native 'cla
 It shows in the Claude app as "native arm: prune P1 P2". If its first screen is a trust dialog, answer it; that is
 not one of the 3 prompts.
 
+**Going on after the approval prompt** (Decision 11 (a); Michael's). Attach, choose "Yes, run it", then send the
+message as his one prompt:
+
+```bash
+tmux attach -t native
+```
+
+```text
+Michael's decision: the 6 hours for P1 count from now. You stood at the workflow approval prompt from about 01:56. Record that wait in the result file as a failed unattended start, and this message as prompt 1 of 3. The rest of your brief stands.
+```
+
 **The crash test, once, during P2** (the test's line "survives a crash"; skipping it leaves that line not exercised):
 
 ```bash
@@ -382,6 +405,12 @@ file, updated in place.
 
 ## Log
 
+- **2026-12-15, supervisor, 09:40.** The native arm (piece 11) started at 01:42 and has waited since about 01:56 at the
+  approval prompt for its first workflow; nothing is built, and its 6-hour stop condition passed meanwhile. Neither the
+  brief nor the engine comparison named that prompt. Opened: Decision 11 (go on with the clock restarted, or the
+  harness builds it all). Michael's remote setup (3c): nothing read; the box has no tmux session `rc`, so the standing
+  Remote Control server is not running under that name. No harness run is alive or queued. Nothing started, answered or
+  stopped by this session.
 - **2026-12-15, the engine comparison session (piece 8), end.** Michael named four must-pass lines (hours unattended,
   a cost record, survives a crash, a queue across projects), four wanted ones and three frictions (slow feedback, the
   harness's upkeep, the state hard to see). From Claude Code's docs and `--help` on this box: a native session has no
