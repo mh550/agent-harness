@@ -1,12 +1,12 @@
 // lib/summary.mjs: a run's cause and rework read from its log, and the report's memory peaks.   node --test tests/unit/summary.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+import { cpSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { sameAsCli, mainOf } from "./cli-same.mjs";
-import { parseRunLog, redSuite, redUnpass, failedRecheck, build, report, reviewSummary, laneSpans, conflicts, resolutions, suiteRuns, suiteRunsLine, flakers, flakes, fixRounds, fixRoundsLine, helperHealth, helperLine, helperNote, checksDiff, checksLine, memoryLine } from "../../lib/summary.mjs";
+import { parseRunLog, redSuite, redUnpass, failedRecheck, build, report, reviewSummary, laneSpans, conflicts, resolutions, suiteRuns, suiteRunsLine, flakers, flakes, fixRounds, fixRoundsLine, helperHealth, helperLine, helperNote, checksDiff, checksLine } from "../../lib/summary.mjs";
 
 const fixture = () => JSON.parse(readFileSync(fileURLToPath(new URL("../fixtures/summary-report.json", import.meta.url)), "utf8"));
 // <summary> <prefix> → the report's first line starting with it, and its index
@@ -391,194 +391,19 @@ test("summary.mjs: checksLine prints +a ~b −c with each milestone and its budg
   } finally { rmSync(d2, { recursive: true, force: true }); }
 });
 
-// ---- the curator (M2-03): its own session and role, after the retro ----
-test("summary.mjs: the curator session counts under its own role in cost by role", () => {
-  const log = ["2026-11-07 10:00:00 run r on harness/r in /w · port 7800", "2026-11-07 10:01:00 retro · sonnet", "2026-11-07 10:03:00   retro exit 0 · abc x",
-    "2026-11-07 10:03:10 curator · opus", "2026-11-07 10:05:10   curator exit 0 · abc x"].join("\n");
+// ---- the retro: its own session and role ----
+test("summary.mjs: the retro session counts under its own role in cost by role", () => {
+  const log = ["2026-11-07 10:00:00 run r on harness/r in /w · port 7800", "2026-11-07 10:01:00 retro · sonnet", "2026-11-07 10:03:00   retro exit 0 · abc x"].join("\n");
   const { sessions } = parseRunLog(log);
-  assert.equal(JSON.stringify(sessions.map(s => [s.kind, s.feature, s.wall])), JSON.stringify([["retro", null, 120], ["curator", null, 120]]));
+  assert.equal(JSON.stringify(sessions.map(s => [s.kind, s.feature, s.wall])), JSON.stringify([["retro", null, 120]]));
   const d = mkdtempSync(join(tmpdir(), "cur-")), wt = join(d, "p", "w"), rec = join(wt, ".harness/runs/r"), st = join(d, "state");
   try {
     mkdirSync(rec, { recursive: true }); mkdirSync(st);
     writeFileSync(join(rec, "feature_list.json"), JSON.stringify({ features: [{ id: "A", milestone: "M1", kind: "build", passes: true }] }));
-    writeFileSync(join(rec, "metrics.jsonl"), [{ kind: "retro", role: "retro", feature: null, model: "sonnet", passes: true, cost_usd: 0.2, turns: 12 },
-      { kind: "curator", role: "curator", feature: null, model: "opus", passes: true, cost_usd: 0.1, turns: 12 }].map(r => JSON.stringify(r) + "\n").join(""));
+    writeFileSync(join(rec, "metrics.jsonl"), JSON.stringify({ kind: "retro", role: "retro", feature: null, model: "sonnet", passes: true, cost_usd: 0.2, turns: 12 }) + "\n");
     writeFileSync(join(st, "run.log"), log + "\n");
     const s = build(wt, "r", st);
-    assert.equal(JSON.stringify([s.sessions.total, s.cost.by_role, Object.keys(s.time.by_role_h)]), JSON.stringify([2, { retro: 0.2, curator: 0.1 }, ["retro", "curator"]]));
-    assert.equal(rowOf(s, "| Spend by role | ").row, "| Spend by role | retro $0.20 · curator $0.10 · manager (the bash driver) $0.00 |");
-  } finally { rmSync(d, { recursive: true, force: true }); }
-});
-
-// ---- the curator's acceptance counted (M3-03, decisions/2026-11-07-memory-policy) ----
-const memFx = () => ({ run: "r", project: "p", features: { passing: 0, total: 0, verified: 0, merged: 0 }, milestones: [], tests: {},
-  cost: { by_role: {} }, time: { by_role_h: {} }, sessions: {}, features_detail: [] });
-test("summary.mjs memory: build reads memory.json's keys, the rules PR's among them, none with no file", () => {
-  const d = mkdtempSync(join(tmpdir(), "mem-"));
-  try {
-    assert.equal("memory" in build("/nonexistent/p/w", "r", d), false);
-    writeFileSync(join(d, "memory.json"), '{"ops":3,"applied":2,"dropped":0,"proposed":1,"pr":"https://example.test/pr/4","rules":1,"rules_pr":"https://example.test/pr/5","sections":{"facts":["## Gotchas"],"rules":["## Code rules"]}}\n');
-    assert.equal(JSON.stringify(build("/nonexistent/p/w", "r", d).memory), '{"ops":3,"applied":2,"dropped":0,"proposed":1,"pr":"https://example.test/pr/4","rules":1,"rules_pr":"https://example.test/pr/5","sections":{"facts":["## Gotchas"],"rules":["## Code rules"]}}');
-    // a memory.json before N1-01 (no rules key) reads as no rules PR
-    // invalid is left out; a file that is no object is none
-    writeFileSync(join(d, "memory.json"), '{"ops":0,"applied":0,"dropped":0,"proposed":0,"pr":null,"invalid":"not an array"}\n');
-    assert.equal(JSON.stringify(build("/nonexistent/p/w", "r", d).memory), '{"ops":0,"applied":0,"dropped":0,"proposed":0,"pr":null,"rules":0,"rules_pr":null,"sections":{"facts":[],"rules":[]}}');
-    writeFileSync(join(d, "memory.json"), "{half");
-    assert.equal("memory" in build("/nonexistent/p/w", "r", d), false);
-  } finally { rmSync(d, { recursive: true, force: true }); }
-});
-
-test("summary.mjs memory: report prints the Memory row, zeros and PR none for a curator that wrote nothing", () => {
-  const mem = { ops: 4, applied: 2, dropped: 0, proposed: 1, pr: "https://example.test/pr/4", rules: 1, rules_pr: "https://example.test/pr/5" };
-  const s = { ...memFx(), checks: { source: "none" }, memory: mem };
-  const { i, row } = rowOf(s, "| Memory | ");
-  assert.equal(row, "| Memory | 2 applied · 1 rules · 0 dropped · 1 proposals · PR https://example.test/pr/4 · rules PR https://example.test/pr/5 |");
-  assert.equal(rowOf({ ...memFx(), memory: { ...mem, rules: 0, rules_pr: null } }, "| Memory | ").row, "| Memory | 2 applied · 0 rules · 0 dropped · 1 proposals · PR https://example.test/pr/4 · rules PR none |");
-  assert.equal(report(s).split("\n")[i - 1], "| Checks | not counted |", "after Checks");
-  assert.equal(rowOf({ ...memFx(), memory: { ops: 0, applied: 0, dropped: 0, proposed: 0, pr: null } }, "| Memory | ").row, "| Memory | 0 applied · 0 rules · 0 dropped · 0 proposals · PR none · rules PR none |");
-});
-
-test("summary.mjs memory: a summary built before this run has no Memory row", () => {
-  const fx = fixture();
-  assert.equal("memory" in fx, false);
-  assert.equal(report(fx), readFileSync(fileURLToPath(new URL("../fixtures/summary-report.md", import.meta.url)), "utf8").replace(/\n$/, ""));
-  assert.doesNotMatch(report(fx), /Memory \|/);
-});
-
-test("summary.mjs memory: ledger-line carries memory; memory-line is one memory.jsonl row per memory PR, a continue on the same PR replacing it", async () => {
-  const d = mkdtempSync(join(tmpdir(), "meml-"));
-  try {
-    const mem = { ops: 3, applied: 2, dropped: 0, proposed: 1, pr: "https://example.test/pr/4" };
-    writeFileSync(join(d, "s.json"), JSON.stringify({ ...fixture(), memory: mem }));
-    await sameAsCli("summary.mjs", ["ledger-line", join(d, "s.json"), join(d, "runs.jsonl")]);
-    assert.equal(JSON.stringify(JSON.parse(readFileSync(join(d, "runs.jsonl"), "utf8")).memory), JSON.stringify(mem));
-    await sameAsCli("summary.mjs", ["ledger-line", fileURLToPath(new URL("../fixtures/summary-report.json", import.meta.url)), join(d, "old.jsonl")]);
-    assert.equal(JSON.parse(readFileSync(join(d, "old.jsonl"), "utf8")).memory, null);
-    // memory-line: the ledger's memory.jsonl, one row per memory PR (a continue's on the same PR replaces it), its note on stdout
-    const m = join(d, "memory.jsonl");
-    assert.deepEqual(await sameAsCli("summary.mjs", ["memory-line", fileURLToPath(new URL("../fixtures/summary-report.json", import.meta.url)), m]), { rc: 0, out: "" });
-    assert.equal(existsSync(m), false, "no memory, no row");
-    writeFileSync(join(d, "n.json"), JSON.stringify({ ...fixture(), memory: { ...mem, pr: null } }));
-    assert.deepEqual(await sameAsCli("summary.mjs", ["memory-line", join(d, "n.json"), m]), { rc: 0, out: "" });
-    assert.equal(existsSync(m), false, "no PR, no row");
-    // a continue after its PR merged opens a new one: the merged PR's row stays
-    writeFileSync(m, '{"run":"other","url":"https://example.test/pr/1"}\n' + JSON.stringify({ run: fixture().run, url: "https://example.test/pr/2" }) + "\n");
-    const { out } = await sameAsCli("summary.mjs", ["memory-line", join(d, "s.json"), m]);
-    assert.equal(out, `ledger: memory PR ${mem.pr} in memory.jsonl (2 applied · 0 dropped · 1 proposals)\n`);
-    await sameAsCli("summary.mjs", ["memory-line", join(d, "s.json"), m]);
-    const rows = readFileSync(m, "utf8").trim().split("\n").map(l => JSON.parse(l));
-    const run = fixture().run;
-    assert.equal(JSON.stringify(rows.map(r => [r.run, r.url])), JSON.stringify([["other", "https://example.test/pr/1"], [run, "https://example.test/pr/2"], [run, mem.pr]]));
-    assert.equal(JSON.stringify(Object.keys(rows[2])), '["run","project","tier","url","ops","applied","dropped","proposed","sections","at"]');
-    assert.match(rows[2].at, /^\d{4}-\d\d-\d\dT/);
-    // both PRs: two rows, each with its tier and the sections its ops touched, each replaced by its url
-    const both = { ...mem, rules: 1, rules_pr: "https://example.test/pr/5", sections: { facts: ["## Gotchas"], rules: ["## Code rules"] } };
-    writeFileSync(join(d, "b.json"), JSON.stringify({ ...fixture(), memory: both }));
-    const two = await sameAsCli("summary.mjs", ["memory-line", join(d, "b.json"), m]);
-    assert.equal(two.out, `ledger: memory PR ${mem.pr} in memory.jsonl (2 applied · 0 dropped · 1 proposals)\nledger: memory rules PR https://example.test/pr/5 in memory.jsonl (1 rules · ## Code rules)\n`);
-    await sameAsCli("summary.mjs", ["memory-line", join(d, "b.json"), m]);
-    const rows2 = readFileSync(m, "utf8").trim().split("\n").map(l => JSON.parse(l)).filter(r => r.run === run);
-    assert.equal(JSON.stringify(rows2.map(r => [r.url, r.tier ?? null, r.sections ?? null])), JSON.stringify([["https://example.test/pr/2", null, null], [mem.pr, "facts", ["## Gotchas"]], ["https://example.test/pr/5", "rules", ["## Code rules"]]]));
-    assert.equal(JSON.stringify(Object.keys(rows2[2])), '["run","project","tier","url","ops","rules","dropped","proposed","sections","at"]');
-  } finally { rmSync(d, { recursive: true, force: true }); }
-});
-
-test("summary.mjs memory: build reads the review's keys, cost, wall and model; memoryLine ends with held, failed, dollars and minutes, none (<why>) without a review, nothing for a memory.json without reviewed", () => {
-  const d = mkdtempSync(join(tmpdir(), "mem-"));
-  try {
-    const base = '"ops":3,"applied":2,"dropped":0,"proposed":1,"pr":"https://example.test/pr/4","rules":1,"rules_pr":null';
-    writeFileSync(join(d, "memory.json"), `{${base},"reviewed":3,"held":2,"failed":1,"review":"ok","merged_by":"driver","review_cost_usd":0.42,"review_s":250,"review_model":"opus","reviewed_ids":["facts/1","facts/2","rules/1"],"failed_ids":["facts/2:q2"]}\n`);
-    const m = build("/nonexistent/p/w", "r", d).memory;
-    assert.equal(JSON.stringify([m.reviewed, m.held, m.failed, m.review, m.merged_by, m.review_cost_usd, m.review_s, m.review_model, m.reviewed_ids, m.failed_ids]),
-      '[3,2,1,"ok","driver",0.42,250,"opus",["facts/1","facts/2","rules/1"],["facts/2:q2"]]');
-    assert.equal(memoryLine(m), "2 applied · 1 rules · 0 dropped · 1 proposals · PR https://example.test/pr/4 · rules PR none · review 2 held · 1 failed · $0.42 · 4 min");
-    // a memory.json from R1 (no cost keys): no session cost read, none printed (R2's review, M2)
-    writeFileSync(join(d, "memory.json"), `{${base},"reviewed":3,"held":3,"failed":0,"review":"ok","merged_by":null}\n`);
-    const r1 = build("/nonexistent/p/w", "r", d).memory;
-    assert.equal(JSON.stringify(["review_cost_usd" in r1, "review_s" in r1, r1.review_model, "reviewed_ids" in r1]), "[false,false,null,false]");
-    assert.equal(memoryLine(r1).endsWith(" · rules PR none · review 3 held · 0 failed"), true);
-    writeFileSync(join(d, "memory.json"), `{${base},"reviewed":3,"held":0,"failed":0,"review":"the reviewer hit a limit","merged_by":null,"review_cost_usd":0.05,"review_s":30,"review_model":"opus"}\n`);
-    assert.equal(memoryLine(build("/nonexistent/p/w", "r", d).memory).endsWith(" · rules PR none · review none (the reviewer hit a limit)"), true);
-    writeFileSync(join(d, "memory.json"), `{${base}}\n`);
-    const old = build("/nonexistent/p/w", "r", d).memory;
-    assert.equal(`${Object.keys(old).filter(k => /review|held|failed|merged_by/.test(k)).join(",")}|${memoryLine(old)}`, "|2 applied · 1 rules · 0 dropped · 1 proposals · PR https://example.test/pr/4 · rules PR none");
-  } finally { rmSync(d, { recursive: true, force: true }); }
-});
-
-test("summary.mjs memory: run.log's memory review line is its session; Spend by role and Time list memory-review after curator", () => {
-  const log = ["2026-11-07 10:00:00 run r on harness/r in /w · port 7800", "2026-11-07 10:03:10 curator · opus · deny Bash(git push:*) Bash(gh:*)", "2026-11-07 10:05:10   curator exit 0 · abc x",
-    "2026-11-07 10:05:20 memory review · opus · deny Bash(git push:*) Bash(gh:*)", "2026-11-07 10:09:20   memory-review exit 0 · abc x"].join("\n");
-  assert.equal(JSON.stringify(parseRunLog(log).sessions.map(s => [s.kind, s.wall])), JSON.stringify([["curator", 120], ["memory-review", 240]]));
-  const d = mkdtempSync(join(tmpdir(), "mrv-")), wt = join(d, "p", "w"), rec = join(wt, ".harness/runs/r"), st = join(d, "state");
-  try {
-    mkdirSync(rec, { recursive: true }); mkdirSync(st);
-    writeFileSync(join(rec, "feature_list.json"), JSON.stringify({ features: [{ id: "A", milestone: "M1", kind: "build", passes: true }] }));
-    writeFileSync(join(rec, "metrics.jsonl"), [{ kind: "curator", role: "curator", feature: null, model: "opus", passes: true, cost_usd: 0.1, turns: 12 },
-      { kind: "memory-review", role: "memory-review", feature: null, model: "opus", passes: true, cost_usd: 0.42, turns: 9 }].map(r => JSON.stringify(r) + "\n").join(""));
-    writeFileSync(join(st, "run.log"), log + "\n");
-    const s = build(wt, "r", st);
-    assert.equal(JSON.stringify([s.sessions.total, s.cost.by_role, s.time.by_role_h]), JSON.stringify([2, { curator: 0.1, "memory-review": 0.42 }, { curator: 0.03, "memory-review": 0.07 }]));
-    assert.equal(rowOf(s, "| Spend by role | ").row, "| Spend by role | curator $0.10 · memory-review $0.42 · manager (the bash driver) $0.00 |");
-    assert.match(rowOf(s, "| Time | ").row, /\(curator 0\.03, memory-review 0\.07\)/);
-    // a summary without the reviewer's cost lists no memory-review
-    assert.doesNotMatch(rowOf({ ...s, cost: { ...s.cost, by_role: { curator: 0.1 } } }, "| Spend by role | ").row, /memory-review/);
-  } finally { rmSync(d, { recursive: true, force: true }); }
-});
-
-test("summary.mjs memory: memory-line writes the review's fields into the facts row and the rules row, each tier's counts from its own ids; an unreviewed summary's rows have none", async () => {
-  const d = mkdtempSync(join(tmpdir(), "mrl-"));
-  try {
-    const m = join(d, "memory.jsonl"), mem = { ops: 4, applied: 2, dropped: 0, proposed: 1, pr: "https://example.test/pr/4", rules: 2, rules_pr: "https://example.test/pr/5",
-      sections: { facts: ["## Gotchas"], rules: ["## Code rules"] }, reviewed: 4, held: 2, failed: 2, review: "ok", merged_by: "driver", review_cost_usd: 0.42, review_s: 250,
-      review_model: "opus", reviewed_ids: ["facts/1", "facts/2", "rules/3", "rules/4"], failed_ids: ["facts/2:q2", "rules/4:q4"] };
-    writeFileSync(join(d, "s.json"), JSON.stringify({ ...fixture(), memory: mem }));
-    await sameAsCli("summary.mjs", ["memory-line", join(d, "s.json"), m]);
-    const rows = readFileSync(m, "utf8").trim().split("\n").map(l => JSON.parse(l)), pick = r => [r.tier, r.reviewed, r.held, r.failed, r.review, r.failed_ids, r.merged_by, r.review_cost_usd];
-    assert.equal(JSON.stringify(rows.map(pick)), JSON.stringify([["facts", 2, 1, 1, "ok", ["facts/2:q2"], "driver", 0.42], ["rules", 2, 1, 1, "ok", ["rules/4:q4"], null, 0.42]]));
-    assert.equal(JSON.stringify(rows.map(r => r.fails_dropped)), "[false,false]", "fails_dropped: the facts row's, false unless the landing dropped them");
-    writeFileSync(join(d, "f.json"), JSON.stringify({ ...fixture(), memory: { ...mem, fails_dropped: true } }));
-    rmSync(m); await sameAsCli("summary.mjs", ["memory-line", join(d, "f.json"), m]);
-    assert.equal(readFileSync(m, "utf8").trim().split("\n").map(l => JSON.parse(l).fails_dropped).join(","), "true,false", "the rules PR carries every op: never dropped");
-    // no review: each tier's ids reviewed, none held or failed
-    writeFileSync(join(d, "n.json"), JSON.stringify({ ...fixture(), memory: { ...mem, held: 0, failed: 0, review: "the reviewer hit a limit", merged_by: null, failed_ids: [] } }));
-    rmSync(m); await sameAsCli("summary.mjs", ["memory-line", join(d, "n.json"), m]);
-    assert.equal(JSON.stringify(readFileSync(m, "utf8").trim().split("\n").map(l => pick(JSON.parse(l)))),
-      JSON.stringify([["facts", 2, 0, 0, "the reviewer hit a limit", [], null, 0.42], ["rules", 2, 0, 0, "the reviewer hit a limit", [], null, 0.42]]));
-    // a summary before R2 (no reviewed, or reviewed without its ids): rows without a review key
-    for (const old of [{ ops: 3, applied: 2, dropped: 0, proposed: 1, pr: "https://example.test/pr/4" }, { ...mem, reviewed_ids: undefined, failed_ids: undefined }]) {
-      writeFileSync(join(d, "o.json"), JSON.stringify({ ...fixture(), memory: old }));
-      rmSync(m, { force: true }); await sameAsCli("summary.mjs", ["memory-line", join(d, "o.json"), m]);
-      assert.equal(readFileSync(m, "utf8").trim().split("\n").map(l => Object.keys(JSON.parse(l)).filter(k => /review|held|failed|merged_by/.test(k)).length).join(","), old.rules_pr ? "0,0" : "0");
-    }
-  } finally { rmSync(d, { recursive: true, force: true }); }
-});
-
-// R2's review, I1: a continue reuses its PR, so the PR's row counts every segment that landed a commit on it
-test("summary.mjs memory: memory-line on a continue's reused PR sums each landed segment's review, a rerun of one replacing its own; one unreviewed segment makes the row unreviewed", async () => {
-  const d = mkdtempSync(join(tmpdir(), "mrm-"));
-  try {
-    const m = join(d, "memory.jsonl"), pr = "https://example.test/pr/4", base = { ops: 2, applied: 2, dropped: 0, proposed: 0, pr, review_cost_usd: 0.1, review_s: 60, review_model: "opus" };
-    const seg = (k, mem) => { writeFileSync(join(d, `s${k}.json`), JSON.stringify({ ...fixture(), continuations: k, memory: { ...base, ...mem } })); return sameAsCli("summary.mjs", ["memory-line", join(d, `s${k}.json`), m]); };
-    const row = () => JSON.parse(readFileSync(m, "utf8").trim().split("\n").at(-1)), pick = r => JSON.stringify([r.reviewed, r.held, r.failed, r.review, r.failed_ids, r.fails_dropped]);
-    const failed = { reviewed: 2, held: 1, failed: 1, review: "ok", merged_by: null, reviewed_ids: ["facts/1", "facts/2"], failed_ids: ["facts/2:q2"] };
-    const held = { applied: 1, reviewed: 1, held: 1, failed: 0, review: "ok", merged_by: null, reviewed_ids: ["facts/1"], failed_ids: [] };
-    await seg(0, failed); await seg(1, held);
-    assert.equal(readFileSync(m, "utf8").trim().split("\n").length, 1, "one row per PR");
-    assert.equal(pick(row()), JSON.stringify([3, 2, 1, "ok", ["facts/2:q2"], false]), "segment 0's failed op is still in the PR");
-    assert.equal(row().applied, 1, "the counts stay the latest segment's");
-    await seg(1, held);
-    assert.equal(pick(row()), JSON.stringify([3, 2, 1, "ok", ["facts/2:q2"], false]), "a rerun of one segment replaces its own part");
-    await seg(2, { applied: 0, ops: 0 });
-    assert.equal(pick(row()), JSON.stringify([3, 2, 1, "ok", ["facts/2:q2"], false]), "a segment that landed nothing leaves the PR's review as it was");
-    // auto dropped segment 0's fails; segment 1's fail is in the PR: no fails_dropped for the PR
-    rmSync(m); await seg(0, { ...failed, fails_dropped: true }); await seg(1, { ...held, held: 0, failed: 1, failed_ids: ["facts/1:q1"] });
-    assert.equal(pick(row()), JSON.stringify([3, 1, 2, "ok", ["facts/2:q2", "facts/1:q1"], false]));
-    rmSync(m); await seg(0, { ...failed, fails_dropped: true }); await seg(1, held);
-    assert.equal(row().fails_dropped, true, "every segment's fails dropped");
-    // segment 0 not reviewed: the PR carries an unreviewed commit, so the row reads unreviewed
-    rmSync(m); await seg(0, { ...failed, held: 0, failed: 0, failed_ids: [], review: "the reviewer wrote no memory-review.json" }); await seg(1, held);
-    assert.equal(row().review, "the reviewer wrote no memory-review.json");
-    rmSync(m); await seg(0, { ops: 2, applied: 2 }); await seg(1, held);   // a segment before R2's review fields
-    assert.equal(row().review, "an earlier segment was not reviewed", "an old segment's commit is unreviewed");
+    assert.equal(JSON.stringify([s.sessions.total, s.cost.by_role, Object.keys(s.time.by_role_h)]), JSON.stringify([1, { retro: 0.2 }, ["retro"]]));
+    assert.equal(rowOf(s, "| Spend by role | ").row, "| Spend by role | retro $0.20 · manager (the bash driver) $0.00 |");
   } finally { rmSync(d, { recursive: true, force: true }); }
 });

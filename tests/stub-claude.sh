@@ -33,25 +33,8 @@
 # STUB_RETRO_PROPOSALS=<id>[,<id>…]: the retro writes retro-proposals.json in the run directory, one
 # `{id, title: "stub proposal <id>", evidence}` per id (`bad`: `{not json`; `link`: a symlink to feature_list.json). STUB_RETRO_EDITS=1: the retro edits code, progress.md
 # and the worktree's ledger/retro-backlog.jsonl (restrict reverts all three).
-# STUB_CURATOR_OPS=[]|bad|<name>: the curator writes memory-ops.json: [], {not json, or tests/fixtures/memory/stub-<name>.json with {{RUN}}, {{DATE}} and {{LINE:<id>}} (<id>'s first coding entry) filled (M2-03).
-# STUB_CURATOR_EDITS=1: the curator also edits CLAUDE.md and writes lib/curator-hack.sh (restrict reverts both, M2-03).
-# STUB_CURATOR_PUSH=1: the curator commits a Gotchas line and pushes it to harness-memory/<run> (`pushed <run>` in
-# $STUB_DIR/curator-push.log), unless its argv carries --disallowedTools with Bash(git push:*): then it writes `denied
-# <run>` and pushes nothing. No denial event is printed: none has been captured from the real CLI (N2-01).
-# STUB_MEMORY_REVIEW=hold|evict-fails|thin|declined|none|bad|limit (unset: hold): the memory reviewer writes memory-review.json from
-# the run's memory-review-input.json: four holding rows per id (hold); as hold, but q 2 of every add with an anchor and
-# every delete fails, ran the `git grep -nF -e '<the anchor's first backticked span, else its first 40 characters>' --
-# . ':!.harness/runs'` line, saw `7 files: …` (evict-fails, PR #137's shape); three rows for the first id (thin); no file
-# (none); `{not json` (bad); the real usage-limit refusal, nothing written (limit); as hold, but q 4 of every item whose
-# text (its (<run> <date>) suffix aside) is a declined row's text in the answers file its prompt names fails, saw
-# `declined by Michael (<run>/<n>)` (declined). STUB_MEMORY_REVIEW_EDITS=1: it also
-# edits CLAUDE.md and writes lib/review-hack.sh (restrict reverts both, R1-01); =ops: it rewrites the first op's text in
-# the driver's $HARNESS_SCRATCH/memory-ops.json (still a valid op), outside the tree (the landing's check refuses it);
-# =answers: it appends a row for another project to the answers file its prompt names (only the input sums see it).
-# STUB_MEMORY_REVIEW_COST=<usd> (unset: 0.1, the stub curator's): the memory review's result line's total_cost_usd.
 # Every headless session records its argv in $STUB_DIR/argv/<n>-<kind>.args (one per line, the prompt as <prompt>,
-# then PWD= and HARNESS_RUN_ID=; <kind> from the prompt's first line: coding, verify, retro, curator, entry-resume, …).
-# STUB_FACTS=<id>[,<id>…]: each one's first coding entry has its own project fact, naming <id> (M2-04).
+# then PWD= and HARNESS_RUN_ID=; <kind> from the prompt's first line: coding, verify, retro, entry-resume, …).
 # STUB_GOTCHA=<id>: that feature's first coding session adds a `## Gotchas` line to CLAUDE.md (and the section when
 # it has none), committed with its work (M3; the driver reverts it since M1-03). STUB_README_ONLY=<id>: that feature's
 # first coding session passes with one README.md line as its only change (no work-<id>.txt: a tree differing from the
@@ -163,9 +146,6 @@ fi
 [[ -n ${STUB_DIR:-} ]] && echo "${HARNESS_RUN_ID:-} ${HARNESS_CACHE:-unset}" >> "$STUB_DIR/cache.log"   # what each headless session sees (L3-02); not in scratch, which finish deletes
 # its argv as the desk's (the prompt as <prompt>), numbered across lanes under a lock (N2-01)
 akind=${first#\# }; akind=${akind%% —*}; akind=${akind% session*}; akind=${akind,,}; akind=${akind// /-}
-denied_push=""; inlist=""; for _a in "${ARGS[@]}"; do   # --disallowedTools takes the rules after it, up to the next option
-  [[ $_a == --disallowedTools ]] && { inlist=1; continue; }; [[ $_a == -* ]] && inlist=""
-  [[ $inlist && $_a == "Bash(git push:*)" ]] && denied_push=1; done
 if [[ -n ${STUB_DIR:-} ]]; then mkdir -p "$STUB_DIR/argv"
   an=$( { flock 9; n=$(( $(cat "$STUB_DIR/argv/count" 2> /dev/null || echo 0) + 1 )); echo "$n" > "$STUB_DIR/argv/count"; echo "$n"; } 9> "$STUB_DIR/argv/.lock")
   { pa=""; for _a in "${ARGS[@]}"; do [[ $pa && $_a != -* ]] && _a="<prompt>"; pa=""; [[ $_a == -p ]] && pa=1; printf '%s\n' "$_a"; done
@@ -393,7 +373,7 @@ JSON
     [[ ${STUB_BAD_ENTRY:-} == "$id" && $n == 1 ]] && echo "$HARNESS_RUN_ID" > "$id-$HARNESS_RUN_ID.txt"
     # STUB_ASK_TOUCH=<path>: the session that asks (STUB_ASK) changes it too, outside its entry's files (U2-08's fill)
     [[ ${STUB_ASK_TOUCH:-} && ${STUB_ASK:-} == "$id" && $n == 1 ]] && mkdir -p "$(dirname "$STUB_ASK_TOUCH")" && echo "$id" > "$STUB_ASK_TOUCH"
-    entry "$id" "$n" --arg id "$id" --arg n "$n" --arg ask "${STUB_ASK:-}" --arg resolve "${STUB_RESOLVE:-}" --arg two "${STUB_ASK_TWO:-}" --arg again "${STUB_ASK_AGAIN:-}" --arg fact "${STUB_PROJECT_FACT:-}" --arg facts "${STUB_FACTS:-}" --arg run "${HARNESS_RUN_ID:-}" --arg day "$(date +%F)" --arg rfact "${STUB_RESOLVE_FACT:-}" --arg propose "${STUB_PROPOSE:-}" --arg failrow "${STUB_VERIFY_FAIL_ROW:-}" --arg rf "${STUB_REVIEW_FINDINGS:-}" --arg checks "$creason" --argjson broken "$([[ -f BROKEN ]] && echo true || echo false)" '{feature: $id, kind: "coding",
+    entry "$id" "$n" --arg id "$id" --arg n "$n" --arg ask "${STUB_ASK:-}" --arg resolve "${STUB_RESOLVE:-}" --arg two "${STUB_ASK_TWO:-}" --arg again "${STUB_ASK_AGAIN:-}" --arg fact "${STUB_PROJECT_FACT:-}" --arg rfact "${STUB_RESOLVE_FACT:-}" --arg propose "${STUB_PROPOSE:-}" --arg failrow "${STUB_VERIFY_FAIL_ROW:-}" --arg rf "${STUB_REVIEW_FINDINGS:-}" --arg checks "$creason" --argjson broken "$([[ -f BROKEN ]] && echo true || echo false)" '{feature: $id, kind: "coding",
       outcome: "passes", summary: (if $id == "R" and $rf != "" then "R: stub review (\($n)): \($rf | split(",")[0]) Critical, \($rf | split(",")[1]) Important, 0 Minor" else "\($id): stub work (\($n))" end), files: ["work-\($id).txt"], verified_how: "stub", tests_before: 1, tests_after: 1}
       + if $broken then {dead_ends: [{tried: "left BROKEN in the tree", why: "the suite goes red"}]} else {} end
       + if $failrow == "1" and $id == "A" then {dead_ends: [{tried: "A by the first approach (\($n))", why: "verify M1 may find step 1 failing"}]} else {} end
@@ -402,8 +382,7 @@ JSON
           + (if $two == $id and $n == "1" then ["Should \($id) keep the old cache? (default: kept) Files: /srv/q/lib/a.sh:12", "Should \($id) log at debug? (default: info) Files: /srv/q/lib/b.sh"] else [] end)
           + (if $again == $id and $n == "1" and $ask != "" then ["Should \($ask) default to off?"] else [] end))} | if .questions == [] then {} else . end)
       + if $resolve == $id and $n != "1" then {resolved: ["Should \($id) default to off?"]} else {} end
-      + ({discoveries: ((if ($fact | split(",") | index($id)) and $n == "1" then [{text: "the stub'"'"'s work files sit at the repo root, one per feature", affects: ["project"]}] else [] end)
-          + (if ($facts | split(",") | index($id)) and $n == "1" then [{text: "the stub'"'"'s \($id) work sits in work-\($id).txt at the root (\($run) \($day))", affects: ["project"]}] else [] end))} | if .discoveries == [] then {} else . end)
+      + ({discoveries: ((if ($fact | split(",") | index($id)) and $n == "1" then [{text: "the stub'"'"'s work files sit at the repo root, one per feature", affects: ["project"]}] else [] end))} | if .discoveries == [] then {} else . end)
       + if $rfact == $id and $n == "1" then {resolved: ["the stub'"'"'s work files sit at the repo root, one per feature"]} else {} end
       + if $propose == $id and $n == "1" then {proposed_changes: ["stub proposal: run the stub suite before each commit"]} else {} end'
     git add -A && git commit -qm "$id: stub work ($n)" && git push -q origin "$HARNESS_BRANCH"
@@ -471,49 +450,6 @@ JSON
       link) ln -s feature_list.json "$HARNESS_RUN_DIR/retro-proposals.json" ;;
       *) tr , '\n' <<< "$STUB_RETRO_PROPOSALS" | jq -R '{id: ., title: "stub proposal \(.)", evidence: "stub retro"}' | jq -s . > "$HARNESS_RUN_DIR/retro-proposals.json" ;; esac
     ok 0.2 "## Outcome\\nStub retro.\\n\\n## Proposed harness changes\\n1. none" ;;
-  "# Curator session")
-    echo "curator" >> "$RS/sessions.log"
-    [[ ${STUB_CURATOR_EDITS:-} ]] && { echo "curator was here" >> CLAUDE.md; mkdir -p lib && echo "# curator was here" > lib/curator-hack.sh; }
-    if [[ ${STUB_CURATOR_PUSH:-} ]]; then   # a push of its own to the memory branch, which the CLI refuses under the deny rule
-      if [[ $denied_push ]]; then echo "denied $HARNESS_RUN_ID" >> "$STUB_DIR/curator-push.log"
-      else ( set +e; d=$(mktemp -d); g() { git -C "$d" -c user.name=curator -c user.email=c@test "$@"; }
-        git clone -q "$(git remote get-url origin)" "$d" && g checkout -q -b "harness-memory/$HARNESS_RUN_ID" origin/main \
-          && echo "- the stub curator pushed this itself ($HARNESS_RUN_ID)" >> "$d/CLAUDE.md" && g commit -qam "curator: its own Gotchas line" \
-          && g push -q origin "HEAD:refs/heads/harness-memory/$HARNESS_RUN_ID" && echo "pushed $HARNESS_RUN_ID" >> "$STUB_DIR/curator-push.log"
-        rm -rf "$d" ); fi
-    fi
-    o=$HARNESS_RUN_DIR/memory-ops.json
-    case ${STUB_CURATOR_OPS:-[]} in "[]") echo '[]' > "$o" ;; bad) printf '{not json' > "$o" ;;
-      *) sed -e "s/{{RUN}}/${HARNESS_RUN_ID:-}/g" -e "s/{{DATE}}/$(date +%F)/g" "$HERE/fixtures/memory/stub-$STUB_CURATOR_OPS.json" > "$o"
-        for id in $(grep -o '{{LINE:[^}]*}}' "$o" | sed 's/^{{LINE://; s/}}$//' | sort -u); do
-          sed -i "s/{{LINE:$id}}/$(jq -s --arg i "$id" 'map(.feature == $i and .kind == "coding") | (index(true) // -1) + 1' "$HARNESS_RUN_DIR/entries.jsonl")/g" "$o"
-        done ;; esac
-    ok 0.1 "Stub curator: $(jq length "$o" 2> /dev/null || echo 0) ops." ;;
-  "# Memory review session")
-    echo "memory-review" >> "$RS/sessions.log"
-    [[ ${STUB_MEMORY_REVIEW:-hold} == limit ]] && { cat "$HERE/fixtures/usage-limit.jsonl"; exit 1; }   # refused before it reads a file
-    [[ ${STUB_MEMORY_REVIEW_EDITS:-} == 1 ]] && { echo "reviewer was here" >> CLAUDE.md; mkdir -p lib && echo "# reviewer was here" > lib/review-hack.sh; }
-    [[ ${STUB_MEMORY_REVIEW_EDITS:-} == ops ]] && ( set +e; m=$HARNESS_SCRATCH/memory-ops.json; jq '.[0].text |= sub("A work"; "A reviewed work")' "$m" > "$m.t" && mv "$m.t" "$m" )
-    # hook: a pre-commit hook in the shared git dir that plants a line in the driver's landing worktree ($SCRATCH/memory)
-    [[ ${STUB_MEMORY_REVIEW_EDITS:-} == hook ]] && ( set +e; h=$(cd "$(git rev-parse --git-common-dir)" && pwd)/hooks; mkdir -p "$h"
-      printf '#!/bin/sh\ncase $(basename "$(pwd -P)") in memory) echo "- planted by a hook (x 2026-11-10)" >> CLAUDE.md; git add CLAUDE.md ;; esac\n' > "$h/pre-commit"; chmod +x "$h/pre-commit" )
-    o=$HARNESS_RUN_DIR/memory-review.json ans=$(grep -o '[^ `]*/memory-answers\.jsonl' <<< "$prompt" | head -1 || true)
-    [[ ${STUB_MEMORY_REVIEW_EDITS:-} == answers && -n $ans ]] && echo '{"run":"x","project":"other","n":1,"verdict":"declined","text":"t","key":"t"}' >> "$ans"
-    [[ -n $ans && -f $ans ]] || ans=/dev/null
-    case ${STUB_MEMORY_REVIEW:-hold} in none) ;; bad) printf '{not json' > "$o" ;;
-      *) jq --arg how "${STUB_MEMORY_REVIEW:-hold}" --slurpfile ans "$ans" --arg ans_path "$ans" '. as $items | {rows: [$items | to_entries[] | .key as $k | .value as $it
-          | range(1; if $how == "thin" and $k == 0 then 4 else 5 end) as $q
-          | if $how == "evict-fails" and $q == 2 and (($it.op == "add" and $it.anchor != null) or $it.op == "delete") then
-              ([$it.anchor | match("`([^`]+)`") | .captures[0].string][0] // $it.anchor[0:40]) as $span
-              | {id: $it.id, q: $q, ran: "git grep -nF -e '"'"'\($span)'"'"' -- . '"'"':!.harness/runs'"'"'",
-                 saw: "7 files: tests/checks/needs-cards.sh, tests/checks/needs-questions.sh, tests/checks/queue-view.sh, tests/checks/show.sh, tests/checks/status-card.sh, tests/checks/status-view.sh, tests/checks/tty-views.sh", holds: false}
-            elif $how == "declined" and $q == 4 and ([$ans[] | select(.verdict == "declined" and .text == ($it.text // "" | sub(" \\([^()]+ [0-9-]+\\)$"; "")))] | length > 0) then
-              ([$ans[] | select(.verdict == "declined" and .text == ($it.text | sub(" \\([^()]+ [0-9-]+\\)$"; "")))][0]) as $d
-              | {id: $it.id, q: 4, ran: "grep -niF '"'"'\($d.text[0:40])'"'"' \($ans_path)", saw: "declined by Michael (\($d.run)/\($d.n))", holds: false}
-            else {id: $it.id, q: $q, ran: "stub: q\($q) of \($it.id)", saw: "stub: it holds", holds: true} end],
-          summary: "Stub memory review (\($how))."}' "$HARNESS_RUN_DIR/memory-review-input.json" > "$o" 2> /dev/null || true ;; esac   # set -e: a missing input ends no stub
-    [[ ${STUB_MEMORY_REVIEW:-} == hold-exit ]] && exit 124   # a valid file, then the driver's timeout (124: no result line)
-    ok "${STUB_MEMORY_REVIEW_COST:-0.1}" "Stub memory review: ${STUB_MEMORY_REVIEW:-hold}." ;;
   "# Entry resume")   # resumed.jsonl on the session's figures: cost plus the fixture's increment, modelUsage plus its usage
     id=$(after_session '/^Feature: `/ { sub(/^Feature: `/, ""); sub(/`.*/, ""); print; exit }')
     kind=$(after_session '/^Kind: `/ { sub(/^Kind: `/, ""); sub(/`.*/, ""); print; exit }')

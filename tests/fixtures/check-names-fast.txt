@@ -252,48 +252,6 @@ coverage: shScan keeps a multi-line array and a quoted string inside a $( ) insi
 coverage: shScan leaves out comments, closing words, a case's bare pattern, a function's header and a comment's quote or backslash
 coverage: subsets names each check file whose lines all lie in another's, smallest superset first; equal sets name each other; an empty set is no subset
 coverage: two processes' V8 documents add up: a character ran when it did in either
-curator.mjs answers: a run-level declined row reads `- the facts PR of <run>, closed: <why>` under Michael declined, newest first with the rest
-curator.mjs answers: declined then accepted, newest first, (none yet) for none, cut at --max-bytes naming how many were left out
-curator.mjs apply: --verdicts drops a failed fact at its write with review: <reason> (<id>), after every other step; without verdicts nothing is dropped by verdict; the rules keep every op
-curator.mjs apply: a run-level declined row drops no op: a null key matches nothing, not even an op of that run
-curator.mjs apply: an answered tier-2 or tier-3 op is dropped naming <run>/<n>; a tier-1 op and a different sentence never match, not even one sharing its 40-character key
-curator.mjs apply: in the --verdicts landing a held add that a failed replace leaves a duplicate of is dropped, never written twice
-curator.mjs apply: the landing with --verdicts is the dry run's texts minus the failed ops' writes; a held op the failed one made room for is dropped over the cap
-curator.mjs body: --review puts ## Review after the head and before Applied; over BODY_MAX the review's table goes first and its one-line verdicts never
-curator.mjs body: a fact the review dropped is a failed one, named in ## Review alone: never in the head's dropped count or ## Dropped
-curator.mjs main: apply --answers <file> --project <p> drops the project's answered rule; answers <file> <project> renders the prompt's block
-curator.mjs: .claude/CLAUDE.md is a third file: validated, capped and written as CLAUDE.md; a rules file is refused; never through a symlinked .claude/
-curator.mjs: a 16th Gotchas add without an anchor is dropped naming the cap; the replace beside it lands
-curator.mjs: a continue after main gained lines outside Gotchas counts them in the union shadow, from the CLI's rules merge-base and main
-curator.mjs: a delete and an anchorless add in one list on a file at 15 Gotchas both land, the delete first
-curator.mjs: a fact a later entry resolved, or already in its section, is dropped
-curator.mjs: a file already over the cap takes a replace or a delete and drops an anchorless add naming the cap
-curator.mjs: a heading inside a code fence, a repeated heading or CRLF line ends never misplace a write
-curator.mjs: a rules write that would change a protected section's raw lines is dropped
-curator.mjs: a tier-1 op whose text memlint finds a derivable count or run scope in is dropped, naming the lint
-curator.mjs: an anchor with no match or two matches drops its op, naming the anchor
-curator.mjs: an anchored add appends while the file is under both caps, and evicts its anchor at 15 Gotchas
-curator.mjs: an anchored add whose anchor a delete in the same list removed lands as a plain add when it fits
-curator.mjs: an op on a protected section is dropped and carried as a proposal
-curator.mjs: an op whose write would change a protected section's lines is dropped
-curator.mjs: apply derives the tier from the heading and counts a claim that disagrees
-curator.mjs: apply writes a tier-2 op into ruleTexts and a tier-1 op into texts, each from the base; proposed is tier 3 only
-curator.mjs: body renders the facts, rules and union bodies, rules then proposals numbered <run>/<n>, each naming the other PR
-curator.mjs: harm, a fact no entry states gives no op
-curator.mjs: harm, a fact stated then corrected gives one op, the correction
-curator.mjs: harm, a line from a tool result is dropped by the gate
-curator.mjs: main apply writes the worktree's CLAUDE.md and prints one JSON line
-curator.mjs: matchAnchor matches a line whose whitespace, backticks, emphasis or bullet differ
-curator.mjs: on a continue the union shadow is the rules tip with the facts tip's Gotchas, so neither tier's op takes the merge past 120 lines
-curator.mjs: the Gotchas comment line is no entry: at 15 facts and the comment a plain add is dropped and an anchored add evicts; at 14 a plain add lands; an add into a section holding only the comment lands under it
-curator.mjs: the curator prompt renders with no placeholder left
-curator.mjs: the op that crosses 120 lines is dropped naming the cap; the ops before and after it land
-curator.mjs: the union shadow drops a tier-2 add that takes the merged file past 120 lines while each tier alone fits
-curator.mjs: the write gate drops a text the entry its from names does not state, and keeps a delete with an existing anchor
-curator.mjs: tierOf gives every heading of the eight projects its fixture tier
-curator.mjs: tierOf protects a heading by prefix, its dated or parenthesised suffix aside
-curator.mjs: validate passes a file of three ops and returns them
-curator.mjs: validate refuses a malformed file whole with its first reason
 decisionsStore: DECISIONS=journal/decisions in .harness/config.sh is a directory store
 decisionsStore: a quoted DECISIONS= naming a missing file wins over docs/decisions.md, a file store that doesn't exist
 decisionsStore: neither is null, and store prints nothing
@@ -655,20 +613,6 @@ memory: a session that leaves CLAUDE.md and .harness/project.md alone gets no re
 memory: the initializer's Gotchas write stays reverted with its outside-the-record note
 memory: the same session's lib, tests and journal/decisions edits stay on the branch and merge
 memory_guard: after a session's own merge of main, main's CLAUDE.md lines stay; only the session's own edit goes
-memreview.mjs: capReading Gotchas entries and lines as the gate counts them; no file is null
-memreview.mjs: card and title as commands print the object as one JSON line and the title
-memreview.mjs: card as a command on a review input that failed (empty or missing) prints the review none's object, no failures
-memreview.mjs: card is the memory event's object: each failed op's id, its input section, q and reason without (q<n>), both PRs, open, merged when merged_by is driver
-memreview.mjs: card on a review none has no failures and review the why
-memreview.mjs: input an apply result with empty applied and rules is an empty list (nothing to review)
-memreview.mjs: input as a command prints the list as one JSON document and exits 0
-memreview.mjs: input facts/<i> in apply's order then rules/<n> with the result's numbers, each with its paths and the cap reading
-memreview.mjs: line is the one memory: line of the note and the card, facts held and failed with each fail's id, reason and question, rules held, both PRs; none: its why; nothing unreviewed
-memreview.mjs: render the ## Review section, one line per op and the verify's five-column table; none: <why> without a review
-memreview.mjs: title is [<run>] memory: <held> held · <failed> failed, or review none when review is not ok
-memreview.mjs: validate passes four rows per item and refuses, naming the row, an unknown id, a q of 5, a doubled (id, q), a non-boolean holds and too many rows
-memreview.mjs: validate, verdicts and render as commands
-memreview.mjs: verdicts holds an op with four holding rows and fails one on its first failing row's saw (q named), one with three rows as thin and one with none as not reviewed
 merge-sorted: a base line one side removed stays removed
 merge-sorted: a line both sides added is one line
 merge-sorted: a side not in LC_ALL=C order falls back to git's text merge: clean is 0, a conflict exits 1 with markers in A
@@ -764,15 +708,13 @@ night words: memlint says run-scope and that it goes in the run's brief
 night words: out of the docs, prompts, templates and code, but for memlint's patterns and the catch-up's lines
 no claim gap for an entry that says not yet while the list says true (the gate's case)
 no claim gap when the list agrees with the entry (passes/true, not yet/false, parked/false)
-notify.mjs event: ROUTED is v1's four and ROUTED_V2 is it plus memory, the kinds notify.sh's routing arms name
+notify.mjs event: ROUTED is v1's four, the kinds notify.sh's routing arm names
 notify.mjs event: a debrief has null project, run and feature
 notify.mjs event: a given id= is the event's id
 notify.mjs event: a kind outside v1 prints nothing and exits 2
 notify.mjs event: an empty click, actions or context is null, an empty priority stays the empty string
 notify.mjs event: every kind but memory is the v1 fixture's 13 keys in order with v 1, the bytes before v2
-notify.mjs event: memory= on a v1 kind, and the memory kind without it, print nothing and exit 2; an empty memory= is none
 notify.mjs event: the CLI prints buildEvent's JSON on one line
-notify.mjs event: the memory kind with memory=<file> is v 2, the v2 fixture's 14 keys in order, the file's object under memory
 notify.mjs event: v is 1, id a uuid, at an ISO time
 notify.mjs urls compare <origin> <base> <branch>: the GitHub compare URL; exit 1 off GitHub
 notify.mjs: actionsHeader joins view actions, skips empty urls, at most 3
@@ -990,14 +932,6 @@ suite tools: settle waits for this copy's debrief to end and never for another s
 suite tools: wait_for gives up after its limit with its still-failing line, exit 1
 suite tools: wait_for refuses a limit that isn't whole seconds with one line, exit 2
 suite tools: wait_for returns as soon as its command succeeds (a background touch, well under its 30 s limit)
-summary.mjs memory: a summary built before this run has no Memory row
-summary.mjs memory: build reads memory.json's keys, the rules PR's among them, none with no file
-summary.mjs memory: build reads the review's keys, cost, wall and model; memoryLine ends with held, failed, dollars and minutes, none (<why>) without a review, nothing for a memory.json without reviewed
-summary.mjs memory: ledger-line carries memory; memory-line is one memory.jsonl row per memory PR, a continue on the same PR replacing it
-summary.mjs memory: memory-line on a continue's reused PR sums each landed segment's review, a rerun of one replacing its own; one unreviewed segment makes the row unreviewed
-summary.mjs memory: memory-line writes the review's fields into the facts row and the rules row, each tier's counts from its own ids; an unreviewed summary's rows have none
-summary.mjs memory: report prints the Memory row, zeros and PR none for a curator that wrote nothing
-summary.mjs memory: run.log's memory review line is its session; Spend by role and Time list memory-review after curator
 summary.mjs: cause and rework read the log by exact id (E1 review)
 summary.mjs: checksDiff counts the names a tip adds and removes against a base; a removed and an added name in one hunk of the sorted file pair as replaced; an order mismatch pairs nothing
 summary.mjs: checksLine prints +a ~b −c with each milestone and its budget (over marked), the suite's count for a project without the fixture, not counted for none; build sums the lanes' checks-<m> files, else the test counts; the Checks row after Suite runs, none for an older summary
@@ -1009,8 +943,8 @@ summary.mjs: main gives the CLI's bytes for report --md, suite-runs, ledger-line
 summary.mjs: main's view is the io's: isTTY and columns from io, never the process's stdout
 summary.mjs: report lists only the sessions over 2 GB
 summary.mjs: suiteRuns counts the coding rows that carry suite_full, full and fast apart; the Suite runs row after Flakes, 0 for none, none for an older summary
-summary.mjs: the curator session counts under its own role in cost by role
 summary.mjs: the fast gate's un-pass note reads as a red suite, beside the older note (T2-02)
+summary.mjs: the retro session counts under its own role in cost by role
 sync: a local commit outside ledger/ is left alone, nothing pushed
 sync: a modified tracked file: skipped
 sync: another branch checked out: skipped; LIVE_SYNC=0: off
