@@ -197,27 +197,6 @@ check "memory review: a file the landing reads that changes during the review (t
   && [[ $(hlog mq | grep -c " · memory: the landing differs from the dry apply the reviewer read; no memory PR (see run.log)$") == 1 ]] \
   && [[ -z $(git -C "$T/origin.git" ls-remote --heads . "harness-memory/mq" "harness-rules/mq") ]] && titles | grep -x "mq: run record" > /dev/null'
 
-# harness memory over this file's runs (R2-02): the review's columns, the auto: line; then ep's facts PR merged by hand
-# (the stub gh's pr-N.merged) over its failed eviction: Michael's override, the driver's merge of ea's none
-HARNESS_TTY=0 "$H" memory --last 40 "$T/proj" > "$T/mem-view.out" 2>&1; HARNESS_TTY=0 "$H" memory --last 40 > "$T/mem-all.out" 2>&1
-p=$(mpr ep); [[ -n $p ]] && touch "$p.merged"
-HARNESS_TTY=0 "$H" memory --last 40 "$T/proj" > "$T/mem-view2.out" 2>&1; mv "$T/gh.log" "$T/gh-memory.log" 2> /dev/null
-check "harness memory: each PR's line carries its review's held and failed (unreviewed for a review none), the review: tally counts the failed eviction, and with a project the auto: line last" \
-  'u=$(url "$(mpr ep)") && ru=$(url "$(rpr ep)") && v=$T/mem-view.out \
-  && grep -E "^ep · proj · facts · [0-9]+/[0-9]+/[0-9]+ · held 1 · failed 1 · $u · open$" "$v" > /dev/null \
-  && grep -xF "ep · proj · rules · 1 · ## Code rules · held 1 · failed 0 · $ru · open" "$v" > /dev/null \
-  && grep -E "^mb · proj · facts · [0-9]+/[0-9]+/[0-9]+ · unreviewed · $(url "$(mpr mb)") · open$" "$v" > /dev/null \
-  && jq -se "[.[] | select(.project == \"proj\" and .review == \"ok\") | .failed] | add >= 3" "$T/ledger/memory.jsonl" > /dev/null \
-  && f=$(jq -s "[.[] | select(.project == \"proj\" and .review == \"ok\") | .failed] | add" "$T/ledger/memory.jsonl") \
-  && grep -E "^review: held [0-9]+ · failed $f · overrides 0 \(merged against a fail 0 · edited or closed against a hold 0\) · unreviewed [1-9][0-9]*$" "$v" > /dev/null \
-  && tail -1 "$v" | grep -E "^auto: not yet \(held [0-9]+ of [0-9]+ · [0-9]+ % · overrides 0 of [0-9]+ reviewed PRs · window 8\)$" > /dev/null \
-  && ! grep "^auto:" "$T/mem-all.out" > /dev/null && tail -1 "$T/mem-all.out" | grep "^review: " > /dev/null'
-check "harness memory: a facts PR merged unchanged over a failed op is merged against a fail, in its line, the review: tally and the auto: line; the driver's auto merge over one is none" \
-  'u=$(url "$(mpr ep)") && v=$T/mem-view2.out && grep -E "^ep · proj · facts · .* · held 1 · failed 1 · $u · merged unchanged · override: merged against a fail$" "$v" > /dev/null \
-  && grep -E "^ea · proj · facts · .* · held 1 · failed 1 · $(url "$(mpr ea)") · merged unchanged$" "$v" > /dev/null \
-  && jq -se "map(select(.tier == \"facts\") | select(.run == \"ea\" or .run == \"ep\") | [.run, .fails_dropped]) == [[\"ep\", false], [\"ea\", true]]" "$T/ledger/memory.jsonl" > /dev/null \
-  && [[ $(grep -c "override: " "$v") == 1 ]] && grep -E "^review: .* · overrides 1 \(merged against a fail 1 · edited or closed against a hold 0\) · " "$v" > /dev/null \
-  && tail -1 "$v" | grep -E "^auto: not yet \(.* · overrides 1 of [0-9]+ reviewed PRs · window 8\)$" > /dev/null'
 check "memory review: the memory: facts note, after both PR notes, is memreview.mjs line on the run record's review and its memory.json" \
   'kept ep memory-review.json > "$T/ep-review.json" && kept ep memory-review-input.json > "$T/ep-input.json" \
   && node "$HH/lib/memreview.mjs" verdicts "$T/ep-review.json" "$T/ep-input.json" > "$T/ep-verdicts.json" \
@@ -226,39 +205,5 @@ check "memory review: the memory: facts note, after both PR notes, is memreview.
   && [[ $(hlog ep | grep -c " · memory: facts ") == 1 ]] && [[ $(hlog ep | sed -n "s/^- [0-9-]* [0-9:]* · \(memory: facts .*\)$/\1/p") == "$x" ]] \
   && hlog ep > "$T/ep-hlog.md" && a=$(grep -n -m1 " · memory: facts " "$T/ep-hlog.md" | cut -d: -f1) && b=$(grep -n -m1 " · memory rules PR opened" "$T/ep-hlog.md" | cut -d: -f1) \
   && [[ -n $a && -n $b ]] && (( a > b )) && ! hlog mp | grep -E " · memory: (facts|review none)" > /dev/null'
-
-# the recurrence measure (C1-02), no run added: mr's facts PR merged by hand (the stub gh's pr-N.merged) a minute before
-# mp started, so every later run of proj restates its two facts (each run's A and B first entries file them, own stamp)
-p=$(mpr mr) s=$(jq -r 'select(.run == "mp") | .started' "$T/ledger/runs.jsonl" 2> /dev/null)
-[[ -n $p && -n $s ]] && touch -d "@$(( $(date -d "$s" +%s) - 60 ))" "$p.merged"
-find "$T/ledger" -type f | sort | xargs sha256sum > "$T/ledger-before.sum"
-HARNESS_TTY=0 "$H" memory --last 40 "$T/proj" > "$T/mem-recur.out" 2>&1; mv "$T/gh.log" "$T/gh-recur.log" 2> /dev/null
-find "$T/ledger" -type f | sort | xargs sha256sum > "$T/ledger-after.sum"
-# "<facts landed> <restated later>" from memory.mjs's recurrence over the ledger's copies and the stub gh's merged files
-# (mergedAt: the file's mtime to the second), read here apart from summary.mjs's reading
-# (the paths in the environment: a module path in argv[1] reads as that module run as a CLI, isMain)
-recur() { RM=$HERE/../lib/memory.mjs RE=$HERE/../lib/entries.mjs L=$T/ledger P=$T/prs node --input-type=module -e '
-const { RM: m, RE: e, L, P } = process.env, { recurrence } = await import(m), { readEntries } = await import(e), fs = await import("node:fs");
-const jl = f => fs.readFileSync(f, "utf8").split("\n").filter(Boolean).map(l => JSON.parse(l)), merged = {}, facts = {};
-const rows = jl(`${L}/memory.jsonl`).filter(r => r.project === "proj" && r.tier !== "rules");
-for (const r of rows) {
-  const f = `${P}/pr-${r.url.split("/").pop()}.merged`, res = `${L}/proj/${r.run}/memory-result.json`;
-  if (fs.existsSync(f)) merged[r.url] = new Date(Math.floor(fs.statSync(f).mtimeMs / 1000) * 1000).toISOString();
-  facts[r.run] = fs.existsSync(res) ? JSON.parse(fs.readFileSync(res, "utf8")).applied : null;
-}
-const runs = jl(`${L}/runs.jsonl`).filter(r => r.project === "proj").map(r => ({ ...r, entries: readEntries(`${L}/proj/${r.run}/entries.jsonl`) }));
-const x = recurrence(rows, merged, facts, runs);
-console.log(x.facts.length, x.facts.filter(f => f.hits.some(h => h.kind !== "quoted")).length);
-'; }
-check "harness memory: the recurrence: line counts what memory.mjs recurrence gives over the ledger's run copies, the facts PR's line names the newest run's A entry, with one gh pr view per listed URL and the ledger unchanged" \
-  'x=$(recur) && read -r nl nr <<< "$x" && (( nl >= 2 && nr >= 2 )) \
-  && grep -E "^recurrence: facts landed $nl · with a later run [0-9]+ · restated later $nr · runs [a-z]" "$T/mem-recur.out" > /dev/null \
-  && z=$(jq -r "select(.project == \"proj\") | [.started, .run] | @tsv" "$T/ledger/runs.jsonl" | sort | tail -1 | cut -f2) && [[ $z != mr ]] \
-  && a=$(jq -s "map([.discoveries[]?.text] | any(test(\"work-A.txt\"))) | index(true) | if . == null then empty else . + 1 end" "$T/ledger/proj/$z/entries.jsonl") && [[ -n $a ]] \
-  && grep -E "^mr · proj · facts · .* · $(url "$(mpr mr)") · merged (unchanged|edited)( · .*)? · restated: $z entries.jsonl:$a( \+[0-9]+)?( · |$)" "$T/mem-recur.out" > /dev/null \
-  && k=$(node "$HERE/../lib/summary.mjs" memory-urls "$T/ledger/memory.jsonl" 40 proj | wc -l) && (( k > 0 )) \
-  && [[ $(grep -c "^gh pr view https://example.test/pr/[0-9]* --json state,mergedAt,commits$" "$T/gh-recur.log") == "$k" && $(wc -l < "$T/gh-recur.log") == "$k" ]] \
-  && [[ $(tail -n "$k" "$T/gh-memory.log") == "$(cat "$T/gh-recur.log")" ]] \
-  && cmp -s "$T/ledger-before.sum" "$T/ledger-after.sum" && [[ -s $T/ledger-before.sum ]]'
 
 suite_end

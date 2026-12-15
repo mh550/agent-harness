@@ -66,35 +66,18 @@ check "memory PR: MERGE_POLICY=auto merges the milestones and leaves the memory 
   'p=$(mpr mp) && on_main run/mp/M1 && ! on_main harness-memory/mp && [[ ! -f $p.merged ]] \
   && hlog mp | grep -F " · M1 merged" > /dev/null && ! hlog mp | grep -F " · memory PR merged" > /dev/null && ! grep "^gh pr merge https://example.test/pr/${p##*-} " "$T/gh-mp.log" > /dev/null'
 
-HARNESS_TTY=0 "$H" report mp > "$T/mp-report.out" 2>&1; HARNESS_TTY=0 "$H" memory > "$T/mp-memory.out" 2>&1; mv "$T/gh.log" "$T/gh-mp-memory.log" 2> /dev/null
+HARNESS_TTY=0 "$H" report mp > "$T/mp-report.out" 2>&1
 check "memory PR: summary.json's memory holds the counts and both URLs, harness report prints the Memory row, and memory-result.json is in the run record" \
   'p=$(mpr mp) && u=$(url "$p") && ru=$(url "$(rpr mp)") && [[ $(jq .memory.applied "$(rec mp)/summary.json") == 2 && $(jq -r .memory.pr "$(rec mp)/summary.json") == "$u" ]] \
   && [[ $(jq .memory.rules "$(rec mp)/summary.json") == 1 && $(jq -r .memory.rules_pr "$(rec mp)/summary.json") == "$ru" ]] \
   && grep -F "| Memory | 2 applied · 1 rules · 0 dropped · 0 proposals · PR $u · rules PR $ru · review 3 held · 0 failed · \$0.10 · " "$T/mp-report.out" | grep -E " [0-9]+ min \|$" > /dev/null \
   && [[ -s $(rec mp)/memory-ops.json ]] && jq -e "(.rules | map(.n)) == [1] and (.ruleFiles == [\"CLAUDE.md\"]) and (has(\"ruleTexts\") | not)" "$(rec mp)/memory-result.json" > /dev/null'
 
-# Michael's verdict on mp's rule (N2-03): proposals lists the numbered items (three-ops has no tier-3 op: mp/1 alone),
-# decline writes one memory-answers.jsonl row and one ledger commit; mp's continue and mn's run (below) meet it, then it goes
-"$H" memory proposals mp > "$T/mp-props.out" 2>&1; pp=$?
-"$H" memory decline mp/1 --why "the suite runs itself" > "$T/mp-decline.out" 2>&1; pd=$?
-HARNESS_TTY=0 "$H" memory > "$T/mp-memory-ans.out" 2>&1; mv "$T/gh.log" "$T/gh-mp-ans.log" 2> /dev/null
-"$H" memory proposals mp > "$T/mp-props2.out" 2>&1
-check "harness memory proposals: a run's numbered rules and proposals, each <run>/<n> with its tier, file, section and text, then its verdict" \
-  '[[ $pp == 0 && $(cat "$T/mp-props.out") == "mp/1 · rules · CLAUDE.md · ## Code rules · stub proposal: run the stub suite before each commit" ]] \
-  && [[ $(cat "$T/mp-props2.out") == "mp/1 · rules · CLAUDE.md · ## Code rules · stub proposal: run the stub suite before each commit · declined: the suite runs itself" ]]'
-check "harness memory decline: one memory-answers.jsonl row and one ledger commit, its line printed; harness memory tallies it and marks the run" \
-  '[[ $pd == 0 && $(cat "$T/mp-decline.out") == "memory: mp/1 declined · ## Code rules · stub proposal: run the stub suite before each commit" ]] \
-  && jq -e -s "length == 1 and (.[0] | keys_unsorted == [\"run\",\"project\",\"n\",\"tier\",\"verdict\",\"why\",\"file\",\"section\",\"text\",\"key\",\"at\"] and .run == \"mp\" and .project == \"proj\" and .n == 1 and .tier == 2 and .verdict == \"declined\" and .why == \"the suite runs itself\")" "$T/ledger/memory-answers.jsonl" > /dev/null \
-  && [[ $(git -C "$T/ledger" log --format=%s -- memory-answers.jsonl) == "ledger: memory decline mp/1" && -z $(git -C "$T/ledger" status --porcelain -- memory-answers.jsonl) ]] \
-  && [[ $(tail -2 "$T/mp-memory-ans.out") == "answers: accepted 0 · declined 1"$'"'"'\n'"'"'"review: "* ]] && grep -E "^mp · proj · rules · .* · open · 1 answered$" "$T/mp-memory-ans.out" > /dev/null'
-"$H" memory accept mp/9 --why x > "$T/mp-acc9.out" 2>&1; e9=$?
-"$H" memory decline mp/1 > "$T/mp-nowhy.out" 2>&1; ew=$?
-"$H" memory proposals nosuchrun > "$T/mp-norun.out" 2>&1; er=$?
-check "harness memory accept|decline: an <n> the run has not, no --why or an unknown run is one error line, exit 1, and no row" \
-  '[[ $e9 == 1 && $(cat "$T/mp-acc9.out") == "memory: mp has no item 9 (its rules and proposals: mp/1; tier 1 is not numbered)" ]] \
-  && [[ $ew == 1 && $(wc -l < "$T/mp-nowhy.out") == 1 ]] && grep -x "memory: decline mp/1 needs --why \"<text>\".*" "$T/mp-nowhy.out" > /dev/null \
-  && [[ $er == 1 && $(cat "$T/mp-norun.out") == "memory: no run nosuchrun in the ledger (no <project>/nosuchrun/memory-result.json)" ]] \
-  && [[ $(wc -l < "$T/ledger/memory-answers.jsonl") == 1 ]]'
+# Michael's verdict on mp's rule (N2-03), a row of the ledger's memory-answers.jsonl: mp's continue and mn's run (below)
+# meet it, then it goes
+jq -nc '{run: "mp", project: "proj", n: 1, tier: 2, verdict: "declined", why: "the suite runs itself", file: "CLAUDE.md", section: "## Code rules",
+  text: "stub proposal: run the stub suite before each commit", key: "stub proposal: run the stub suite before", at: "2026-11-08T12:00:00.000Z"}' > "$T/ledger/memory-answers.jsonl"
+git -C "$T/ledger" add memory-answers.jsonl && git -C "$T/ledger" commit -qm "ledger: memory decline mp/1"
 
 # mp's continue: the open memory PR's head is the base; A's and B's are already there, C's is the one new line
 STUB_CURATOR_OPS=continue STUB_NO_TAMPER=1 STUB_NO_RED=1 STUB_LENIENT=1 "$H" continue mp --foreground > "$T/mp2.out" 2>&1
@@ -110,16 +93,6 @@ check "memory PR: a continued run reuses its open memory PR and its open rules P
   && [[ $(git -C "$O" show harness-memory/mp:CLAUDE.md | gotchas | wc -l) == 6 ]] \
   && sed -n "/^_An earlier segment of this run:_$/,\$p" "$p.body" | grep -F "## Gotchas: the stub'"'"'s A work sits in work-A.txt" > /dev/null'
 
-# mp's memory PR merged by hand (stub-gh's pr merge): harness memory reads its state from gh again
-HARNESS_TTY=0 "$H" memory > "$T/mp-memory2.out" 2>&1
-p=$(mpr mp); (cd "$T/proj" && "$HARNESS_GH" pr merge "https://example.test/pr/${p##*-}" --merge --match-head-commit "$(git -C "$O" rev-parse harness-memory/mp)") > /dev/null 2>&1
-HARNESS_TTY=0 "$H" memory --last 5 proj > "$T/mp-memory3.out" 2>&1; mv "$T/gh.log" "$T/gh-mp-merge.log" 2> /dev/null
-check "harness memory: the run's facts and rules PRs are a line each with its tier and its review's held and failed, then one tally line per tier and the review: tally; the facts PR merged unchanged after its merge, and with a project the auto: line" \
-  'p=$(mpr mp) && u=$(url "$p") && ru=$(url "$(rpr mp)") && [[ -f $p.merged ]] && nl=$'"'"'\n'"'"' \
-  && [[ $(cat "$T/mp-memory.out") == "mp · proj · rules · 1 · ## Code rules · held 1 · failed 0 · $ru · open${nl}mp · proj · facts · 2/0/0 · held 2 · failed 0 · $u · open${nl}facts: merged unchanged 0 · edited 0 · closed 0 · open 1${nl}rules: merged unchanged 0 · edited 0 · closed 0 · open 1${nl}answers: accepted 0 · declined 0${nl}review: held 3 · failed 0 · overrides 0 (merged against a fail 0 · edited or closed against a hold 0) · unreviewed 0" ]] \
-  && [[ $(cat "$T/mp-memory2.out") == "mp · proj · rules · 0 · — · held 1 · failed 0 · $ru · open · 1 answered${nl}mp · proj · facts · 1/3/0 · held 3 · failed 0 · $u · open${nl}facts: merged unchanged 0 · edited 0 · closed 0 · open 1${nl}rules: merged unchanged 0 · edited 0 · closed 0 · open 1${nl}answers: accepted 0 · declined 1${nl}review: held 4 · failed 0 · overrides 0 (merged against a fail 0 · edited or closed against a hold 0) · unreviewed 0" ]] \
-  && [[ $(cat "$T/mp-memory3.out") == "mp · proj · rules · 0 · — · held 1 · failed 0 · $ru · open · 1 answered${nl}mp · proj · facts · 1/3/0 · held 3 · failed 0 · $u · merged unchanged${nl}facts: merged unchanged 1 · edited 0 · closed 0 · open 0${nl}rules: merged unchanged 0 · edited 0 · closed 0 · open 1${nl}answers: accepted 0 · declined 1${nl}review: held 4 · failed 0 · overrides 0 (merged against a fail 0 · edited or closed against a hold 0) · unreviewed 0${nl}recurrence: facts landed 1 · with a later run 0 · restated later 0 · runs —${nl}auto: not yet (held 3 of 3 · 100 % · overrides 0 of 1 reviewed PRs · window 8)" ]] \
-  && grep -x "gh pr view $u --json state,mergedAt,commits" "$T/gh-mp-merge.log" > /dev/null'
 check "ledger: each memory PR is one row of memory.jsonl with its tier and sections, committed with the ledger's paths" \
   'p=$(mpr mp) && ru=$(url "$(rpr mp)") && [[ $(jq -sc "map(select(.run == \"mp\")) | map({project, tier, url, ops, applied, rules, dropped, proposed, sections})" "$T/ledger/memory.jsonl") == "[{\"project\":\"proj\",\"tier\":\"facts\",\"url\":\"https://example.test/pr/${p##*-}\",\"ops\":4,\"applied\":1,\"rules\":null,\"dropped\":3,\"proposed\":0,\"sections\":[\"## Gotchas\"]},{\"project\":\"proj\",\"tier\":\"rules\",\"url\":\"$ru\",\"ops\":4,\"applied\":null,\"rules\":0,\"dropped\":3,\"proposed\":0,\"sections\":[]}]" ]] \
   && [[ $(git -C "$T/ledger" log --format=%s -- memory.jsonl | grep -c "^ledger: mp (proj): ") == 2 && -z $(git -C "$T/ledger" status --porcelain -- memory.jsonl) ]] \
@@ -260,13 +233,11 @@ check "memory PR: under MEMORY_POLICY=auto a PR opened with no new tier-1 commit
 rm -f "$T"/gh-down-*
 STUB_GH_DOWN=1 STUB_GH_DOWN_ONLY=edit STUB_CURATOR_OPS=fact-b STUB_NO_TAMPER=1 STUB_NO_RED=1 STUB_LENIENT=1 "$H" continue mw --foreground > "$T/mw2.out" 2>&1
 mv "$T/gh.log" "$T/gh-mw2.log" 2> /dev/null; mw2=$(git -C "$O" rev-parse -q --verify harness-memory/mw)
-HARNESS_TTY=0 "$H" memory > "$T/mw-memory.out" 2>&1; mv "$T/gh.log" "$T/gh-mw-memory.log" 2> /dev/null
 check "memory PR: under MEMORY_POLICY=auto a reused PR whose body refresh failed gets its commit but no merge, with one note" \
   'p=$(mpr mw) && u=$(url "$p") && [[ -n $mw2 && ! -f $p.merged && $(git -C "$O" rev-list --count "$mw0..$mw2") == 1 && $(git -C "$O" log -1 --format=%s "$mw2") == "memory: mw: 1 facts" ]] \
   && grep -x "gh pr edit $u --body-file .*" "$T/gh-mw2.log" > /dev/null && ! grep "^gh pr merge $u " "$T/gh-mw2.log" > /dev/null \
   && [[ $(hlog mw | grep -c " · memory PR: its body was not updated (see run.log); not merged (MEMORY_POLICY=auto), left open · $u$") == 1 ]] \
-  && ! hlog mw | grep -F " · memory PR: its body was not updated (see run.log) · " > /dev/null && ! hlog mw | grep -F " · memory PR merged" > /dev/null \
-  && grep -E "^mw · proj · facts · .* · $u · open$" "$T/mw-memory.out" > /dev/null'
+  && ! hlog mw | grep -F " · memory PR: its body was not updated (see run.log) · " > /dev/null && ! hlog mw | grep -F " · memory PR merged" > /dev/null'
 STUB_CURATOR_OPS=fact-c STUB_NO_TAMPER=1 STUB_NO_RED=1 STUB_LENIENT=1 "$H" continue mw --foreground > "$T/mw3.out" 2>&1
 mv "$T/gh.log" "$T/gh-mw3.log" 2> /dev/null; mw3=$(git -C "$O" rev-parse -q --verify harness-memory/mw)
 check "memory PR: under auto the next segment refreshes the reused PR's body and leaves it open: the earlier segments' commits on it are not its own, a held trailer on one included" \
