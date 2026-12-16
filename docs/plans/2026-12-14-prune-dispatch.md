@@ -42,12 +42,12 @@ A one-word alias, if wanted, goes in `~/.bashrc`: `alias sup='claude /supervise'
 | 3 | the removal spec: one harness run, three milestones in series (the memory work out · project facts without a curator · the request inbox and the desk out), defaults from Decisions 1 to 3 | `claude` session, delegated by the supervisor, docs only | – | done 2026-12-14 | PR #217 (`docs/specs/2026-12-14-prune.md`, 561 lines): three milestones, 9 features, a review last in each; every default names its Decision; five invariants (no kept behaviour loses its check, RAM untouched, no ledger file or origin branch touched, old records readable, removed whole); Predictions with a before column (2,080 names in `check-names.txt`, about 1,800 after; fast tier 1,189 checks in 134 s); falsifiers. Its estimate for the run: $45 to $75, 5 to 8 h |
 | 3b | the remote workflow and the three decisions: Michael's way of working on this box from his laptop and phone chosen first (ssh drops, no dictation, awkward images; herdr and other options researched), then Decisions 1 to 3 answered in its light and the spec amended to match | interactive `claude` session (handoff `docs/plans/2026-12-14-prune-handoff.md`) | – | done 2026-12-14 | `findings-and-research/2026-12-14-remote-workflow.md` on main (herdr, Remote Control and the other terminal and Claude Code options compared; the two videos Michael brought; the ledger's split of spend). Chosen: Remote Control for the phone, dictation and images; herdr on trial for a week for hand sessions; tmux unchanged under the harness. Decisions 1 to 3 answered as the spec's defaults, so the spec is unchanged; the run's brief now says decided, not default. The removal run held (Decision 7); pieces 3c, 8, 9 and 10 added |
 | 3c | Michael's remote setup: the ssh config and Windows Terminal profile, the tmux lines, one standing Remote Control server with `DESK_URL` pointed at it, and herdr installed on the box and the laptop for a one-week trial | Michael | – | given 2026-12-14 | – |
-| 4 | the harness arm of the removal (Decision 9): the harness builds P3 of the spec, and whatever the native arm (11) left unbuilt; at its end, also the backlog triggers' first real reading (moved from that list's row 3) | harness run | the spec (3) merged; the docs prune (2) merged; piece 1 done; the remote workflow session (3b) ended with Decisions 1 to 3 answered; **the native arm (11) ended, with P1 and P2 on main or stopped by a stop condition**; the live checkout level with origin (`harness sync`); no run of this repo alive | not started | ready: the native arm (11) ended with P1 and P2 on main; waits on Michael's yes to the command |
+| 4 | the harness arm of the removal (Decision 9): the harness builds P3 of the spec, and whatever the native arm (11) left unbuilt; at its end, also the backlog triggers' first real reading (moved from that list's row 3) | harness run | the spec (3) merged; the docs prune (2) merged; piece 1 done; the remote workflow session (3b) ended with Decisions 1 to 3 answered; **the native arm (11) ended, with P1 and P2 on main or stopped by a stop condition**; the live checkout level with origin (`harness sync`); no run of this repo alive | done 2026-12-16 | run `agent-harness-2026-12-16` (3/3, 01:58 to 03:45): P3 merged by PR #233, the record by PR #234. The supervisor's checks on `46fc7677`: the full suite 1,814 of 1,814 in 683.8 s (704.5 s before P3); all 69 removed check names read, each of the request inbox or the desk, 7 replaced by their kept half, 1 added (budget 1); −1,348 lines net against −1,200 to −1,600: held; 1,813 names left against about 1,800, 1,026 fast against about 1,030: held; no RAM setting, ledger file, `CLAUDE.md` line or event file changed; no curator session and no Memory row; record PR only: held. The backlog triggers' first real reading: `suite-time-budget` 1 of 3 met and `fix-triage` thin, neither due: held. $19.16 and 1.79 h, $6.39 and 0.60 h per feature: inside this repo's range ($2.52 to $8.23, 0.30 to 0.90 h), over its average ($4.44, 0.58 h). Not shown: whether the debrief after it reached Michael's phone (his word) |
 | 5 | n8n-home's half: remove what Decision 1 (b) drops (the memory card, workflow 42; the phone card, workflows 40 and 41, with its request path), under n8n-home's live-change protocol | `claude` session in `~/projects/n8n-home` | the removal run (4) merged, so the harness no longer sends what n8n stops taking; the park push (9) merged, so a park still reaches the phone once the card is gone | not started | – |
-| 6 | Michael's undo steps for what the run removed: disable the request inbox's installed unit; drop `DESK=` and other removed settings from his config | Michael | the removal run (4) merged | not started | – |
+| 6 | Michael's undo steps for what the run removed: disable the request inbox's installed units; drop `DESK=` and other removed settings from his config; two lines of his user file; level the live checkout | Michael | the removal run (4) merged | given 2026-12-16 | moved ahead of the park push (9): the units are enabled and link to files the next levelling deletes |
 | 7 | the read-only mode of the CLI (moved from the backlog triggers list, row 4): its spec's verb table cut to the verbs that remain, then built | harness run | the removal run (4) merged | not started | – |
 | 8 | the engine comparison: what a run must deliver written as a test, the candidates (the harness pruned · one Claude Code session with a scripted workflow of subagents · a board with attended sessions in panes) described, and one experiment designed on a real task with the ledger's yardsticks and its stop conditions | interactive `claude` session (handoff `docs/plans/2026-12-14-engine-comparison-handoff.md`) | – | done 2026-12-15 | `findings-and-research/2026-12-15-engine-comparison.md` on main: the test (4 must-pass lines from Michael's answers: hours unattended, a cost record, survives a crash, a queue across projects; 4 wanted; 3 frictions), the three candidates against it from Claude Code's own docs, the experiment. Found: a native session alone fails the queue and the unattended resume by construction, and the board is attended, so the harness is not retired; open is whether a native workflow can do the inside of a run. Decision 9 answered (split); piece 11 and Decision 10 added |
-| 9 | the park push: a park, a needs-Michael and a blocked notification go straight from the harness to ntfy with the "Answer with Claude" link; only the debrief is still sent to n8n first | built by the harness, unless Decision 10 is answered first and names another engine (a small spec first) | both arms of the removal (11 and 4) ended: they change the same files | not started | – |
+| 9 | the park push: a park, a needs-Michael and a blocked notification go straight from the harness to ntfy with the "Answer with Claude" link; only the debrief is still sent to n8n first | built by the harness, unless Decision 10 is answered first and names another engine (a small spec first) | both arms of the removal (11 and 4) ended: they change the same files | not started | ready (both arms ended); waits on Decision 13, who builds it |
 | 10 | a session's environment carries no `HERDR_*` variable, as it carries no `TMUX` | built by the harness, unless Decision 10 is answered first and names another engine | the herdr trial (3c) ended with herdr kept (Decision 8); both arms of the removal (11 and 4) ended | not started | – |
 | 11 | the native arm of the engine experiment: one interactive Claude Code session in tmux, in auto mode, with a workflow per milestone (a builder per feature, a review, a separate verifier, a PR per milestone), builds P1 and P2 of the removal spec and writes its own record | `claude` session in tmux, started by Michael (brief `docs/plans/2026-12-15-native-arm-brief.md`) | the engine comparison (8) on main; no run of this repo alive; the 5-hour usage window fresh | done 2026-12-15 | P1 merged by PR #228 at 14:53 and P2 by PR #229 at 15:28, the record by PR #230 (`findings-and-research/2026-12-15-engine-experiment-result.md`). $19.65 for 6 features, $3.27 each, against $4.44 and a range of $2.52 to $8.23: held; 1.60 h, 0.27 h per feature, against 0.58 h: held; 1 prompt of 3; no stop condition tripped after the relaunch. The supervisor's checks on `c31331c9` and after: the full suite 1882 of 1882 in 702.6 s; all 212 removed lines of `check-names.txt` read, each of removed behaviour or replaced by its kept half; no RAM setting, ledger file or `CLAUDE.md` line changed; the memory work's names left only in inert test settings and one quoted fact; the prices are Anthropic's list prices. Not shown: the crash test (not run), a usage limit (none hit), a push to the phone (Michael, 2026-12-16: "I don't believe I got the" notification, "but I'm not sure"). Before: relaunched 13:52:36 on 2026-12-15 by the supervisor at Michael's word (Decision 11 (a)), with settings for that session only so nothing waits for a person; the P1 workflow started with no prompt; P1's 6 hours end at 19:52:36, usage-limit waits not counted; prompts used: 1 of 3. The first start, 01:42, stood at the workflow approval prompt from 01:56 and built nothing. Before: its start is set for 01:42 on 2026-12-15, just after Michael's 5-hour window resets at 01:40 (first set for 05:50, moved at his word), by the engine comparison session at his ask, in tmux session `native` (`tmux kill-session -t native` before then cancels it) |
 
@@ -123,6 +123,14 @@ A one-word alias, if wanted, goes in `~/.bashrc`: `alias sup='claude /supervise'
     harness's own range of $2.52 to $8.23 per feature, with the verify, the PRs and the push shown: thinned;
     retired is not reachable, a native session has no queue and no unattended resume) · read from:
     `findings-and-research/2026-12-15-engine-experiment-result.md` and the harness arm's `harness report`.
+    Both arms have ended (2026-12-16; the rows side by side are in the result file): the native arm $3.27 and 0.27 h per
+    feature, the harness arm $6.39 and 0.60 h. The outcome is **mixed**: the native arm was right, in its bounds and
+    cheaper, but the push that tells Michael it needs him (W3) was not shown, its first start stood for 12 hours, and the
+    crash test was not run. About $5.02 of the harness arm's $19.16 is the initializer and the retro, spread over only 3
+    features, and $3.61 a review session that was lost · options: (a) kept as is, pruned, for unattended work, and native
+    workflows for work Michael is around for; (b) thinned: a spec for a thin harness over native workflows; (c) decide
+    after a second native trial that shows the push and a crash · recommended: **(a)**: a rebuild is more of the
+    harness building itself, and nothing has shown the native form safe unattended.
 11. **Decided 2026-12-15: (a)** (Michael: "(a) go on, but I want to ensure no other gaps & gates stop it this time, so
     let's ensure that's the case and then start it." The gaps found and closed: block 11, *The relaunch*.) · As asked:
     Does the native arm go on, with its 6 hours counted again? It stood from about 01:56 on 2026-12-15 at
@@ -144,6 +152,18 @@ A one-word alias, if wanted, goes in `~/.bashrc`: `alias sup='claude /supervise'
     · options: (a) the supervisor lands the wording PRs #228 and #229 propose, as one PR; (b) Michael edits it himself;
     (c) after piece 4 · recommended: **(a)**, before piece 4 starts, so its sessions are not told two things.
 
+13. **Open** · Who builds the park push (piece 9): a hand session or a harness run? · waits on it: piece 9, then 5 · The
+    list gave it to the harness, with a small spec first. It is one small change, and a run's fixed part (initializer,
+    verify, retro) was $7.21 of the last run's $19.16 · options: (a) one `claude` session that writes the decision file
+    and builds it in one PR (the command in block 9); (b) a spec session, then a harness run · recommended: **(a)**.
+14. **Open** · Is the lost-review fault fixed now? In the harness arm's run a review session ended its turn with its
+    reviewer still running in the background; the CLI stopped the reviewer after 10 minutes and the review was paid for
+    twice ($3.61). The retro's fix (`review-subagent-bg-ceiling` in the retro backlog): the driver sets
+    `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` for its sessions, and the coding prompt says reviews run in the foreground.
+    The setting's effect is the retro's claim, not checked here · waits on it: nothing; the next run (piece 7) could lose
+    a review the same way · options: (a) a small hand session before piece 7; (b) leave it in the backlog ·
+    recommended: **(a)**, if Decision 10 keeps the harness.
+
 ## Names
 
 | name | what it is |
@@ -164,6 +184,8 @@ A one-word alias, if wanted, goes in `~/.bashrc`: `alias sup='claude /supervise'
 | the native session | candidate B of the engine comparison: one interactive `claude` session that runs a workflow of subagents per milestone, with no harness around it |
 | the native arm, the harness arm | the two halves of the engine experiment (Decision 9): the native session builds P1 and P2 (piece 11), the harness builds P3 (piece 4) |
 | a workflow | Claude Code's own feature: a script the session writes that starts subagents in a fixed order; its run is listed under `/workflows` |
+| the live checkout | `~/projects/agent-harness` on `main`, where the driver runs from; `harness sync` levels it with origin when no run is alive |
+| the retro backlog | the one list of proposed harness fixes across runs (`harness backlog`); an item may carry a trigger, a condition the driver reads at every run's end |
 | the park push | the ntfy notification the harness sends when a run parks, with the "Answer with Claude" link (`park_actions`, `DESK_URL`) |
 | the read-only mode | `HARNESS_READONLY=1`: `bin/harness` refuses every verb that writes, starts or answers (spec `docs/specs/2026-12-02-harness-readonly.md`) |
 
@@ -282,11 +304,22 @@ card. Until piece 9 is merged the card stays.
 
 ### 6 · Michael's undo steps
 
-**What and why.** What the run removes from the code but cannot undo on the box. The commands are written when the
-run lands: by default, `systemctl --user disable --now harness-requests.path`, removing `DESK`, `DESK_MODEL` and
-`MEMORY_POLICY` from `~/.config/harness/config.sh`, and reinstalling the user file from `templates/user/CLAUDE.md`
-(P3 edits its lines about the removed verbs; `~/.claude` is Michael's). Found 2026-12-15: that template's line 31 still
-lists `memory` among the `harness` listing forms (PR #228's body); it goes before the reinstall, with P3 or after it.
+**What and why.** What the run removed from the code but cannot undo on the box. Found 2026-12-16: the request inbox's
+two units (`harness-requests.path`, active, and `harness-requests.service`) are links into the live checkout, whose
+files go when it is levelled, so they are disabled first. The user file is edited, not reinstalled from
+`templates/user/CLAUDE.md`: the installed one has a `## Gotchas` section the template lacks. The edit takes `memory` out
+of the listing forms (line 31) and "or a desk" out of line 37. `DESK_URL` stays.
+**The supervisor checks.** `systemctl --user list-unit-files | grep harness-requests` prints nothing; the config `grep`
+prints 0 (Michael's paste); lines 31 and 37 of `~/.claude/CLAUDE.md`; `git status -sb` in the live checkout level with
+origin. Left for the next session that changes code: line 31 of `templates/user/CLAUDE.md` still lists `memory`.
+**Takes.** A minute.
+
+```bash
+systemctl --user disable --now harness-requests.path harness-requests.service; systemctl --user daemon-reload
+sed -i -E '/^(DESK|DESK_MODEL|MEMORY_POLICY)=/d' ~/.config/harness/config.sh; grep -cE '^(DESK|DESK_MODEL|MEMORY_POLICY)=' ~/.config/harness/config.sh
+sed -i 's/^\(    `trends`, and `needs`, \)`memory`, /\1/; s/is for Michael, the queue or a desk\.$/is for Michael or the queue./' ~/.claude/CLAUDE.md
+harness sync
+```
 
 ### 7 · The read-only mode
 
@@ -405,8 +438,12 @@ routed. Found in piece 3b; outside the removal spec, which keeps the routing as 
 their actions, the event checks renamed for the kept half, `docs/architecture.md` and `README.md` in step.
 **The supervisor checks.** A stub run's park posts to ntfy with the "Answer with Claude" action and sends nothing to
 `EVENT_URL`; a debrief still sends its event; no check of kept behaviour gone.
-**Takes.** A guess: one feature, under an hour, $5 to $10 by the harness's own average. The command is written when
-Decision 9 is answered.
+**Takes.** A guess: one feature, under an hour, $5 to $10 by the harness's own average. The command, if Decision 13 is
+answered (a) (under (b) the supervisor writes a spec session's command instead):
+
+```bash
+cd ~/projects/agent-harness && claude --worktree park-push "Build piece 9 of docs/plans/2026-12-14-prune-dispatch.md, the park push, in one PR that you merge once the full suite is green. Today lib/notify.sh sends the kinds park, needs_michael, blocked and debrief to EVENT_URL (n8n) first, and to ntfy only when n8n refuses. Change it so only debrief goes to n8n: the routing arm in notify(), ROUTED in lib/notify.mjs and the comments that list the kinds. A park, a needs-Michael and a blocked end then post to ntfy directly with the title, priority, click and actions they have today, 'Answer with Claude' included when DESK_URL is set, and send nothing to EVENT_URL. A debrief keeps its event, its context bundle and its ntfy fallback unchanged. Write the checks first and watch them fail: event-hook.sh, event-run.sh and notify.test.mjs test the routing mostly through a park, so move what they prove about a routed event to a debrief, and lose no check of kept behaviour. Update docs/architecture.md, README.md and templates/user/config.sh, and write a decision file. Also take the removed memory verb out of line 31 of templates/user/CLAUDE.md. Never post to a real URL: use the stubs. List every check name added, replaced and removed in the PR body."
+```
 
 ### 10 · A session's environment carries no `HERDR_*`
 
@@ -420,6 +457,14 @@ file, updated in place.
 
 ## Log
 
+- **2026-12-16, supervisor, after the harness arm.** Piece 4 done and checked (its row); the arms' numbers are side by
+  side in the result file. What its green result hides: the spec's deletion list would have dropped the only checks of
+  three kept behaviours (`harness queue start` starts the runner; a replaced queue entry keeps a multi-line brief;
+  `harness answer` is byte for byte), which the run's own review found and fixed; one review session was lost to a
+  10-minute background limit ($3.61, Decision 14); one build session ran the full suite (692 s) against the fast-tier
+  rule. The run ran before the live checkout was levelled with P3, so the first run without the inbox and the desk is
+  the next one. Piece 6 given, ahead of piece 9, because the inbox's units link to files that go. Opened: Decisions 13
+  and 14; Decision 10 is ready to answer. Michael's remote setup (3c): herdr not on the box, no tmux session `rc`.
 - **2026-12-16, supervisor.** Decision 12 answered (a) and landed with this entry. Michael does not think a push reached
   him at the native session's end, but is not sure: W3 stays "not shown". herdr is not installed yet, so its hook check
   (block 3c) does not hold up piece 4. Nothing running or queued.
