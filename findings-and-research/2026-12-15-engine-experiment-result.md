@@ -212,3 +212,26 @@ What someone has to keep:
 
 Wording for `CLAUDE.md` that the two milestones propose, and only Michael can apply, is in the bodies of #228 (line 19)
 and #229 (the fact bullet under *Where things go*, which still says a coding session's edit is reverted).
+
+## The harness arm: P3 (added by the supervisor, 2026-12-16)
+
+Run `agent-harness-2026-12-16`, 3 features, PR #233; figures from `harness report`. One run per arm, on different
+milestones of one spec, so the gap is an indication, not a measurement.
+
+| | The native arm (P1, P2) | The harness arm (P3) | The ledger, this repo |
+|---|---|---|---|
+| features | 6 | 3 | 283 |
+| dollars, total | $19.65 | $19.16 | |
+| dollars per feature | $3.27 | $6.39 | $4.44 ($2.52 to $8.23) |
+| hours, total | 1.60 (from the relaunch) | 1.79 | |
+| hours per feature | 0.27 | 0.60 | 0.58 (0.30 to 0.90) |
+| tokens per feature | 4.2M | 6.2M | 6.3M and 7.4M |
+| verify held first time | yes, both milestones | yes | |
+| first-attempt pass rate | 1.00 | 0.67 (the review needed a second session) | 1.00 in the last two runs |
+| review's share of the cost | 26 % (with its fixes) | 37.8 % | 18 % in the newest run before |
+| lines | −5,673 and +14 net | −1,348 net | |
+| the start | stood 12 h at an approval prompt, then relaunched | unattended | |
+
+**Where the harness arm's money went:** initializer $4.69, build $4.70, review $7.25, verify $2.19, retro $0.33. The
+initializer and the retro are paid once per run, here over 3 features. $3.61 of the review was a session lost when the
+CLI stopped its background reviewer after 10 minutes. Without those three the arm is $3.51 per feature.
