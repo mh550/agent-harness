@@ -21,3 +21,9 @@
 - 2026-12-16 03:35 · context.md for P3: 12717 bytes
 - 2026-12-16 03:44 · P3: checks +1 ~7 −69 against a budget of 1
 - 2026-12-16 03:44 · P3 verified and tagged run/agent-harness-2026-12-16/P3
+- 2026-12-16 03:44 · P3 merged into main · https://github.com/mh550/agent-harness/pull/233
+- 2026-12-16 03:44 · lane P3 closed (P3 merged)
+- 2026-12-16 03:44 · lane P3: branch harness-lane/agent-harness-2026-12-16/P3 deleted (merged)
+- 2026-12-16 03:44 · every feature passes
+- 2026-12-16 03:44 · run ended (done): 3/3 passing · 6 sessions (6 real) · 3 features passed · $18.83 · 1.4 h · by kind: init 1 ($4.69), coding 4 ($11.81), entry-resume 1 ($0.14), verify 1 ($2.19) · by model: claude-fable-5-1 1 ($4.69), claude-opus-5-5 6 ($14.14)
+- 2026-12-16 03:44 · services stopped (done)
