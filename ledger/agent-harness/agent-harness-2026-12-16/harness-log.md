@@ -1,0 +1,31 @@
+- 2026-12-16 02:09 · test count: parsed (generic)
+- 2026-12-16 02:17 · feature list written: 0/3 passing
+- 2026-12-16 02:17 · lint: 1 finding (review-small: 1); the list is not edited — first: P3-03 step - review-small
+- 2026-12-16 02:17 · lane P3 opened (slot 0, port 7840, from a76fd1af)
+- 2026-12-16 02:17 · context.md for P3-01: 4947 bytes
+- 2026-12-16 02:24 · P3-01: suite ran 1x (129 s) in the session
+- 2026-12-16 02:24 · P3-01 · claude-opus-5-5 · passes=true · 6 min · 1/3 passing
+- 2026-12-16 02:24 · context.md for P3-02: 6216 bytes
+- 2026-12-16 02:44 · P3-02: suite ran 1x (692 s) in the session
+- 2026-12-16 02:44 · P3-02 · claude-opus-5-5 · passes=true · 20 min · 2/3 passing · tests 1813
+- 2026-12-16 02:44 · review P3-03: 1679 changed lines, at or over 0; opus
+- 2026-12-16 02:44 · context.md for P3-03: 7688 bytes
+- 2026-12-16 02:56 · P3-03: suite ran 0x (0 s) in the session
+- 2026-12-16 02:56 · P3-03: entry.json written on a resume
+- 2026-12-16 02:56 · P3-03 · claude-opus-5-5 · passes=false · 11 min · 2/3 passing · tests 1813
+- 2026-12-16 02:56 · review P3-03: 1679 changed lines, at or over 0; opus
+- 2026-12-16 02:56 · context.md for P3-03: 7948 bytes
+- 2026-12-16 03:24 · P3-03: suite ran 1x (128 s) in the session
+- 2026-12-16 03:24 · P3-03 · claude-opus-5-5 · passes=true · 27 min · 3/3 passing · tests 1813
+- 2026-12-16 03:24 · verify P3: suite cache cleared; the suite runs in full on the verified tree
+- 2026-12-16 03:35 · context.md for P3: 12717 bytes
+- 2026-12-16 03:44 · P3: checks +1 ~7 −69 against a budget of 1
+- 2026-12-16 03:44 · P3 verified and tagged run/agent-harness-2026-12-16/P3
+- 2026-12-16 03:44 · P3 merged into main · https://github.com/mh550/agent-harness/pull/233
+- 2026-12-16 03:44 · lane P3 closed (P3 merged)
+- 2026-12-16 03:44 · lane P3: branch harness-lane/agent-harness-2026-12-16/P3 deleted (merged)
+- 2026-12-16 03:44 · every feature passes
+- 2026-12-16 03:44 · run ended (done): 3/3 passing · 6 sessions (6 real) · 3 features passed · $18.83 · 1.4 h · by kind: init 1 ($4.69), coding 4 ($11.81), entry-resume 1 ($0.14), verify 1 ($2.19) · by model: claude-fable-5-1 1 ($4.69), claude-opus-5-5 6 ($14.14)
+- 2026-12-16 03:44 · services stopped (done)
+- 2026-12-16 03:45 · summary.json and report.md kept in the state dir (harness report reads them after gc)
+- 2026-12-16 03:45 · record PR merged into main · https://github.com/mh550/agent-harness/pull/234

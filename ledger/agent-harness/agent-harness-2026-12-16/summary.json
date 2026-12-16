@@ -1,0 +1,227 @@
+{
+  "run": "agent-harness-2026-12-16",
+  "project": "agent-harness",
+  "branch": "harness/agent-harness-2026-12-16",
+  "started": "2026-12-16T06:58:16.000Z",
+  "ended_at": "2026-12-16T08:45:36.000Z",
+  "end_reason": "done",
+  "continuations": 0,
+  "features": {
+    "total": 3,
+    "passing": 3,
+    "verified": 3,
+    "merged": 3
+  },
+  "milestones": [
+    {
+      "id": "P3",
+      "features": 3,
+      "passing": 3,
+      "verified": true,
+      "merged": true
+    }
+  ],
+  "tests": {
+    "start": 1882,
+    "end": 1814
+  },
+  "flakes": {
+    "count": 0,
+    "names": {}
+  },
+  "fix_rounds": {
+    "opened": 0,
+    "fixed": 0,
+    "by_milestone": {}
+  },
+  "suite_runs": {
+    "sessions": 4,
+    "full": 1,
+    "fast": 2,
+    "runs": 3,
+    "full_per_session": 0.3,
+    "fast_per_session": 0.5
+  },
+  "checks": {
+    "added": 1,
+    "replaced": 7,
+    "removed": 69,
+    "source": "fixture",
+    "by_milestone": {
+      "P3": {
+        "added": 1,
+        "replaced": 7,
+        "removed": 69,
+        "budget": 1
+      }
+    }
+  },
+  "conflicts": {
+    "resolved": 0,
+    "escalated": 0,
+    "sessions": 0
+  },
+  "resolutions": [],
+  "cost": {
+    "total": 19.16,
+    "per_passing_feature": 6.39,
+    "by_role": {
+      "init": 4.69,
+      "build": 4.7,
+      "review": 7.25,
+      "verify": 2.19,
+      "retro": 0.33
+    },
+    "by_model": {
+      "claude-fable-5-1": 4.69,
+      "claude-opus-5-5": 14.14,
+      "claude-sonnet-5-5": 0.33
+    },
+    "manager": 0
+  },
+  "time": {
+    "wall_h": 1.79,
+    "sessions_h": 1.4,
+    "driver_h": 0.39,
+    "by_role_h": {
+      "init": 0.13,
+      "build": 0.45,
+      "review": 0.66,
+      "verify": 0.15,
+      "retro": 0.01
+    }
+  },
+  "lanes": {
+    "max_open": 1,
+    "lane_hours": 1.45,
+    "wall_hours": 1.79
+  },
+  "helper": {
+    "restarts": 0,
+    "off": 0,
+    "whys": {}
+  },
+  "tokens": {
+    "in": 834,
+    "cache_read": 16900809,
+    "cache_write": 1365203,
+    "out": 194823,
+    "cache_hit_rate": 0.925,
+    "context_peak": 255772,
+    "by_role": {
+      "init": {
+        "in": 578,
+        "cache_read": 1378951,
+        "cache_write": 117202,
+        "out": 39922
+      },
+      "build": {
+        "in": 94,
+        "cache_read": 6539851,
+        "cache_write": 319611,
+        "out": 41729
+      },
+      "review": {
+        "in": 114,
+        "cache_read": 6526059,
+        "cache_write": 701383,
+        "out": 85854
+      },
+      "verify": {
+        "in": 34,
+        "cache_read": 2113389,
+        "cache_write": 170459,
+        "out": 20338
+      },
+      "retro": {
+        "in": 14,
+        "cache_read": 342559,
+        "cache_write": 56548,
+        "out": 6980
+      }
+    }
+  },
+  "per_verified_feature": {
+    "cost": 6.39,
+    "tokens": 6153890
+  },
+  "orientation": {
+    "tokens": 3425734,
+    "turns": 26,
+    "seconds": 586.2
+  },
+  "rework": [
+    "P3-03"
+  ],
+  "first_attempt_pass_rate": 0.67,
+  "verify_fail_rate": 0,
+  "review": {
+    "cost_pct": 37.8,
+    "found_nothing": 0,
+    "reviews": 1
+  },
+  "harness": {
+    "version": "1de97c71",
+    "dirty": false
+  },
+  "sessions": {
+    "total": 7,
+    "real": 7,
+    "environmental": 0
+  },
+  "guards": {
+    "repairs": 0,
+    "red_unpass": 0,
+    "verify_failed": 0,
+    "limit_waits": 0,
+    "verify_escalations": 0,
+    "merges": 1
+  },
+  "features_detail": [
+    {
+      "id": "P3-01",
+      "milestone": "P3",
+      "kind": "build",
+      "model": "opus",
+      "passes": true,
+      "verified": true,
+      "merged": true,
+      "sessions": 1,
+      "refused": 0,
+      "minutes": 7,
+      "cost": 1.31,
+      "cause": null,
+      "detail": null
+    },
+    {
+      "id": "P3-02",
+      "milestone": "P3",
+      "kind": "build",
+      "model": "opus",
+      "passes": true,
+      "verified": true,
+      "merged": true,
+      "sessions": 1,
+      "refused": 0,
+      "minutes": 20,
+      "cost": 3.39,
+      "cause": null,
+      "detail": null
+    },
+    {
+      "id": "P3-03",
+      "milestone": "P3",
+      "kind": "review",
+      "model": "opus",
+      "passes": true,
+      "verified": true,
+      "merged": true,
+      "sessions": 2,
+      "refused": 0,
+      "minutes": 39,
+      "cost": 7.11,
+      "cause": null,
+      "detail": null
+    }
+  ]
+}
