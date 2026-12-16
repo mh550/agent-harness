@@ -7,6 +7,19 @@ The feature list (`feature_list.json`, same directory): P3-01 the request inbox 
 
 To steer: edit `INBOX.md` on branch `harness/agent-harness-2026-12-16` from the GitHub app. Its first line `status: run` → `status: pause` or `status: stop`; answers to questions go under `## Answers`. The harness pulls before every session.
 
+### 2026-12-16 03:24 · P3-03 · passes
+
+The P3 review: 0 Critical, 1 Important, 2 Minor, all fixed. The Important one: the request inbox's deleted check file held the only checks of three kept behaviours (harness queue start starts the runner, a replaced queue entry keeps a multi-line brief one argument, harness answer writes its text byte for byte). Two kept checks now cover the first two; one new check covers the third.
+
+- **Files:** docs/plans/2026-12-16-P3-review.md, tests/checks/gc-tmux.sh, tests/checks/queue-debrief.sh, tests/checks/continue-busy.sh, tests/fixtures/check-names.txt, tests/fixtures/check-names-fast.txt, lib/driver.sh, journal/decisions/2026-12-15-memory-abandoned.md
+- **Verified:** Fast tier green once, last: 1027 tests, 128 s. Each of the three checks fails in a scratch copy with its behaviour broken, and passes in the worktree: gc-tmux 5/5, continue-busy 9/9, queue-debrief 74/74. Also park-desk 40/40, event-hook 12/12, lanes-run 13/13. The reviewer ran harness gc --dry-run on one stub state with main's code and HEAD's: the only difference is main's DESKS 0 line; its notifications match main's. No stub run ended `blocked on ...`: that end was checked through endKind's code and unit test only. The event-path diff and the RAM grep are empty. The full suite was not run; it runs at verify.
+- **Tests:** 1813 → 1814
+- **Discovery** (affects run): After the run, Michael refreshes his installed user CLAUDE.md from templates/user/CLAUDE.md (its last harness-commands line now ends `is for Michael or the queue`); this belongs in the P3 pull request's body, with the request inbox's units to disable
+- **Discovery** (affects run): queue-debrief.sh's `trends --by version groups the runs` fails in a scratch copy of the tree that leaves out ledger/; it passes in a worktree
+- **Discovery** (affects run): The reviewer subagent's one `git grep` over the tracked tree also printed lines of ledger/agent-harness/agent-harness-2026-10-26/ (the project rules say not to open ledger/); nothing was written there and none of it was used
+- **Proposed change:** P3-03 step 5's list of allowed leftover hits should also name the check-file name park-desk in comments of suite-length.sh, lanes-slots.sh and resident-helper-run.sh, since park-desk.sh keeps its name
+- *04-P3-03 · claude-opus-5-5*
+
 ### 2026-12-16 02:56 · P3-03 · not yet
 
 The review is not done: the session ended while the Opus reviewer subagent was still running. It returned no findings and wrote no review file, so there is no findings count. The diff-level steps were checked by hand and held; one comment slip was found in lib/driver.sh's header and is not fixed. No file changed, nothing committed, no suite run.
