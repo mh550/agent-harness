@@ -7,6 +7,18 @@ The feature list (`feature_list.json`, same directory): P3-01 the request inbox 
 
 To steer: edit `INBOX.md` on branch `harness/agent-harness-2026-12-16` from the GitHub app. Its first line `status: run` → `status: pause` or `status: stop`; answers to questions go under `## Answers`. The harness pulls before every session.
 
+### 2026-12-16 02:56 · P3-03 · not yet
+
+The review is not done: the session ended while the Opus reviewer subagent was still running. It returned no findings and wrote no review file, so there is no findings count. The diff-level steps were checked by hand and held; one comment slip was found in lib/driver.sh's header and is not fixed. No file changed, nothing committed, no suite run.
+
+- **Verified:** Read-only commands on a76fd1af...4890b700, no test run. checks-diff: check-names.txt added 0, replaced 7, removed 69; check-names-fast.txt 0, 5, 42. Event-path diff (step 6's files): empty. RAM grep with exit 137: nothing. Leftover grep: no code hit, only history fixtures, tests/split.sh, and the check-file name park-desk in three comments (suite-length.sh, lanes-slots.sh, resident-helper-run.sh). architecture.md sections 1 to 17 are consecutive. Not done: each removed name read in main's check file, gc --dry-run against main's, park-desk and event-hook runs, the review file, the fast tier.
+- **Dead end:** one reviewer subagent in the background for all six review points, its review file written at the end — the session ended before it returned: docs/plans/2026-12-16-P3-review.md does not exist. Its scratch copies of both trees and its scripts are in /tmp/harness/agent-harness/agent-harness-2026-12-16/lanes/P3/review/ (head, main, mut, out, *.sh), unread. Next time have it write the review file as it goes, and wait for it before ending
+- **Discovery** (affects P3-03): lib/driver.sh:24-25, header step 4: removing the desk clause lost the comma between 'a notification' and 'a retro session', and left a short line; a Minor to fix in P3-03
+- **Discovery** (affects P3-03): P3.diff (git diff main...HEAD) is written at /tmp/harness/agent-harness/agent-harness-2026-12-16/P3.diff; main's two name fixtures are in lanes/P3/check-names.base and check-names-fast.base beside it
+- **Discovery** (affects P3-03, run): skills/harness-answer/SKILL.md's Facts cite stale lines (lib/driver.sh:527-533, bin/harness:367 and 372-381, lib/queue.sh:29); they were already wrong on main, so P3 did not cause it; its check only tests that a file:line is cited
+- **Proposed change:** P3-03 step 5's list of allowed leftover hits should also name the check-file name park-desk in comments of suite-length.sh, lanes-slots.sh and resident-helper-run.sh, since park-desk.sh keeps its name
+- *03-P3-03 · claude-opus-5-5*
+
 ### 2026-12-16 02:44 · P3-02 · passes
 
 The desk (harness desk, lib/desk.sh, prompts/desk.md, DESK=1) is deleted whole: settings, its callers in the driver, lane, record and debrief, gc's DESKS step, the freed run ids, 29 checks, two fixtures, the stub's interactive branch, its docs. DESK_URL and Answer with Claude stay. One desk check also held kept behaviour (harness merge repeats a refused merge): that half stays as its own check.
