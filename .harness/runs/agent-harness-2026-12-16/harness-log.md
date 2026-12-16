@@ -1,1 +1,3 @@
 - 2026-12-16 02:09 · test count: parsed (generic)
+- 2026-12-16 02:17 · feature list written: 0/3 passing
+- 2026-12-16 02:17 · lint: 1 finding (review-small: 1); the list is not edited — first: P3-03 step - review-small
