@@ -17,7 +17,7 @@ mo() {   # [HARNESS_MERGE_ONLY=1]: merge_one M1 on the coordinator, gh a fake th
   ( source "$HH/lib/record.sh"; HARNESS_HOME=$HH; source "$HH/lib/needs.sh"
     STATE=$U/st LS=$U/st RWT=$U/wt/run REC=$U/wt/run/.harness/runs/u RUN_DIR=.harness/runs/u RUN_ID=u PROJECT_NAME=proj MAIN_BRANCH=main RBRANCH=harness/u
     LIST=$REC/feature_list.json LBRANCH="" HARNESS_WT=$U/wt/run MERGE_POLICY=auto HARNESS_SCRATCH_ROOT=$U/fix; F() { node "$HH/lib/features.mjs" "$@"; }
-    note() { echo "$*" >> "$U/notes"; }; log() { :; }; sync_record() { :; }; notify() { :; }; desk() { :; }; pr_body() { echo body; }; gh_url() { :; }; lane_branch_gone() { :; }
+    note() { echo "$*" >> "$U/notes"; }; log() { :; }; sync_record() { :; }; notify() { :; }; pr_body() { echo body; }; gh_url() { :; }; lane_branch_gone() { :; }
     ghf() { case "$1 $2" in "pr view") return 1 ;; "pr create") echo https://github.com/t/u/pull/9 ;; "pr merge") echo "$*" >> "$U/merged" ;; esac; }; GH=ghf
     export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
     cd "$U/wt/run" && merge_one M1; echo "rc=$?" ); }

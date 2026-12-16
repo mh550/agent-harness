@@ -19,10 +19,10 @@ T=$(mktemp -d); echo "tmp: $T"
 # the gh stub's `pr merge` (161 GB, 73 million files) from the suite's runs since 2026-10-25 (check-budget asserts it)
 export TMPDIR=$T/tmp; mkdir -p "$TMPDIR"
 unset TMUX TMUX_PANE   # inside Michael's tmux, plain `tmux` talks to his server: the suite must never
-export TMUX_TMPDIR=$T/tmux HARNESS_DESK_SESSION=h-desk-test-$$; mkdir -p "$TMUX_TMPDIR"   # a private tmux server
+export TMUX_TMPDIR=$T/tmux; mkdir -p "$TMUX_TMPDIR"   # a private tmux server
 trap 'for w in "$T"/evaltmp/*/harness; do [[ -d $w ]] && git -C "$HERE/.." worktree remove --force "$w"; done 2> /dev/null   # the harness worktree of a killed eval
   for p in $(cat "$T"/scope/*.pids "$T"/left.pids 2> /dev/null); do kill "$p"; done 2> /dev/null   # sleeps a stub session left
-  tmux kill-session -t "=$HARNESS_DESK_SESSION" 2> /dev/null; [[ $TMUX_TMPDIR == "$T/tmux" ]] && tmux kill-server 2> /dev/null; [[ ${KEEP:-} ]] || rm -rf "$T"' EXIT   # the server is ours alone
+  [[ $TMUX_TMPDIR == "$T/tmux" ]] && tmux kill-server 2> /dev/null; [[ ${KEEP:-} ]] || rm -rf "$T"' EXIT   # the server is ours alone
 trap 'exit 143' TERM   # the runner's TEST_FILE_TIMEOUT or stop: the EXIT trap above still runs (rm -rf $T, the tmux server)
 export HARNESS_STATE=$T/state HARNESS_WORKTREES=$T/wt HARNESS_SCRATCH_ROOT=$T/scratch HARNESS_PAUSE_POLL=1 HARNESS_LANE_POLL=1 \
   HARNESS_CLAUDE=$HERE/stub-claude.sh HARNESS_GH=$HERE/stub-gh.sh HARNESS_CURL=$HERE/stub-curl.sh STUB_DIR=$T HARNESS_LEDGER=$T/ledger \
@@ -72,8 +72,6 @@ curl_with() { awk -v k="$1" 'BEGIN { RS = "===\n" } index($0, k) { printf "%s", 
 curl_body() { curl_with "$1" | sed '1,/^--data-binary$/d' | sed '$d'; }   # its data: the lines between --data-binary and the URL
 curl_last() { awk -v k="$1" 'BEGIN { RS = "===\n" } index($0, k) { b = $0 } END { printf "%s", b }' "$T/curl.log" 2>/dev/null; }   # the last call containing $1
 curl_count() { awk -v k="$1" 'BEGIN { RS = "===\n" } index($0, k) { n++ } END { print n + 0 }' "$T/curl.log" 2>/dev/null; }   # how many calls contain $1
-win() { tmux list-windows -t "=$HARNESS_DESK_SESSION" -F '#{window_id} #{window_name}' 2> /dev/null | awk -v w="$1" '$2 == w { print $1 }'; }
-wins() { tmux list-windows -t "=$HARNESS_DESK_SESSION" -F '#W' 2> /dev/null; }
 # wait_for <max s> <command…>: the command (quiet) every 0.1 s until it exits 0 (0), or <max> s by the clock, not by
 # counted rounds (a loaded box's rounds are slow), then one line on stderr (1). In the caller's shell: `eval '<expr>'` sees its variables.
 # Whole seconds only (2 otherwise): the limit is integer arithmetic, and a failing one would never end the wait
@@ -87,14 +85,12 @@ wait_for() { local _wf_max=$1 _wf_t0=${EPOCHREALTIME/[.,]/}; shift
 # it, stub_wait <name> [<max s>] waits (default 60 s) until it is open
 stub_go() { mkdir -p "$T/barriers" && : > "$T/barriers/$1"; }
 stub_wait() { wait_for "${2:-60}" test -e "$T/barriers/$1"; }
-in_has() { wait_for 30 grep -q "$2" "$1"; }   # send-keys is asynchronous: wait for the typed line
 tended() { local d=$1; wait_for 60 eval '[[ -f $d/ended && ! -f $d/driver.pid ]]'; }   # <state dir>: its run ended and its driver gone (finish writes ended before the retro)
 # the stub's hold-coding: every coding session after this says held-<run>[-<id>] and waits for release-<run>[-<id>]
 held() { rm -f "$T"/held-* "$T"/release-* "$T"/vwait-*; : > "$T/hold-coding"; }
 ats() { hlog "$1" | grep -n -m1 -E -- "$2" | cut -d: -f1; }   # <run> <ERE>: the line of the first note matching
-desk_of() { grep -lx "desk · $1\( · .*\)\?" "$T"/desk/*.args 2> /dev/null | sort -V | tail -1; }   # the newest desk of run $1 (.args; .in beside it)
 GHP=https://github.com/test/proj
-# the debrief sections' helpers (queue-debrief, and L5 calls settle, the desk ran, in files of their own since P0-02)
+# the debrief sections' helpers (queue-debrief, and L5 calls settle, in files of their own since P0-02)
 HH=$(cd "$HERE/.." && pwd)
 settle() {   # the runner's debrief is detached: wait until no debrief process is left. The runner starts it as
   # $HERE/../bin/harness (setsid -f: forked before the runner exits), which execs $HH/lib/debrief.sh: the pattern

@@ -232,8 +232,8 @@ test("lane.mjs: runEnd: blocked, parked and needs all at once", () => {
   assert.deepEqual(ending({ parked: ["p"], blocked: ["p", "b"], needs: ["M1"], next: "F1\topus\tM3" }), answer({ parked: ["p"], blocked: ["b"], needs: ["M1"] }));
 });
 
-// ---- endKind: finish's reason → card kind, notification priority, desk ----
-const kind = (needs = "", high = false, desk = false) => ({ needs, high, desk });
+// ---- endKind: finish's reason → card kind, notification priority ----
+const kind = (needs = "", high = false) => ({ needs, high });
 
 test("lane.mjs: endKind: feature-list edits have their card and the high priority", () => {
   assert.deepEqual(endKind("feature-list edits"), kind("feature_list_edits", true));
@@ -247,11 +247,11 @@ test("lane.mjs: endKind: usage limit has its card, no high priority", () => {
 test("lane.mjs: endKind: weekly budget has its card, no high priority", () => {
   assert.deepEqual(endKind("weekly budget (90% used)"), kind("weekly_budget"));
 });
-test("lane.mjs: endKind: blocked on is high and the desk, no card of its own", () => {
-  assert.deepEqual(endKind("blocked on F1,F2"), kind("", true, true));
+test("lane.mjs: endKind: blocked on is high, no card of its own", () => {
+  assert.deepEqual(endKind("blocked on F1,F2"), kind("", true));
 });
-test("lane.mjs: endKind: waiting on Michael is high and the desk, no card of its own", () => {
-  assert.deepEqual(endKind("waiting on Michael: M1; blocked on F1"), kind("", true, true));
+test("lane.mjs: endKind: waiting on Michael is high, no card of its own", () => {
+  assert.deepEqual(endKind("waiting on Michael: M1; blocked on F1"), kind("", true));
 });
 test("lane.mjs: endKind: done, the deadline and a session cap have none", () => {
   for (const r of ["done", "deadline", "session cap (3)", "no feature left to try", ""]) assert.deepEqual(endKind(r), kind(), r);
@@ -303,10 +303,10 @@ test("lane.mjs: main: run-end takes lines and answers the lists comma-joined", a
   assert.equal((await sameAsCli("lane.mjs", ["run-end", "2/3 passing", "p\nq", "b\np\na", "F1\topus\tM3", "M1", "M2"])).out, "done 0\nparked p,q\nblocked b,a\nneeds M1,M2\n");
   assert.equal((await sameAsCli("lane.mjs", ["run-end", "3/3 passing", "", "", ""])).out, "done 1\nparked \nblocked \nneeds \n");
 });
-test("lane.mjs: main: end-kind gives the card, the priority and the desk", async () => {
-  assert.equal((await sameAsCli("lane.mjs", ["end-kind", "feature-list edits"])).out, "needs feature_list_edits\nhigh 1\ndesk 0\n");
-  assert.equal((await sameAsCli("lane.mjs", ["end-kind", "blocked on F1"])).out, "needs \nhigh 1\ndesk 1\n");
-  assert.equal((await sameAsCli("lane.mjs", ["end-kind", "done"])).out, "needs \nhigh 0\ndesk 0\n");
+test("lane.mjs: main: end-kind gives the card and the priority", async () => {
+  assert.equal((await sameAsCli("lane.mjs", ["end-kind", "feature-list edits"])).out, "needs feature_list_edits\nhigh 1\n");
+  assert.equal((await sameAsCli("lane.mjs", ["end-kind", "blocked on F1"])).out, "needs \nhigh 1\n");
+  assert.equal((await sameAsCli("lane.mjs", ["end-kind", "done"])).out, "needs \nhigh 0\n");
 });
 test("lane.mjs: main: an unknown question is the usage line and exit 2", async () => {
   assert.deepEqual(await sameAsCli("lane.mjs", ["nope"]), { rc: 2, out: "" });

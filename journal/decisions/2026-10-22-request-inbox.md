@@ -72,3 +72,5 @@ Contracts (v1, fixed: n8n-home's `docs/specs/2026-10-22-harness-reporter.md` §4
     `cmd_continue` out of this run; the refusal holds until then.
   - A real runner in the suite: the runner start is seen through gc-tmux's tmux shim, with `HARNESS_NO_RUNNER` unset
     for that one call.
+
+Updated in place 2026-12-16: removed, Decision 1 (b) (decisions/2026-12-15-memory-abandoned).

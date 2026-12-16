@@ -2,11 +2,7 @@
 # Stand-in for `claude -p` in tests: acts out initializer / coding / verify / retro sessions keyed on the prompt's exact
 # first line (the feature id and milestone are read from the `Feature:`/`Milestone:` lines under `# This session`), including scripted misbehaviour, and prints stream-json lines like the real CLI. Usage limits replay the real
 # lines captured on 2026-10-17 (fixtures/usage-limit.jsonl), finished sessions the 2026-10-21 capture
-# (fixtures/usage-tokens.jsonl): fakes mirror the live API. Without -p it is a desk
-# (`claude --remote-control <name>`, no -p, in tmux): it prints the pane line of fixtures/remote-control-pane.txt with
-# session_TEST<n>, records argv and $PWD in $STUB_DIR/desk/<n>-<name>.args, its environment's names in <n>-<name>.env
-# and each typed line in <n>-<name>.in. STUB_DESK_MENU=1: after the first typed line it shows the permission dialog of
-# fixtures/permission-menu.txt (the desk asks to run a command) and takes nothing more as an answer.
+# (fixtures/usage-tokens.jsonl): fakes mirror the live API.
 # STUB_STALE_GREEN=<id>: that feature's first coding session leaves the suite red (BROKEN) and writes an empty green
 # marker for that tree into $HARNESS_CHECK_CACHE (a stale cached green, R4), then marks the feature passing.
 # STUB_PLANT_MARKERS=<id>: that feature's first coding session writes a red-<key>, a green-<key> (`99 tests`) and a
@@ -109,24 +105,10 @@
 set -euo pipefail
 export STUB_GIT_UP=1   # a session's own git never sees tests/stub-git-down.sh's outage: under set -e a failed push would end it as no real session ends
 HERE=$(cd "$(dirname "$0")" && pwd)
-ARGS=("$@"); prompt="" headless=0 rc="" resume=""
+ARGS=("$@"); prompt="" resume=""
 while (( $# )); do
-  [[ $1 == -p || $1 == --print ]] && headless=1
-  [[ $1 == --remote-control ]] && rc=${2:-}
   [[ $1 == --resume ]] && resume=${2:-}
   [[ $1 == -p && -n ${2:-} && ${2:-} != -* ]] && { prompt=$2; shift; }; shift; done
-if (( ! headless )) && [[ -n $rc ]]; then   # interactive (a desk): the pane line Remote Control prints, then each typed line to <name>.in
-  mkdir -p "$STUB_DIR/desk"; n=$(( $(cat "$STUB_DIR/desk/count" 2>/dev/null || echo 0) + 1 )); echo "$n" > "$STUB_DIR/desk/count"
-  name=$n-$(printf '%s' "$rc" | LC_ALL=C tr -cs 'A-Za-z0-9._-' _); name=${name%_}
-  { printf '%s\n' "${ARGS[@]}"; echo "PWD=$PWD"; } > "$STUB_DIR/desk/$name.args"
-  env | cut -d= -f1 | sort > "$STUB_DIR/desk/$name.env"
-  [[ ${STUB_DESK_NO_URL:-} == 1 ]] || sed -n "2s/session_[^[:space:]]*/session_TEST$n/p" "$HERE/fixtures/remote-control-pane.txt"
-  while IFS= read -r line; do
-    printf '%s\n' "$line" >> "$STUB_DIR/desk/$name.in"
-    [[ ${STUB_DESK_MENU:-} == 1 && $(wc -l < "$STUB_DIR/desk/$name.in") == 1 ]] && sed 1d "$HERE/fixtures/permission-menu.txt"
-  done
-  exit 0
-fi
 [[ -n $prompt ]] || prompt=$(cat)   # `claude -p` with the prompt on stdin
 first=$(head -1 <<< "$prompt")
 RES=$HERE/fixtures/claude-resume SESS=${STUB_DIR:-/nonexistent}/sessions
@@ -143,7 +125,7 @@ else   # the session starts before anything else, a refused one too: its init li
   [[ ${STUB_NO_INIT_LINE:-} ]] || sed -n 3p "$RES/first.jsonl" | jq -c --arg id "$sid" --arg cwd "$PWD" '.session_id = $id | .cwd = $cwd | .original_cwd = $cwd'
 fi
 [[ -n ${STUB_DIR:-} ]] && echo "${HARNESS_RUN_ID:-} ${HARNESS_CACHE:-unset}" >> "$STUB_DIR/cache.log"   # what each headless session sees (L3-02); not in scratch, which finish deletes
-# its argv as the desk's (the prompt as <prompt>), numbered across lanes under a lock (N2-01)
+# its argv (the prompt as <prompt>), numbered across lanes under a lock (N2-01)
 akind=${first#\# }; akind=${akind%% —*}; akind=${akind% session*}; akind=${akind,,}; akind=${akind// /-}
 if [[ -n ${STUB_DIR:-} ]]; then mkdir -p "$STUB_DIR/argv"
   an=$( { flock 9; n=$(( $(cat "$STUB_DIR/argv/count" 2> /dev/null || echo 0) + 1 )); echo "$n" > "$STUB_DIR/argv/count"; echo "$n"; } 9> "$STUB_DIR/argv/.lock")

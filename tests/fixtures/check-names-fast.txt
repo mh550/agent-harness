@@ -377,8 +377,9 @@ glossary.mjs: resolveIds gives N1-01 its description and milestone
 glossary.mjs: the CLI prints the glossary and unresolved for a worktree, a list and stdin
 gotchasDiff: added, edited, deleted and no section
 gotchasLines: a wrapped bullet is one line and any # or ## heading ends the section
+harness answer: the text lands in the run's inbox.md byte for byte, quotes, backticks, a command substitution and newlines included
 harness gc --dry-run kills no tmux session
-harness gc reaps only the ended runs' tmux sessions (h-queue, the desk, a live driver, a paused run, a resume's session, a live run sharing the name survive)
+harness gc reaps only the ended runs' tmux sessions (h-queue, a session of no run's name, a live driver, a paused run, a resume's session, a live run sharing the name survive)
 harness memlint: a project (or a directory in it) prints the same three findings, exit 0; no argument or no repo is one error line
 harness merge leaves a legacy record as it was; its PR quotes the legacy verify entry
 harness merge merges v2 tags, closes the v2 PR
@@ -393,22 +394,6 @@ harness needs: a card per item (<glyph> <run> · <headline> · since … · <ref
 harness parked --json: today's keys for parked features only, plus ref and card
 harness parked is harness needs for text: the parked card's question from INBOX.md, run, do
 harness queue list shows the parked entry with not in origin/main in its reason
-harness requests installs nothing: no systemd directory under XDG_CONFIG_HOME
-harness requests: a bad verb, an unknown run, a parent-directory run, 4001 characters and v 2 are rejected with a result each and reach no inbox.md
-harness requests: a claimed request with no result gets one saying its outcome is unknown
-harness requests: a continue queues the run requested with its brief and starts the runner
-harness requests: a continue that replaces a queued entry keeps a multi-line brief one argument
-harness requests: a duplicate id goes to rejected/ and the first result stands
-harness requests: a half-written file younger than 10 s is left alone and rejected once it is 10 s old
-harness requests: a second call waits on requests/.lock and nothing runs twice
-harness requests: a symlink request is rejected unread
-harness requests: an answer lands in the run's inbox.md byte for byte, quotes, backticks, a command substitution and newlines included
-harness requests: an answer's result is ok, its request moves to done/ and requests.log has one line without the text
-harness requests: an unreadable file, a FIFO and a directory named *.json are rejected, so none is left for the path unit
-harness requests: in the backup window a continue is queued and no runner starts
-harness requests: on the real clock one call waits out a young file's grace
-harness requests: requests run oldest first by mtime, then by name
-harness requests: under a systemd unit the runner starts through systemd-run --user --scope, and outside one directly
 harness start refuses a run id whose tmux session another live run holds; its session lives
 helper health: build adds helper from the state dir's run.log, every segment's; zeros for a run with none or no log
 helper health: helperHealth counts run.log's helper restarted: and helper off: lines and each distinct reason, zeros for none
@@ -485,12 +470,12 @@ lane.mjs: closedLane: read's trim takes blanks around the fields, never a CR or 
 lane.mjs: closedLane: the card opens on exactly the words a crash has, whatever the code
 lane.mjs: endKind: a prefix holds across a newline, as case's star does
 lane.mjs: endKind: a reason holding the words later in its text has none, each is a prefix
-lane.mjs: endKind: blocked on is high and the desk, no card of its own
+lane.mjs: endKind: blocked on is high, no card of its own
 lane.mjs: endKind: done, the deadline and a session cap have none
 lane.mjs: endKind: feature-list edits have their card and the high priority
 lane.mjs: endKind: initializer failed has its card and the high priority
 lane.mjs: endKind: usage limit has its card, no high priority
-lane.mjs: endKind: waiting on Michael is high and the desk, no card of its own
+lane.mjs: endKind: waiting on Michael is high, no card of its own
 lane.mjs: endKind: weekly budget has its card, no high priority
 lane.mjs: fixRoundOpens: a plain verify at the cap is the card
 lane.mjs: fixRoundOpens: a plain verify under the cap opens one
@@ -513,7 +498,7 @@ lane.mjs: laneDone: proposed, before waits
 lane.mjs: main fix-round: a count or cap that isn't a whole number (08, 1e3, empty) is the card, as bash's (( )) refused it
 lane.mjs: main: an unknown question is the usage line and exit 2
 lane.mjs: main: closed reads the exit file, or its absence
-lane.mjs: main: end-kind gives the card, the priority and the desk
+lane.mjs: main: end-kind gives the card and the priority
 lane.mjs: main: fix-round answers by its exit code
 lane.mjs: main: lane-done gives the code, the side effect and the reason's exact bytes
 lane.mjs: main: run-end takes lines and answers the lists comma-joined
@@ -794,28 +779,6 @@ render.mjs: a line opening {{?X}} stays (the marker cut) only when HARNESS_X is 
 render.mjs: assemble puts the sections at the {{SECTIONS}} line, one blank line apart
 render.mjs: main gives the CLI's bytes, HARNESS_ variables from io.env, a titled and a --raw section
 report: the Flakes row after Tests (n · name ×k), 0 for none, none for an older summary
-requests.mjs: a NUL byte in the text is rejected as a NUL
-requests.mjs: a brief of 2001 characters is rejected, 2000 is ok
-requests.mjs: a brief that is one option word is refused, so no queue or continue loop reads it as a flag
-requests.mjs: a run not among the real runs is rejected with state_of's words
-requests.mjs: a run with a parent-directory segment is rejected by its pattern before any lookup
-requests.mjs: a valid answer is ok and keeps its text byte for byte
-requests.mjs: a valid continue is ok with and without a brief, and an empty brief is none
-requests.mjs: an array, a string and null are not a request object
-requests.mjs: an empty text and a text of 4001 characters are rejected, 4000 is ok
-requests.mjs: an id already in done is a duplicate
-requests.mjs: an id of 7 characters or with a slash is rejected and named nowhere
-requests.mjs: any v but 1 is rejected
-requests.mjs: logLine names id, verb, run, the status and exit and never the text
-requests.mjs: resultJson has the contract's ten keys in order and cuts output at 2000 bytes on a character boundary
-requests.mjs: resultName is the id, else the file name when it passes the id rule, else none
-requests.mjs: the backup window holds 03:15:00 and 04:29:59 local, not 03:14:59 or 04:30:00
-requests.mjs: the result CLI prints the result JSON and appends its log line, and none for a missing name
-requests.mjs: the result CLI's --backup-window 1 gives the backup refusal
-requests.mjs: the validate CLI prints labelled lines and writes text and brief byte for byte
-requests.mjs: the validate CLI rejects a symlink unread, whatever it points at
-requests.mjs: unparsable text waits at 5 s and is rejected at 11 s
-requests.mjs: verb merge is rejected
 resume reloads config merged from main
 retro edits reverted
 review gate: reviewFindings reads <n> Critical and <n> Important, null without either
@@ -962,8 +925,6 @@ the call after that starts a new helper (+1), and the one after is answered by i
 the call's environment is the call's alone: the plain ask after it answers as before; none of them started node (the two HARNESS_HELPER=0 lines did)
 the claim gap gets one told retry, its prompt carrying the same words
 the debrief page never reads a stop reason's words as its tone
-the desk prompt reads COLUMNS=60 harness needs and needs --json, never harness parked
-the desk prompt: two continues on a card: ask Michael which, run one
 the given-up card says the re-check sent it back and the told retry did not set passes
 the given-up card's why carries the re-check and the claim gap in place of "its entries say what failed"
 the hangup opens driver_crash whose card carries the hangup reason: headline, title and harness needs, needs.md committed
@@ -974,8 +935,6 @@ the lock freed: the helper answers again (no start)
 the prompts ask every question for a Files: line and an INBOX question below the comment block, headed ### <id>: …
 the queue runner and attach target their tmux sessions exactly (=h-queue, =h-<run>), never by prefix
 the queue starts no run past the weekly budget
-the request units pass systemd-analyze --user verify, or the check says it skipped
-the request units: a path unit on requests/*.json starts a oneshot service running bin/harness requests
 the restart line says why: no reply in <n> s, a bad header, a wrong id, the helper gone
 the runner hands a queued multi-line --brief to harness start as one argument: both lines in the run's brief, none a word of its own
 the runner parks a queued start whose spec left origin/main: .args and .why in held/, a parked line, no run
@@ -1013,7 +972,7 @@ treekey: two trees that differ only under an ignored prefix have the same 16-hex
 treekey: without a map --partial prints two equal keys and no blob line; the bare call is one line, --partial's line 1, map or not
 tty views: a dry run that stops at the fetch says where it stopped, no empty sections after it and no footer
 tty views: finish writes report.md as markdown under HARNESS_TTY=1
-tty views: gc --dry-run on a TTY has the six headers in order and the footer; off a TTY no header, marker or footer
+tty views: gc --dry-run on a TTY has the five headers in order and the footer; off a TTY no header, marker or footer
 tty views: gcView shortens the home directory to a tilde and counts a branch named twice once
 tty views: harness report on a TTY is a card and a feature table: no | table row, no **, the fields and the 9 rows
 tty views: summary.mjs report --md and off a TTY, and harness report off a TTY, are the stored markdown byte for byte

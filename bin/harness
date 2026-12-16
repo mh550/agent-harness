@@ -60,16 +60,9 @@
 #   harness pause|resume|stop <run-id>           between sessions; the current session finishes first
 #   harness stop <run-id> --why "<text>"         the same, and harness-log.md and ended say "stopped by Michael: <text>"
 #   harness answer <run-id> <text>               an answer for the sessions (lands in the run's INBOX.md)
-#   harness requests                             the request inbox: each <state>/requests/*.json (from n8n), oldest first
-#                                                under flock: answer → harness answer, continue → queue add --continue and
-#                                                queue start (never 03:15–04:30); a result in requests/done/<id>.json and a
-#                                                requests.log line (never the text); anything else to requests/rejected/.
-#                                                The systemd path unit runs it (systemd/, README Steering)
 #   harness parked [<run-id>] [--json]           harness needs (text); --json: the parked features with their ref and card
 #   harness needs [<run-id>] [--all] [--json]    every open item that waits on Michael (--all: and those resolved in 7 days)
 #   harness needs done <run>/<n> [--why "<t>"]   resolve one by hand
-#   harness desk <run> [--why "…"] | --debrief   a Remote Control session that briefs you and takes your answers (tmux h-desk)
-#   harness desk --list | --close <run>|--all    the open desks: window, run, URL, age · close them
 #   harness init <project> [--draft]             CLAUDE.md + .harness/config.sh for a new project (--draft: Claude drafts
 #                                                CLAUDE.md from the repo's docs for you to edit), and the Vercel/Netlify
 #                                                guard that keeps run branches from deploying
@@ -79,8 +72,7 @@
 #                               delete merged harness branches and their clean worktrees, locally and on origin; a run
 #                               with a verified milestone whose tag is not on origin/main keeps them (harness merge <run>)
 #                               (--all-merged: every merged branch, whatever its name; --deps: DEPS_DIRS in ended runs' worktrees;
-#                               --dry-run on a TTY: grouped by step with a would-remove footer);
-#                               close the project's desks idle for 24 h (an open one keeps its worktree)
+#                               --dry-run on a TTY: grouped by step with a would-remove footer)
 #   harness eval run [--set <name|file>] [--harness <ref>] [--label <L>] [--repeat <N>]
 #                               replay a task set (evals/) with that harness version's driver on throwaway clones,
 #                               nothing posted or merged; results in evals/results/. Real sessions: it costs money,
@@ -327,7 +319,6 @@ cmd_start() {
     *) die "unknown option $1" ;; esac; done
   harness_config "$p"
   [[ -z $run || $run =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || die "run-id: letters, digits, . _ - only"
-  [[ $run == desk || $run == debrief ]] && die "run-id '$run' is taken by the desk (tmux h-desk, <state>/queue/desk)"
   [[ $run == queue ]] && die "run-id 'queue' is taken by the queue runner (tmux h-queue)"
   [[ $run == lanes ]] && die "run-id 'lanes' is taken by the lane slots (<worktrees>/<project>/lanes)"
   # before a queue entry or a worktree comes of it; a given run's own run.env counts, in a subshell so nothing else of it leaks here
@@ -391,7 +382,7 @@ cmd_start() {
   local env="WT=$(printf %q "$wt") RUN_ID=$run STATE=$(printf %q "$state") PROJECT_DIR=$(printf %q "$p") HARNESS_HOME=$(printf %q "$HARNESS_HOME")"
   # tmux starts commands in its server's environment, not this shell's: pass the harness overrides along
   local v; for v in HARNESS_CLAUDE HARNESS_GH HARNESS_SCRATCH_ROOT HARNESS_PW HARNESS_PAUSE_POLL HARNESS_CONFIG HARNESS_LEDGER \
-    HARNESS_STATE HARNESS_WORKTREES HARNESS_LIMIT_SLEEP HARNESS_MERGE_ONLY HARNESS_CURL HARNESS_DESK_SESSION HARNESS_DESK_WAIT \
+    HARNESS_STATE HARNESS_WORKTREES HARNESS_LIMIT_SLEEP HARNESS_MERGE_ONLY HARNESS_CURL \
     HARNESS_SYSTEMD_RUN HARNESS_SYSTEMCTL HARNESS_MEMINFO HARNESS_MEM_POLL HARNESS_LANE_POLL HARNESS_RECORD_DELAY HARNESS_COUNT_HOLD \
     HARNESS_ORIGIN_WAITS HARNESS_ORIGIN_TRY_TIMEOUT HARNESS_HELPER HARNESS_HELPER_TIMEOUT HARNESS_XTRACE; do
     [[ -n ${!v:-} ]] && env+=" $v=$(printf %q "${!v}")"; done
@@ -717,7 +708,7 @@ cmd_gc() {
     else echo "! could not stop $u ($why)"; fi
   done < <("${HARNESS_SYSTEMCTL:-systemctl}" --user list-units 'harness-*' --plain --no-legend 2> /dev/null || true)
   # the tmux sessions of this project's ended runs (a window kept for TMUX_KEEP_HOURS; no ended, no reap): before the
-  # fetch, which has nothing to do with them; h-queue and the desk are no run's name (decisions/2026-10-25-tmux-reaper)
+  # fetch, which has nothing to do with them; h-queue is no run's name (decisions/2026-10-25-tmux-reaper)
   step TMUX
   tmux_reap "$dry" "$STATE_ROOT/$(basename "$p")"/*/
   git -C "$p" fetch -q --prune origin
@@ -754,14 +745,6 @@ cmd_gc() {
   record_pr_open() { local r=${1#harness/} d u; d=$(compgen -G "$STATE_ROOT/*/$r" | head -1) && [[ -s $d/record-pr ]] || return 1
     u=$(cd "$p" && "${HARNESS_GH:-gh}" pr view "$1" --json url,state,title -q "select(.state == \"OPEN\" and .title == \"$r: run record\") | .url" 2> /dev/null) || return 0
     [[ $u == http* ]]; }
-  # a desk Michael may be talking to keeps its run's worktree (its --add-dir, the INBOX it reads); idle ones go first
-  desk_open() { local d r=${1#harness/}; d=$(compgen -G "$STATE_ROOT/*/$r" | head -1) && [[ -s $d/desk/url ]] \
-    && ! grep -qxF "would close idle desk $r" <<< "$dg" \
-    && "$HARNESS_HOME/lib/desk.sh" --list 2> /dev/null | awk -v r="$r" '$1 == r && $3 ~ /^https:/ { f = 1 } END { exit !f }'; }
-  step DESKS
-  local dd=() dg; (( dry )) && dd=(--dry-run)   # a dry run counts the desks it would close as closed
-  dg=$("$HARNESS_HOME/lib/desk.sh" --gc "$(basename "$p")" "${dd[@]}") || echo "harness: could not check the desks"   # never fails gc
-  [[ -n $dg ]] && echo "$dg"
   listed() { git -C "$p" worktree list --porcelain | grep -qxF "worktree $1"; }
   # --force loses only ignored files (the tree is clean): build output, never work. A directory git let go of goes with
   # rm -rf; one git refused (locked) is never rm -rf'd; one that stays is said and gc goes on to the next
@@ -775,7 +758,7 @@ cmd_gc() {
     if [[ -e $wt ]] || listed "$wt"; then echo "! could not remove $wt: $(head -1 <<< "${err:-still listed}")"; fi   # git's first line is the why
   }
   # A lane's slot (<worktrees>/<project>/lanes/<run>/slot-<k>) goes once its run has no live driver or lane, no queued
-  # continuation and no open desk, and it is clean, whatever its branch's merge state: the branch keeps the work and
+  # continuation, and it is clean, whatever its branch's merge state: the branch keeps the work and
   # `harness continue` makes the slot again. Known by its path: a closed lane's slot is detached (lane_branch_gone)
   local slots=$WT_ROOT/$(basename "$p")/lanes
   slot_gc() { local wt=$1 r d l st
@@ -783,7 +766,6 @@ cmd_gc() {
     alive "$d" && return 0
     l=$(lane_live "$d") && { echo "keeps $wt: lane ${l% *}'s process ${l#* } is alive"; return 0; }
     compgen -G "$Q/*-continue-$r.args" > /dev/null && return 0
-    desk_open "harness/$r" && { echo "keeps $wt: its desk is open (harness desk --close $r)"; return 0; }
     st=$(git -C "$wt" status --porcelain --untracked-files=normal 2> /dev/null) || return 0
     [[ -z $st ]] || { echo "keeps $wt: uncommitted work"; return 0; }
     rm_wt "$wt"
@@ -804,14 +786,13 @@ cmd_gc() {
       # the harness makes its worktrees on harness/<run>: one on any other branch is a session's of Michael's
       [[ $b == harness/* ]] || { echo "keeps $wt: not a run worktree (branch $b)"; continue; }
       local um; um=$(unmerged_of "${b#harness/}") && { echo "keeps $wt: $um verified, not merged (harness merge ${b#harness/})"; continue; }
-      desk_open "$b" && { echo "keeps $wt: its desk is open (harness desk --close ${b#harness/})"; continue; }
       record_pr_open "$b" && { echo "keeps $wt: its record PR is open ($(cat "$(compgen -G "$STATE_ROOT/*/${b#harness/}" | head -1)/record-pr"))"; continue; }
       rm_wt "$wt"
     fi
   done < <(git -C "$p" worktree list --porcelain | sed -n 's/^worktree //p')
   # --deps: an ended run's dependency directories, merged or not (the branch keeps the work; the next init reinstalls).
   # Only a worktree of this project under WT_ROOT whose run says so (its meta.env names it), never the checkout, never
-  # a live, queued or desk-open run's; never a symlink, a path out of the tree or anything git tracks (decisions/2026-10-25-gc-deps)
+  # a live or queued run's; never a symlink, a path out of the tree or anything git tracks (decisions/2026-10-25-gc-deps)
   step DEPS
   (( deps )) && { local proj wr x n got rp ds=(); proj=$(basename "$p")
     read -ra ds <<< "$(harness_config "$p" > /dev/null; echo "$DEPS_DIRS")"
@@ -825,7 +806,6 @@ cmd_gc() {
         [[ -f $d/ended && $( ( source "$d/meta.env"; echo "$WT" ) 2> /dev/null ) == "$wt" ]] || continue
       fi
       alive "$d" || compgen -G "$Q/*-continue-$r.args" > /dev/null && continue
-      desk_open "harness/$r" && { echo "keeps the deps of $wt: its desk is open"; continue; }
       got=() wr=$(realpath -e "$wt")
       for x in "${ds[@]}"; do
         [[ -d $wt/$x && ! -L $wt/$x ]] && rp=$(realpath -e "$wt/$x") && [[ $rp == "$wr/"* ]] || continue
@@ -904,10 +884,8 @@ case ${1:-help} in
   memlint) p=$(project_dir "${2:?usage: harness memlint <project>}") && node "$HARNESS_HOME/lib/memlint.mjs" "$p" ;;
   debrief) shift; exec "$HARNESS_HOME/lib/debrief.sh" "$@" ;;
   context) shift; exec "$HARNESS_HOME/lib/context.sh" "$@" ;;
-  requests) shift; exec "$HARNESS_HOME/lib/requests.sh" "$@" ;;
   sync) shift; exec "$HARNESS_HOME/lib/sync.sh" "$@" ;;
   backlog) shift; exec "$HARNESS_HOME/lib/backlog.sh" "$@" ;;
-  desk) shift; exec "$HARNESS_HOME/lib/desk.sh" "$@" ;;
   eval) shift; exec "$HARNESS_HOME/lib/eval.sh" "$@" ;;
   *) sed -n '2,/^set -/p' "$0" | sed '$d; s/^# \{0,1\}//' ;;   # the header, whatever its length
 esac

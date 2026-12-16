@@ -38,7 +38,7 @@ const ALLOWED = R => [
   raw`git -C "?${R}"? (?:log|rev-parse|cat-file|worktree|ls-files)(?![\w-])`,   // git metadata and names, never a work-tree file's content (grep, diff, show, status read it)
   raw`harness_config "?${R}"?`,   // reads .harness/config.sh only
   ASSIGN(R),   // an alias assignment is a string; the alias's uses are linted in turn
-  raw`(?<=\[\[[^\]]*)== "(?:[^"\x60$]|\$(?!\())*${R}"`,   // the right side of a [[ … == … ]] is a string no command reads (park-desk's "PWD=$HH")
+  raw`(?<=\[\[[^\]]*)== "(?:[^"\x60$]|\$(?!\())*${R}"`,   // the right side of a [[ … == … ]] is a string no command reads
 ];
 const out = [];
 const files = readdirSync(dir).filter(f => f.endsWith(".sh")).sort();

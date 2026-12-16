@@ -2,7 +2,7 @@
 # tier: fast
 source "$(dirname "$0")/../lib.sh" && suite_setup
 # ---- everything reads the needs record (U2-07): harness status's NEEDS YOU, --json's needs and the card's needs you
-# field from <state dir>/needs/*.json (lib/needs.mjs list), the desk prompt and the answer skill on harness needs ----
+# field from <state dir>/needs/*.json (lib/needs.mjs list), the answer skill on harness needs ----
 # Plan: docs/plans/2026-10-28-U2-needs-record.md §4.5. The debrief's #### needs block is checked in queue-debrief (its dry run).
 export TZ=UTC HARNESS_NOW=1793145600 COLUMNS=200 HARNESS_GLYPHS=unicode
 ST=$HARNESS_STATE/proj
@@ -36,9 +36,6 @@ check "status card: past three items, +<k> more; a record without its card and a
   '[[ $("$H" status many | grep -A4 "^  needs you" | sed -n "1p;4,5p" | paste -sd"|") == "  needs you  ⚠ 4 · $(jq -r .card.headline "$ST/many/needs/1.json")|             +1 more|             harness needs many" ]] \
   && "$H" status > "$T/v2.out" && grep -E "^⚠ bare +\[bare\] M1 needs you" "$T/v2.out" > /dev/null && "$H" status --json > /dev/null && "$H" status broken > /dev/null \
   && "$H" needs > "$T/n2.out" 2> "$T/n2.err" && grep "\[bare\] M1 needs you" "$T/n2.out" > /dev/null && grep "broken: no subject" "$T/n2.err" > /dev/null'
-check "the desk prompt reads COLUMNS=60 harness needs and needs --json, never harness parked" \
-  'P=$HH/prompts/desk.md; grep -F "\`COLUMNS=60 harness needs {{RUN_ID}}\`" "$P" > /dev/null && grep -F "harness needs {{RUN_ID}} --json" "$P" > /dev/null \
-  && grep -F "\`COLUMNS=60 harness needs <run>\`" "$P" > /dev/null && ! grep -F "harness parked" "$P" > /dev/null'
 check "the answer skill's first step is harness needs, harness parked its alias" \
   'S=$HH/skills/harness-answer/SKILL.md; grep -E "^1\. " "$S" | grep -F "\`harness needs\`" > /dev/null \
   && sed -n "/^1\. /,/^2\. /p" "$S" | grep -F "alias" | grep -F "harness parked" > /dev/null'

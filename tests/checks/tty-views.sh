@@ -59,19 +59,19 @@ git -C "$T/proj" branch harness-lane/tv1/Z origin/main; git -C "$T/proj" push -q
 mkdir -p "$T/scope"; touch "$T/scope/harness-tv1-svc".{alive,running} "$T/scope/harness-zz".{alive,running}
 "$H" gc "$T/proj" --dry-run > "$T/gp.out" 2> "$T/gp.err"
 HARNESS_TTY=1 HARNESS_COLOR=never HARNESS_GLYPHS=unicode COLUMNS=300 "$H" gc "$T/proj" --dry-run > "$T/gt.out" 2> "$T/gt.err"
-check "tty views: gc --dry-run on a TTY has the six headers in order and the footer; off a TTY no header, marker or footer" '
-  [[ $(grep -oE "^(UNITS|TMUX|DESKS|WORKTREES|DEPS|BRANCHES)( [0-9]+)?" "$T/gt.out" | cut -d" " -f1 | paste -sd" ") == "UNITS TMUX DESKS WORKTREES DEPS BRANCHES" ]] &&
+check "tty views: gc --dry-run on a TTY has the five headers in order and the footer; off a TTY no header, marker or footer" '
+  [[ $(grep -oE "^[A-Z]+( [0-9]+)?" "$T/gt.out" | cut -d" " -f1 | paste -sd" ") == "UNITS TMUX WORKTREES DEPS BRANCHES" ]] &&
   grep -E "^WORKTREES 2 (─)+" "$T/gt.out" > /dev/null && grep -xE "DEPS 0" "$T/gt.out" > /dev/null &&
   b=$(grep -E "^would: git .* (branch -[dD]|push -q origin --delete) " "$T/gp.out" | awk "{ print \$NF }" | sort -u | wc -l) &&
   (( b == 1 )) && [[ $(tail -1 "$T/gt.out") == "would remove 1 worktree, 1 branch; keeps 1" ]] &&
-  ! grep -E "^(UNITS|TMUX|DESKS|WORKTREES|DEPS|BRANCHES)|would remove|$(printf "\x1e")" "$T/gp.out" > /dev/null &&
+  ! grep -E "^(UNITS|TMUX|WORKTREES|DEPS|BRANCHES)|would remove|$(printf "\x1e")" "$T/gp.out" > /dev/null &&
   grep -x "would: systemctl --user stop harness-tv1-svc.scope (tv1 ended)" "$T/gp.out" > /dev/null'
 check "tty views: the TTY form less its headers, rule and footer is the plain form, line for line in the same order" '
-  grep -vE "^(UNITS|TMUX|DESKS|WORKTREES|DEPS|BRANCHES)( [0-9]+)?( (─)+)?$|^(─)+$|^would remove " "$T/gt.out" | diff - "$T/gp.out"'
+  grep -vE "^(UNITS|TMUX|WORKTREES|DEPS|BRANCHES)( [0-9]+)?( (─)+)?$|^(─)+$|^would remove " "$T/gt.out" | diff - "$T/gp.out"'
 u=$(git -C "$T/proj" remote get-url origin); git -C "$T/proj" remote set-url origin "$T/no-origin"
 HARNESS_TTY=1 HARNESS_COLOR=never "$H" gc "$T/proj" --dry-run > "$T/gs.out" 2> "$T/gs.err"; gs=$?
 git -C "$T/proj" remote set-url origin "$u"
 check "tty views: a dry run that stops at the fetch says where it stopped, no empty sections after it and no footer" '
-  (( gs != 0 )) && grep -E "^TMUX 0$" "$T/gs.out" > /dev/null && [[ $(tail -1 "$T/gs.out") == "gc stopped before DESKS (see the error above)" ]] &&
-  ! grep -E "^(DESKS|WORKTREES|DEPS|BRANCHES)|would remove" "$T/gs.out" > /dev/null && [[ -s $T/gs.err ]]'
+  (( gs != 0 )) && grep -E "^TMUX 0$" "$T/gs.out" > /dev/null && [[ $(tail -1 "$T/gs.out") == "gc stopped before WORKTREES (see the error above)" ]] &&
+  ! grep -E "^(WORKTREES|DEPS|BRANCHES)|would remove" "$T/gs.out" > /dev/null && [[ -s $T/gs.err ]]'
 suite_end

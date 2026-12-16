@@ -430,17 +430,6 @@ take_answers() { record take_answers_; }
 # priority; without a record (a failed open) high, one tap from the run-record file that explains it.
 needs_you() {   # <milestone> <why> <file in the run record> <the record's ref>
   needs_notify "${4:-}" "$1 needs Michael: $2" title="[$RUN_ID] $1 needs you" priority=high click="$(gh_url "$RUN_DIR/$3")" kind=needs_michael
-  desk "$1 needs Michael: $2"
-}
-
-# DESK=1: a Remote Control session briefs Michael (lib/desk.sh). It never changes the run: a failure is a note.
-# Its note is committed at once: left over, the retro's revert would drop it, or a session's "WIP" commit take it.
-# 9>&-: no lock fd may reach a tmux server it starts.
-desk() {
-  [[ $DESK == 1 ]] || return 0
-  "$HARNESS_HOME/bin/harness" desk "$RUN_ID" --why "$1" > /dev/null 2>&1 8>&- 9>&- || note "desk: could not start (exit $?): $1"
-  [[ -n $(git -C "$RWT" status --porcelain -- "$RUN_DIR") ]] && { rec_commit "HARNESS: desk"; sync_record; }
-  return 0
 }
 
 # The park's notification: the question the session wrote in INBOX.md and how to answer, with the INBOX one tap away.
@@ -879,7 +868,6 @@ merge_failed() {
   ref=$(needs_open merge_failed "$m" milestone="$m" what="$what" tries="$tries" secs="$secs" tag_local="$tl" head="$(tag_commit "$m")" \
     branch="harness-lane/$RUN_ID/$m" pr="$pr" log="$STATE/run.log")
   rec_commit "HARNESS: $m merge failed"; sync_record
-  [[ ${HARNESS_MERGE_ONLY:-} ]] && local DESK=0   # Michael is at the terminal
   needs_you "$m" "merge failed at $what" needs.md "$ref"
   return 1
 }
@@ -893,7 +881,6 @@ merge_refused_() {
   else note "$m: the merge was refused at $what; no PR is open (see run.log)"; fi
   ref=$(needs_open merge_refused "$m" milestone="$m" pr="$url" click="$url" what="$what" head="$c"); rec_commit "HARNESS: $m merge refused"; sync_record
   needs_notify "$ref" "$m needs Michael: merge refused${url:+ · $url}" title="[$RUN_ID] $m needs you" priority=high click="$url" kind=needs_michael
-  [[ ${HARNESS_MERGE_ONLY:-} ]] || desk "$m: merge refused"   # `harness merge`: Michael is at the terminal
   return 1
 }
 # <m> <what> [<PR url>]: an origin step gave up: refused or an outage. Always 1.

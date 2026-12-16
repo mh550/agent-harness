@@ -122,3 +122,4 @@ brief of 2026-11-10 19:21: proceed on every default the spec marks *default*, re
   review's M4, a unit test.
 
 Updated in place 2026-12-15: abandoned, code removed (decisions/2026-12-15-memory-abandoned).
+Updated in place 2026-12-16: removed, Decision 1 (b) (decisions/2026-12-15-memory-abandoned).

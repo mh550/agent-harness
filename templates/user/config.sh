@@ -12,11 +12,6 @@
 # "Answer with Claude" on a park's notification opens this: your Remote Control environment's URL from the Claude app.
 # DESK_URL=<the URL>                 # no "," or ";" in it (they split ntfy's Actions header)
 
-# The desk: a Remote Control claude the harness starts in tmux (h-desk) when a run needs you; its notification opens it.
-# DESK=0                             # 1 = start one on a park, a blocked or waiting run end, verify or a merge needing
-#                                    #     you, and a debrief with Needs Michael. Try `harness desk <run> --why test` first.
-# DESK_MODEL=opus                    # the desk session's model: fable, opus, sonnet, haiku or a claude-… id
-
 # A milestone's review feature is sized by its diff (git diff --shortstat origin/<main>...HEAD, the run directory left out).
 # REVIEW_OPUS_LINES=400              # changed lines (insertions + deletions): under it the review runs on sonnet, at or over on opus
 # REVIEW_ESCALATE_MODEL=opus         # a sonnet review that reports a Critical or Important finding gets one round on this (no attempt);
