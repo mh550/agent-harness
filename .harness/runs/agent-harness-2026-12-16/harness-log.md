@@ -17,3 +17,5 @@
 - 2026-12-16 02:56 · context.md for P3-03: 7948 bytes
 - 2026-12-16 03:24 · P3-03: suite ran 1x (128 s) in the session
 - 2026-12-16 03:24 · P3-03 · claude-opus-5-5 · passes=true · 27 min · 3/3 passing · tests 1813
+- 2026-12-16 03:24 · verify P3: suite cache cleared; the suite runs in full on the verified tree
+- 2026-12-16 03:35 · context.md for P3: 12717 bytes
