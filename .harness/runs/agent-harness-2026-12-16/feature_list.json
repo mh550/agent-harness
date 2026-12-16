@@ -1,7 +1,9 @@
 {
   "run": "agent-harness-2026-12-16",
   "branch": "harness/agent-harness-2026-12-16",
-  "check_budget": { "P3": 1 },
+  "check_budget": {
+    "P3": 1
+  },
   "features": [
     {
       "id": "P3-01",
@@ -21,7 +23,7 @@
         "The suite is green."
       ],
       "after": [],
-      "passes": false
+      "passes": true
     },
     {
       "id": "P3-02",
@@ -44,7 +46,9 @@
         "`bash -n` passes on lib/record.sh, lib/lane.sh, lib/driver.sh, lib/debrief.sh, lib/config.sh, lib/eval.sh, lib/xtrace.sh, bin/harness, tests/lib.sh, tests/stub-claude.sh and every edited check file; `node --check lib/lane.mjs lib/view.mjs` passes; `bash tests/run.sh --tier fast` ends with every check passing, and so do `bash tests/run.sh park-desk`, `bash tests/run.sh queue-debrief`, `bash tests/run.sh gc-tmux`, `bash tests/run.sh stop-records` and `bash tests/run.sh lanes-run`, each run before the session ends (lib/record.sh, lib/lane.sh, lib/driver.sh and bin/harness changed).",
         "The suite is green."
       ],
-      "after": ["P3-01"],
+      "after": [
+        "P3-01"
+      ],
       "passes": false
     },
     {
@@ -65,7 +69,9 @@
         "The review file and the entry's `checks` field give the milestone's `+a ~b −c` with the files the `−c` came from; `bash -n` and `node --check` pass on every file the fixes changed; `bash tests/run.sh --tier fast` ends with every check passing, and every slow check file the fixes touched is run (`bash tests/run.sh <file>`) before the session ends.",
         "The suite is green."
       ],
-      "after": ["P3-02"],
+      "after": [
+        "P3-02"
+      ],
       "passes": false
     }
   ]

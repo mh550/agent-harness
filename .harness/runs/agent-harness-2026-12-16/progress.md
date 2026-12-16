@@ -7,6 +7,18 @@ The feature list (`feature_list.json`, same directory): P3-01 the request inbox 
 
 To steer: edit `INBOX.md` on branch `harness/agent-harness-2026-12-16` from the GitHub app. Its first line `status: run` → `status: pause` or `status: stop`; answers to questions go under `## Answers`. The harness pulls before every session.
 
+### 2026-12-16 02:24 · P3-01 · passes
+
+The request inbox (harness requests, lib/requests.sh, lib/requests.mjs, the two systemd units) is deleted whole with its 40 checks, fixtures, README and architecture sections; `harness requests` is now an unknown verb. The two decision files that built it and decisions/2026-12-15-memory-abandoned (Decision 1 (b)) say so in place.
+
+- **Files:** bin/harness, lib/requests.sh, lib/requests.mjs, systemd/harness-requests.path, systemd/harness-requests.service, tests/checks/request-files.sh, tests/unit/requests.test.mjs, tests/fixtures/requests/, tests/fixtures/check-names.txt, tests/fixtures/check-names-fast.txt, README.md, docs/architecture.md, +3 more
+- **Verified:** Fast tier green once, last (1028 tests, 129 s); unit 514/514; backlog-cli 13/13; slow files queue-debrief 74/74 and gc-tmux 5/5 (bin/harness changed). In the suite's throwaway state `harness requests` and `harness nosuchverb` both exit 0 with the same first line and no requests/ directory (before the removal the same probe ran the inbox). checks-diff on check-names.txt: added 0, replaced 0, removed 40. The full suite was not run; it runs at verify.
+- **Tests:** 1882 → 1842
+- **Discovery** (affects P3-02): docs/architecture.md moved up by 2 lines after line 63, 3 after the state table's Request inbox row and 5 after the guard table's; README.md by 1 after line 65 and 21 after line 267; bin/harness by 5 after line 62 and 6 after the dispatch arm: P3-02's line numbers shift by that much
+- **Discovery** (affects P3-03): The *default* (P1) line on a request file with "v": 2 in decisions/2026-12-15-memory-abandoned now ends (until P3-01 removed the request inbox whole)
+- **Discovery** (affects run): After the run, Michael's step: the request inbox's units linked on this box lose their files once the live checkout is levelled; systemctl --user disable --now harness-requests.path harness-requests.service, then remove both from ~/.config/systemd/user/ and systemctl --user daemon-reload (the spec's After the run)
+- *01-P3-01 · claude-opus-5-5*
+
 ### 2026-12-16 02:17 · init · passes
 
 3 features, one milestone P3 (check budget 1): P3-01 the request inbox out (harness requests, lib/requests.sh, lib/requests.mjs, the systemd units, 2 check files, docs, 2 decision lines); P3-02 the desk out (harness desk, lib/desk.sh, DESK, its callers, gc arm, park-desk.sh section, docs); P3-03 the Opus review. P1 and P2 are on main: no feature for them.
