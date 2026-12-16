@@ -16,7 +16,7 @@ queue, per-run retros and a debrief). `docs/architecture.md` is the system as it
   *Harness commands* gives it (queueing a piece on Michael's yes, recording a decision he gave). Never open or write
   `~/.local/state/harness`, `~/worktrees/*` (other than your own), `~/.config/harness`, or `ledger/` and
   `journal/raw/` in this repo: what a session needs from them it reads through a `harness` command that only lists
-  or shows (`harness status`, `report`, `trends`, and `memory`, `backlog` and `needs` in their listing forms).
+  or shows (`harness status`, `report`, `trends`, and `backlog` and `needs` in their listing forms).
 - **Never send a real notification.** Nothing may post to ntfy.sh or any other URL. Notifications are tested with a
   stub (the way `tests/stub-claude.sh` and `tests/stub-gh.sh` stand in for `claude` and `gh`).
 - **No `~/.claude` edits.** Skills, settings and hooks there are Michael's; ship files in this repo and tell him
@@ -76,8 +76,9 @@ queue, per-run retros and a debrief). `docs/architecture.md` is the system as it
 - A decision → one file in `journal/decisions/` (`decisions/2026-10-21-one-file-per-decision`), never numbered.
   Overturned → edit it in place in its own file, plus one `Updated in place <date>: …` line; never a new file
   beside a dead one.
-- A fact a fresh session would otherwise rediscover → your `entry.json`'s `discoveries` with `affects: ["project"]`,
-  never this file (a coding session's edit is reverted).
+- A fact a fresh session would otherwise rediscover → one line under `## Gotchas`, edited in place (a
+  coding session writes it: at most 160 characters, ending `(<run> <date>)`, 15 lines at most); a read-only session's
+  → its `entry.json`'s `discoveries` with `affects: ["project"]`.
 - The run's scope (what to build, drop or do first) → the run's brief, never this file.
 - How to work here (rules, conventions, workflow) → Michael's: say it in your entry's `proposed_changes`.
 - A finished change → `main`, merged by the session that made it once the suite is green (push, `gh pr merge --merge` or merge locally, delete the branch, remove the worktree), never left on a branch. In a harness run the harness merges.
