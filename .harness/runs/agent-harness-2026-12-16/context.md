@@ -1,10 +1,13 @@
-# Context pack for `P3-02`
+# Context pack for `P3-03`
 
 Chosen by the harness from entries.jsonl in a fixed order; each item names its line. The full record is entries.jsonl / progress-archive.md.
 
 ## Discoveries for this feature
 
-- Discovery (P3-01, affects P3-02): docs/architecture.md moved up by 2 lines after line 63, 3 after the state table's Request inbox row and 5 after the guard table's; README.md by 1 after line 65 and 21 after line 267; bin/harness by 5 after line 62 and 6 after the dispatch arm: P3-02's line numbers shift by that much → entries.jsonl:2
+- Discovery (P3-02, affects P3-03): park-desk.sh's old desk section held the only check that `harness merge` says a refused merge again; its kept half now sits beside run 10's refused merge (three added lines above the old marker, no line changed there). The other half of that pair, a refused merge notified once, is also asserted in needs-git.sh (merge_one's refusal, == 1 post). → entries.jsonl:3
+- Discovery (P3-02, affects P3-03): Two greps find the word without the desk: README.md's `desktop` (systemd-oomd) under `grep -i desk`, and over tests/ the history files plus the file name park-desk in comments of suite-length.sh, lanes-slots.sh and resident-helper-run.sh. evals/tasks/ah-p3-05-desk-housekeeping replays an old commit and stays. → entries.jsonl:3
+- Discovery (P3-02, affects P3-03): gc's numbered steps in docs/architecture.md's bin/harness row are (1) to (5) now; §17 is titled Answering a run; journal/decisions.md's D-H31 (the desk) ends with an Updated in place line, as D-H entries before it have. → entries.jsonl:3
+- Discovery (P3-01, affects P3-03): The *default* (P1) line on a request file with "v": 2 in decisions/2026-12-15-memory-abandoned now ends (until P3-01 removed the request inbox whole) → entries.jsonl:2
 - Discovery (P3-01, affects run): After the run, Michael's step: the request inbox's units linked on this box lose their files once the live checkout is levelled; systemctl --user disable --now harness-requests.path harness-requests.service, then remove both from ~/.config/systemd/user/ and systemctl --user daemon-reload (the spec's After the run) → entries.jsonl:2
 - Discovery (init, affects run): P3 keeps the spec's and the brief's three features, so the step lint reports one review-small line on P3-03 (two build features): Michael's brief names the review P3-03 as its own feature; the lint note is expected, not a slip → entries.jsonl:1
 - Discovery (init, affects run): tests/checks/park-desk.sh: the desk section is `# ---- the desk:` at line 339 to the end (466), 28 checks (25 named desk, 3 on the stub's interactive mode and URL timing); `Answer with Claude only when DESK_URL is set` at 289 is a park case and stays → entries.jsonl:1
@@ -16,10 +19,11 @@ Chosen by the harness from entries.jsonl in a fixed order; each item names its l
 
 ## What it builds on
 
-- 2026-12-16 02:24 · P3-01 · passes: The request inbox (harness requests, lib/requests.sh, lib/requests.mjs, the two systemd units) is deleted whole with its 40 checks, fixtures, README and architecture sections; `harness requests` is now an unknown verb. The two decision files that built it and decisions/2026-12-15-memory-abandoned (Decision 1 (b)) say so in place.; tests 1882 → 1842; files bin/harness, lib/requests.sh, lib/requests.mjs, systemd/harness-requests.path, systemd/harness-requests.service, … → entries.jsonl:2
+- 2026-12-16 02:44 · P3-02 · passes: The desk (harness desk, lib/desk.sh, prompts/desk.md, DESK=1) is deleted whole: settings, its callers in the driver, lane, record and debrief, gc's DESKS step, the freed run ids, 29 checks, two fixtures, the stub's interactive branch, its docs. DESK_URL and Answer with Claude stay. One desk check also held kept behaviour (harness merge repeats a refused merge): that half stays as its own check.; tests 1842 → 1813; files bin/harness, lib/desk.sh, prompts/desk.md, lib/record.sh, lib/lane.sh, … → entries.jsonl:3
 
 ## Lately in the run
 
+- 2026-12-16 02:24 · P3-01 · passes: The request inbox (harness requests, lib/requests.sh, lib/requests.mjs, the two systemd units) is deleted whole with its 40 checks, fixtures, README and architecture sections; `harness requests` is now an unknown verb. The two decision files that built it and decisions/2026-12-15-memory-abandoned (Decision 1 (b)) say so in place.; tests 1882 → 1842; files bin/harness, lib/requests.sh, lib/requests.mjs, systemd/harness-requests.path, systemd/harness-requests.service, … → entries.jsonl:2
 - 2026-12-16 02:17 · init · passes: 3 features, one milestone P3 (check budget 1): P3-01 the request inbox out (harness requests, lib/requests.sh, lib/requests.mjs, the systemd units, 2 check files, docs, 2 decision lines); P3-02 the desk out (harness desk, lib/desk.sh, DESK, its callers, gc arm, park-desk.sh section, docs); P3-03 the Opus review. P1 and P2 are on main: no feature for them.; files .harness/runs/agent-harness-2026-12-16/feature_list.json → entries.jsonl:1
 
 ## Current rules
