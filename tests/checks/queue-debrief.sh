@@ -196,8 +196,9 @@ check "a requested continuation of a run Michael stopped starts; an automatic on
 check "a request for a run with an automatic continuation queued makes that one requested; parked entries are marked too" '[[ $("$H" queue add --continue stopauto) == "already queued: continue stopauto (now requested, with this request'"'"'s options)" ]] \
   && grep -qx -- --requested "$(compgen -G "$Q/*-continue-stopauto.args")" && "$H" queue park 1 > /dev/null && grep -E "^ *1  continue  stopauto \(requested\)( |$)" <<< "$("$H" queue list | sed -n "/^PARKED/,\$p")" > /dev/null'
 "$H" queue add --continue stopreq --automatic --keep-attempts --until-epoch 1 > /dev/null
-check "a request replaces a queued automatic continuation's options with its own (no stale --until-epoch)" '[[ $("$H" queue add --continue stopreq --brief "from Michael") == "already queued: continue stopreq (now requested, with this request'"'"'s options)" ]] \
-  && [[ $(cat "$(compgen -G "$Q/*-continue-stopreq.args")") == "$(printf "%s\n" continue stopreq --queued --requested --brief "from Michael")" ]]'
+BR=$'from Michael\n--now'   # its second line reads as an option: the replaced entry must keep the brief one argument (3304093d)
+check "a request replaces a queued automatic continuation's options with its own (no stale --until-epoch)" '[[ $("$H" queue add --continue stopreq --brief "$BR") == "already queued: continue stopreq (now requested, with this request'"'"'s options)" ]] \
+  && cmp <(node "$HERE/../lib/queue.mjs" decode "$(compgen -G "$Q/*-continue-stopreq.args")") <(printf "%s\0" continue stopreq --queued --requested --brief "$BR")'
 rm -rf "$HARNESS_STATE/other" "$Q"/*.args "$Q"/held/*
 # the driver's own continuation, after a session cap (run.env outlasts start: MAX_SESSIONS=1 is the initializer alone)
 mkdir -p "$HARNESS_STATE/proj/capped" && echo MAX_SESSIONS=1 > "$HARNESS_STATE/proj/capped/run.env"

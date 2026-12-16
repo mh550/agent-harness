@@ -26,6 +26,9 @@ check "busy continue: harness parked --json carries the same commands" \
 kill "$LIVE" 2> /dev/null; wait "$LIVE" 2> /dev/null
 check "busy continue: once that run has ended, the plain continue is back" \
   '[[ $(cmds) == "[\"harness answer park1 \\\"…\\\"\",\"harness continue park1\"]" ]]'
+TXT=$'it\'s `x` $(echo ran) "q"\nline two'   # what a shell would expand: it must land as it is
+check "harness answer: the text lands in the run's inbox.md byte for byte, quotes, backticks, a command substitution and newlines included" \
+  '"$H" answer park1 "$TXT" > /dev/null && cmp <(printf "%s\n" "$TXT") "$HARNESS_STATE/proj/park1/inbox.md"'
 S=$HH/skills/harness-answer/SKILL.md
 check "the answer skill: another live run of the project: ask, with the queue add and --now and their merge order" \
   'ok=1; for k in "harness queue add --continue <run>" "harness continue <run> --now" "merges first" "harness status <run>" "same project"; do grep -F -- "$k" "$S" > /dev/null || ok=0; done; (( ok )) \

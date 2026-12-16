@@ -63,6 +63,7 @@ it, builds P1 and P2 (the list's piece 11); a harness run then builds P3 (piece 
 - *default* (P2): nothing guards a coding session's edits to `.harness/project.md` and `.claude/` any
   more, as before 2026-11-07.
 - *default* (P3): the run ids `desk` and `debrief` are no longer reserved (they were the desk's window names);
+  where `harness desk --debrief` once ran, its `<state>/queue/desk` directory hides a run named `desk` until removed;
   `tests/checks/park-desk.sh` keeps its name, whose second word is stale.
 - *default* (P3): `harness merge` still says a refused merge again each time. The desk's section held its one check, so
   the check stays without its desk half, beside run 10's refused merge in `park-desk.sh`.

@@ -659,6 +659,7 @@ glossary.mjs: resolveIds gives N1-01 its description and milestone
 glossary.mjs: the CLI prints the glossary and unresolved for a worktree, a list and stdin
 gotchasDiff: added, edited, deleted and no section
 gotchasLines: a wrapped bullet is one line and any # or ## heading ends the section
+harness answer: the text lands in the run's inbox.md byte for byte, quotes, backticks, a command substitution and newlines included
 harness backlog import of the seed file gives 8 rows, and 8 again on a second import
 harness backlog set flips test-counts to specced and list shows the spec
 harness backlog set with an unknown id, a bad status or a missing argument exits 1, store byte-identical

@@ -377,6 +377,7 @@ glossary.mjs: resolveIds gives N1-01 its description and milestone
 glossary.mjs: the CLI prints the glossary and unresolved for a worktree, a list and stdin
 gotchasDiff: added, edited, deleted and no section
 gotchasLines: a wrapped bullet is one line and any # or ## heading ends the section
+harness answer: the text lands in the run's inbox.md byte for byte, quotes, backticks, a command substitution and newlines included
 harness gc --dry-run kills no tmux session
 harness gc reaps only the ended runs' tmux sessions (h-queue, a session of no run's name, a live driver, a paused run, a resume's session, a live run sharing the name survive)
 harness memlint: a project (or a directory in it) prints the same three findings, exit 0; no argument or no repo is one error line

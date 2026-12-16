@@ -21,9 +21,9 @@
 #      A session that can't go on without Michael ends with "PARKED: <why>": the feature is parked (no attempt spent)
 #      until INBOX.md's answers change, and work that doesn't depend on it goes on. Past WEEKLY_STOP_AT of the plan's
 #      7-day window (as sessions report it), the run ends before its next coding session.
-#   4. the end, whatever the reason: every lane exited, the slots removed, summary.json and report.md, a notification
-#      a retro session, (after a session cap, within the run's --until) a
-#      continuation in the queue, the record PR, and the harness ledger.
+#   4. the end, whatever the reason: every lane exited, the slots removed, summary.json and report.md, a notification,
+#      a retro session, (after a session cap, within the run's --until) a continuation in the queue, the record PR,
+#      and the harness ledger.
 # Verify and retro sessions may not change code: whatever they change outside the run record (retro: anything) is
 # reverted. A session that ends on a usage limit or API error keeps its commits but not its "passes".
 # Environment (set by bin/harness): WT RUN_ID STATE PROJECT_DIR HARNESS_HOME
