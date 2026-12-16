@@ -19,3 +19,5 @@
 - 2026-12-16 03:24 · P3-03 · claude-opus-5-5 · passes=true · 27 min · 3/3 passing · tests 1813
 - 2026-12-16 03:24 · verify P3: suite cache cleared; the suite runs in full on the verified tree
 - 2026-12-16 03:35 · context.md for P3: 12717 bytes
+- 2026-12-16 03:44 · P3: checks +1 ~7 −69 against a budget of 1
+- 2026-12-16 03:44 · P3 verified and tagged run/agent-harness-2026-12-16/P3
