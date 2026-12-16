@@ -7,6 +7,22 @@ The feature list (`feature_list.json`, same directory): P3-01 the request inbox 
 
 To steer: edit `INBOX.md` on branch `harness/agent-harness-2026-12-16` from the GitHub app. Its first line `status: run` → `status: pause` or `status: stop`; answers to questions go under `## Answers`. The harness pulls before every session.
 
+### 2026-12-16 02:44 · P3-02 · passes
+
+The desk (harness desk, lib/desk.sh, prompts/desk.md, DESK=1) is deleted whole: settings, its callers in the driver, lane, record and debrief, gc's DESKS step, the freed run ids, 29 checks, two fixtures, the stub's interactive branch, its docs. DESK_URL and Answer with Claude stay. One desk check also held kept behaviour (harness merge repeats a refused merge): that half stays as its own check.
+
+- **Files:** bin/harness, lib/desk.sh, prompts/desk.md, lib/record.sh, lib/lane.sh, lib/lane.mjs, lib/driver.sh, lib/debrief.sh, lib/config.sh, lib/eval.sh, lib/view.mjs, lib/xtrace.sh, +18 more
+- **Verified:** check.sh in full on the final tree: green, 1813 tests, 692 s; check.sh --fast after it: green (answered by that run). Alone before it: park-desk 40/40, queue-debrief 74/74, gc-tmux 5/5, stop-records 12/12, lanes-run 13/13, needs-git 13/13, resolve-session 17/17, no FAIL line. The lane, view and tty-views checks were red against the old code first. end-kind prints needs and high only; harness desk prints the usage as an unknown verb does; the RAM grep over the diff against main prints nothing; checks-diff per fixture: full +0 ~7 -29, fast +0 ~5 -2.
+- **Tests:** 1842 → 1813
+- **Discovery** (affects P3-03): park-desk.sh's old desk section held the only check that `harness merge` says a refused merge again; its kept half now sits beside run 10's refused merge (three added lines above the old marker, no line changed there). The other half of that pair, a refused merge notified once, is also asserted in needs-git.sh (merge_one's refusal, == 1 post).
+- **Discovery** (affects P3-03): Two greps find the word without the desk: README.md's `desktop` (systemd-oomd) under `grep -i desk`, and over tests/ the history files plus the file name park-desk in comments of suite-length.sh, lanes-slots.sh and resident-helper-run.sh. evals/tasks/ah-p3-05-desk-housekeeping replays an old commit and stays.
+- **Discovery** (affects P3-03): gc's numbered steps in docs/architecture.md's bin/harness row are (1) to (5) now; §17 is titled Answering a run; journal/decisions.md's D-H31 (the desk) ends with an Updated in place line, as D-H entries before it have.
+- **Proposed change:** P3-02 step 6 says a tty-views name changes only where it said desk: `has the six headers in order` became `has the five headers in order`, since six would be false without DESKS; the check now greps any header, so a leftover DESKS fails it.
+- **Proposed change:** P3-02 step 7 says every check in the desk section goes: `harness merge says it was refused again, and starts no desk` was replaced by its kept half, as the spec's rule and invariant 1 ask.
+- **Proposed change:** P3-02 step 9's grep over README.md also prints the systemd-oomd line (the word desktop), which is not the desk's and stays.
+- **Proposed change:** P3-03 step 5 should also allow the file name park-desk in comments of suite-length.sh, lanes-slots.sh and resident-helper-run.sh, since the file keeps its name.
+- *02-P3-02 · claude-opus-5-5*
+
 ### 2026-12-16 02:24 · P3-01 · passes
 
 The request inbox (harness requests, lib/requests.sh, lib/requests.mjs, the two systemd units) is deleted whole with its 40 checks, fixtures, README and architecture sections; `harness requests` is now an unknown verb. The two decision files that built it and decisions/2026-12-15-memory-abandoned (Decision 1 (b)) say so in place.
