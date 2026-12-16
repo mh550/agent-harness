@@ -1,4 +1,0 @@
-[
-  {"id": "review-subagent-bg-ceiling", "title": "Keep a coding session's reviewer from being stopped at the CLI's 10 min background wait: set CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 and tell prompts/coding.md to run reviews in the foreground", "evidence": "03-P3-03 ($3.47 plus $0.14 entry resume) ended its turn with a background reviewer; the CLI stopped it after 10 min, and 04-P3-03 redid the review"},
-  {"id": "suite-time-budget", "title": "Have the initializer and step lint keep a bare 'the suite is green' out of feature steps, since it makes a coding session run the full suite", "evidence": "P3-02 step list ends 'The suite is green'; that session ran the full suite (692 s of 20 min); run reads 0.3 full runs per coding session"}
-]
