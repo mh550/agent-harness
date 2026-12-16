@@ -27,43 +27,69 @@ dd{margin:0;font-variant-numeric:tabular-nums;font-size:14px}.open{margin:12px 0
 code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--line) 60%,transparent);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
 pre{font:12.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;overflow-x:auto}</style></head>
 <body><main>
-<h1>Debrief · 2026-12-02 17:56</h1>
-<p class="sub">1 run · page built 2026-12-02 22:56 UTC from each run's summary.json and the debrief note</p>
-<section class="headline"><p>Landed on main: agent-harness milestone T1 (backlog triggers), 4/4 features, merged in PR #210 and the record PR #211. Nothing is blocked or waiting on you.</p></section>
+<h1>Debrief · 2026-12-16 03:46</h1>
+<p class="sub">1 run · page built 2026-12-16 08:46 UTC from each run's summary.json and the debrief note</p>
+<section class="headline"><p>agent-harness P3 merged into main (PR #233): request inbox and desk removed, 3/3 passing. Nothing blocked.</p></section>
 <section class="cards"><article class="card">
-  <header><h3>agent-harness-2026-12-02-2</h3><span class="proj">agent-harness</span><span class="pill good">done</span></header>
-  <div class="big"><b>4/4 passing</b><span>4 verified · 4 merged</span></div>
-  <ul class="milestones"><li class="ms merged" title="T1: 4/4 passing, merged">T1</li></ul>
-  <dl><div><dt>Spend</dt><dd>$22.12</dd></div><div><dt>Per feature</dt><dd>$5.53</dd></div>
-  <div><dt>Wall</dt><dd>1.96 h</dd></div><div><dt>Tests</dt><dd>2061 → 2081</dd></div></dl>
+  <header><h3>agent-harness-2026-12-16</h3><span class="proj">agent-harness</span><span class="pill good">done</span></header>
+  <div class="big"><b>3/3 passing</b><span>3 verified · 3 merged</span></div>
+  <ul class="milestones"><li class="ms merged" title="P3: 3/3 passing, merged">P3</li></ul>
+  <dl><div><dt>Spend</dt><dd>$19.16</dd></div><div><dt>Per feature</dt><dd>$6.39</dd></div>
+  <div><dt>Wall</dt><dd>1.79 h</dd></div><div><dt>Tests</dt><dd>1882 → 1814</dd></div></dl>
   
 </article></section>
-<section class="note"><p><em>runs since 2026-12-02 02:57:40: agent-harness-2026-12-02-2 · claude-sonnet-5-5, $0.1380236 · context: /home/mh550/.local/state/harness/debrief/2026-12-02-175555/context.md</em></p>
-<p>Spend $22.12 ($5.53 per feature), tests 2061 → 2081. The usage window is open (five_hour 35%, resets Wed 20:30; seven_day 18%, resets Sun 17:00).</p>
+<section class="note"><p><em>runs since 2026-12-02 17:55:55: agent-harness-2026-12-16 · claude-sonnet-5-5, $0.3298476 · context: /home/mh550/.local/state/harness/debrief/2026-12-16-034610/context.md</em></p>
+<p>Spend $19.16; usage window open (5h 37%, 7-day 25%).</p>
 <h3>Runs</h3>
-<h4>agent-harness-2026-12-02-2 (agent-harness) · done</h4>
+<h4>agent-harness-2026-12-16 (agent-harness) · done</h4>
 <ul>
-<li>4/4 features passing and verified: T1-01 (trigger on a backlog row), T1-02 (evaluation at run end), T1-03 (due lines, listing and debrief), T1-04 (review and simplify). T1 was merged and tagged <code>run/agent-harness-2026-12-02-2/T1</code>.</li>
-<li>Tests went 2061 → 2081. Checks were +20 against a budget of 24. There were no flakes, fix rounds, guard firings or conflicts.</li>
-<li>First-attempt pass rate was 1.00 and verify-fail rate 0. Cost was $22.12 (build $10.30, init $5.00, review $3.99, verify $2.50). It took 1.96 h wall, with 8 sessions and no limit waits.</li>
-<li>Suite runs were 0 full and 5 fast, so <code>suite-time-budget</code> still has nothing to act on.</li>
-<li>The retro found no defect. Its only proposal was <code>verify-question-noise</code> (3 of 6 progress entries carried questions in a run with no failures).</li>
-<li>One small oddity: the curator session was denied <code>git push</code> and <code>gh</code>, and it made no operations. The record PR #211 merged anyway, so it had no effect.</li>
+<li>3/3 features passing. P3 verified and merged; record in PR #234.</li>
+<li>Tests 1882 → 1814 (checks +1 ~7 −69). $19.16, 1.79 h.</li>
+<li>Review found 1 Important and 2 Minor, all fixed. The deleted inbox check file held the only checks of three kept behaviours; they are covered again.</li>
+<li>Retro: the first review session ($3.47) was lost when its background reviewer was stopped at the 10-minute wait. P3-02 also spent 692 s of 20 min on the full suite.</li>
 </ul>
 <h3>Needs Michael</h3>
-<p>Nothing.</p>
+<p>From the prune spec&#39;s &quot;After the run&quot; (<code>docs/specs/2026-12-14-prune.md</code>):</p>
+<ul>
+<li><strong>Disable the request inbox&#39;s units:</strong></li>
+</ul>
+<p>  ```<br>  systemctl --user disable --now harness-requests.path harness-requests.service<br>  rm -f ~/.config/systemd/user/harness-requests.{path,service}<br>  systemctl --user daemon-reload<br>  ```</p>
+<ul>
+<li><strong>Update your user <code>CLAUDE.md</code>:</strong> install <code>templates/user/CLAUDE.md</code> into <code>~/.claude/CLAUDE.md</code>. The installed copy still says &quot;Michael, the queue or a desk&quot;. (P3-03, <code>progress.md</code> discovery)</li>
+<li><strong>Desk session, if one is open:</strong> <code>tmux kill-session -t h-desk</code></li>
+<li><strong>Config, when you like:</strong> delete <code>MEMORY_POLICY</code>, <code>CURATOR_MODEL</code>, <code>MEMORY_REVIEW_MODEL</code>, <code>EVENT_V2</code>, <code>DESK</code> and <code>DESK_MODEL</code> from <code>~/.config/harness/config.sh</code>. Keep <code>EVENT_URL</code> and <code>DESK_URL</code>.</li>
+<li><strong>Optional:</strong> delete the <code>harness-memory/*</code> and <code>harness-rules/*</code> branches on origin, or leave them as history.</li>
+</ul>
 <h3>For the next interactive session</h3>
-<p>There are no merge conflicts and no held or refused merges. Run branch and worktree were removed by gc.</p>
-<p>Open <code>proposed</code> backlog items, most <code>runs_seen</code> first. Only the items shown in the context are listed; 15 more rows were not shown.</p>
-<ol>
-<li><code>suite-time-budget</code> (seen 12): cap or warn on session suite runs. It is held until a run&#39;s Suite runs row reads above 0.2 full runs per coding session. This run read 0, so no action.</li>
-<li><code>verify-question-noise</code> (seen 4, re-raised by this run): class recorded questions as info or blocking so passing features don&#39;t pile up needs cards. It is a candidate harness PR.</li>
-<li><code>memlint-before-session-end</code> (seen 1): run the project&#39;s memlint check in the session&#39;s own end gate.</li>
-<li><code>session-entry-write-guard</code> (seen 1): tell sessions that <code>entries.jsonl</code> and <code>progress-archive.md</code> are driver-only.</li>
-<li><code>step-contradiction-lint</code> (seen 1): flag self-contradictory steps at init.</li>
-<li><code>record-push-retry-noise</code> (seen 1): back off and collapse record-branch push-failure log lines.</li>
-<li><code>fact-length-cap-in-prompt</code> (seen 1): tell coding sessions the 160-character fact limit.</li>
-<li>Seen 0 times: <code>no-retry-on-denial</code>, <code>base-branch-runs-reverted</code>, <code>restrict-merge-tree-base</code>, <code>slot-copy-overwritten-on-merge</code>, <code>cli-verbiage-and-syntax</code>, <code>git-provider-migration</code>. The last two carry your 2026-11-07 notes.</li>
-</ol>
-<p>No <code>specced</code> or <code>queued</code> item was re-raised by this run.</p></section>
+<ul>
+<li><strong>Conflicts and held merges:</strong> none.</li>
+<li><strong>Follow-ups from the spec:</strong></li>
+<li>Piece 5, in n8n-home: retire the memory card and phone request-path workflows, then run one debrief by hand to check it reaches your phone.</li>
+<li>Piece 7: cut the read-only mode spec&#39;s verb table to the verbs that remain.</li>
+</ul>
+<p><strong>Open <code>proposed</code> backlog items, most seen first:</strong></p>
+<ul>
+<li><code>suite-time-budget</code>, 13 runs, raised again today: cap or warn on session suite runs. Its trigger is not due (1 of 3 runs above 0.2).</li>
+<li><code>verify-question-noise</code>, 4: separate informational questions from blocking ones.</li>
+<li>Seen once:</li>
+<li><code>review-subagent-bg-ceiling</code> (new today): set <code>CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0</code> and run reviews in the foreground.</li>
+<li><code>fact-length-cap-in-prompt</code>: tell sessions the 160-character limit.</li>
+<li><code>memlint-before-session-end</code>: run memlint before a session ends.</li>
+<li><code>session-entry-write-guard</code>: tell sessions which files are driver-only.</li>
+<li><code>step-contradiction-lint</code>: flag self-contradicting steps at init.</li>
+<li><code>record-push-retry-noise</code>: collapse repeated push-failure log lines.</li>
+<li>Not yet seen in a run:</li>
+<li><code>no-retry-on-denial</code></li>
+<li><code>base-branch-runs-reverted</code></li>
+<li><code>restrict-merge-tree-base</code></li>
+<li><code>slot-copy-overwritten-on-merge</code></li>
+<li><code>cli-verbiage-and-syntax</code></li>
+<li><code>rename-to-orchestrator</code></li>
+<li><code>git-provider-migration</code></li>
+<li><code>rebase-pending-card</code></li>
+<li><code>review-model-knob</code></li>
+<li><code>gc-says-kept</code></li>
+<li><code>needs-close-after-record</code></li>
+<li><code>fix-triage</code></li>
+</ul></section>
 </main></body></html>
