@@ -64,7 +64,7 @@ mo() {
   ( source "$HH/lib/record.sh"; HARNESS_HOME=$HH; source "$HH/lib/needs.sh"
     STATE=$U/st LS=$U/st RWT=$U/wt/run REC=$U/wt/run/.harness/runs/u RUN_DIR=.harness/runs/u RUN_ID=u PROJECT_NAME=proj MAIN_BRANCH=main RBRANCH=harness/u
     LIST=$REC/feature_list.json LBRANCH="" HARNESS_WT=$U/wt/run MERGE_POLICY=auto HARNESS_SCRATCH_ROOT=$U/fix CONFLICTS=resolve; F() { node "$HH/lib/features.mjs" "$@"; }
-    note() { echo "$*" >> "$U/notes"; }; log() { :; }; sync_record() { :; }; notify() { :; }; desk() { :; }; pr_body() { echo body; }; gh_url() { :; }; lane_branch_gone() { :; }
+    note() { echo "$*" >> "$U/notes"; }; log() { :; }; sync_record() { :; }; notify() { :; }; pr_body() { echo body; }; gh_url() { :; }; lane_branch_gone() { :; }
     export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
     cd "$U/wt/run" && merge_one M1; echo "rc=$?" ); }
 u1=$(mo); u1n=$(ls "$U/st/needs" 2> /dev/null | grep -c json)

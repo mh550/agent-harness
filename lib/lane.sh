@@ -576,6 +576,5 @@ while :; do
   rec_commit "HARNESS: after $id (passes=$passed)"; sync_record
   if [[ -n $why ]]; then   # after the push, so its links show the question; a failed post's note is committed too
     notify_park "$id" "$why" "$nref"; [[ -n $(git -C "$RWT" status --porcelain -- "$RUN_DIR") ]] && { rec_commit "HARNESS: park notification failed"; sync_record; }
-    desk "$id parked: $why"
   fi
 done

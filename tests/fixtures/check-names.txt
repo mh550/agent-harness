@@ -14,9 +14,6 @@ CLAUDE.md's suite line points at the run's prompt, with no fixed measurement
 COLUMNS=60 harness needs: no line over 60 but URLs; the narrow header (… · <ago>) and a ref field; where cut at the front keeps file and line
 CONTEXT_PACK_BYTES=1024 holds for coding packs and verify packs get their own cap
 DEBRIEF_PAGE_CMD gets the page
-DESK=0 by default, DESK_MODEL=opus
-DESK=0: no desk
-DESK=1: a park starts one desk, the run end reuses it
 F bump (a write) starts node every time
 F model of an unknown alias: node once (its fallback), then the memo
 F model twice: one node start, the same model id
@@ -61,14 +58,12 @@ a coding session's .harness/project.md and .claude/ edits stay and merge
 a coding session's Gotchas line stays and merges, with one gotchas +1 ~0 -0 note
 a continued run whose suite is cached green keeps its test count (the green marker holds it, not scratch)
 a cwd that is gone: declined and spawned (the spawn's exit code), not a restart, no line from the helper
-a dead desk is replaced
 a deadline while paused verifies a complete milestone once too
 a debrief headline over ntfy: no Click (the note is a path), default priority when nothing needs Michael (a Not queued line isn't)
 a debrief page beside the note: a card per run, the note escaped
 a debrief whose note needs Michael: priority high
 a declined request's stderr is dropped: the spawn says it, once
 a deps dir gc can't measure or delete is said and gc goes on; a symlinked deps dir is never followed
-a desk that cannot start never changes the run
 a driver killed with SIGTERM: its EXIT trap and the lanes' leave no helper
 a driver that gets a hangup ends with the hangup reason through the EXIT trap: ended, harness-log.md, exit 129
 a due line the session left out is put first under Needs Michael, and runner.log says so
@@ -122,7 +117,6 @@ a refused commit: the note is unstaged again
 a refused debrief: no note, nothing marked done, LIMIT_UNTIL set, one line to NOTIFY_CMD
 a refused lane closes merge refused, on the card it opened
 a refused merge is one gh pr merge per merge, its GraphQL line in run.log, merge_refused:M1 opened, no retry line
-a refused merge tells Michael and his desk once
 a refused merge: priority high, click = the PR
 a refused session's minimal entry is not yet, not its reverted claim (E4 review F3)
 a relative path argument resolves against the asker's cwd, not the helper's
@@ -143,7 +137,6 @@ a runner that started nothing (a skipped continuation): no debrief
 a scope systemd refuses after the probe: the session runs bare and harness-log.md says so
 a scratch directory that is missing or unset: a spawn with the spawn's bytes, nothing on stderr, no restart line
 a second claim gap grants nothing: the lane closes naming the feature, its attempts and the gap
-a second event reuses the desk window
 a session killed at its memory cap is noted and spends the attempt (STUB_OOM=A)
 a session that dies at startup: failed, and no usage-limit window for the box
 a session that leaves a process gets the left-1-process note (STUB_LEAVE_PROCESS=1)
@@ -174,7 +167,6 @@ a usage-limit window at the deadline: no verify session to be refused, M1 left f
 a verify pack lists failed rows before dead ends
 a verify's CLAUDE.md edit is still reverted, the coding session's Gotchas line beside it kept
 a waiting-on-Michael run end: priority high, click = report.md
-a window of the run's name that never showed a URL is replaced
 a window past the 5 h cap: no session (the next debrief covers it)
 a worktree gc can't remove is logged and the next one still goes; --dry-run removes none
 a worktree with .mcp.json: sessions get --strict-mcp-config --mcp-config <wt>/.mcp.json
@@ -192,7 +184,6 @@ an entry whose project is no repository is not parked: its start fails and says 
 an exported value with every control byte reaches process.env and io.env as a spawn's does, through the helper
 an idle coordinator poll (a free slot, nothing to open) starts node at most once: the window's starts without HARNESS_LANE are at most its polls (5 or more)
 an init that backgrounds a server returns at once; stopping the scope that kept it (finish, the next init) kills it
-an open desk showing a dialog gets nothing typed
 answers_hash: one inbox.mjs start for two calls on one INBOX.md, a new start and hash after its answers change
 arguments with every control byte, quotes, backslashes, &, an empty one, UTF-8 and invalid UTF-8 reach main as a spawn's do
 ask features.mjs passes: 1 for a feature not passing, 0 for a passing one, through the helper (no start)
@@ -676,24 +667,15 @@ harness backlog with LEDGER_COMMIT=1 commits retro-backlog.jsonl alone, one ledg
 harness backlog with no store prints (empty)
 harness continue of a run stopped from the phone: INBOX.md's status: stop goes back to run, so it doesn't stop again
 harness continue resolves the given_up item (fresh attempts): moved to needs/done/ by the sweep, noted
-harness desk --all
-harness desk --close <run>
-harness desk --debrief
-harness desk --list
-harness desk notes 'desk started:' in the run record
-harness desk: an unknown run or a bad option is an error, nothing started
-harness desk: one window, the Read line, the prompt, the notification click
 harness gc --dry-run kills no tmux session
-harness gc closes idle desks
-harness gc keeps the worktree of a run whose desk is open
-harness gc reaps only the ended runs' tmux sessions (h-queue, the desk, a live driver, a paused run, a resume's session, a live run sharing the name survive)
+harness gc reaps only the ended runs' tmux sessions (h-queue, a session of no run's name, a live driver, a paused run, a resume's session, a live run sharing the name survive)
 harness gc stops the units of this project's runs with no live driver; --dry-run stops none
 harness memlint: a project (or a directory in it) prints the same three findings, exit 0; no argument or no repo is one error line
 harness merge keeps the harness version of the run (E1 review)
 harness merge leaves a legacy record as it was; its PR quotes the legacy verify entry
 harness merge merges v2 tags, closes the v2 PR
 harness merge merges verified milestones afterwards
-harness merge says it was refused again, and starts no desk
+harness merge says it was refused again
 harness needs --json: each command's full text (no ~, no cut)
 harness needs --json: the open records, block before warn, oldest first; --all adds the 15 resolved ones
 harness needs and parked are read-only
@@ -798,12 +780,12 @@ lane.mjs: closedLane: read's trim takes blanks around the fields, never a CR or 
 lane.mjs: closedLane: the card opens on exactly the words a crash has, whatever the code
 lane.mjs: endKind: a prefix holds across a newline, as case's star does
 lane.mjs: endKind: a reason holding the words later in its text has none, each is a prefix
-lane.mjs: endKind: blocked on is high and the desk, no card of its own
+lane.mjs: endKind: blocked on is high, no card of its own
 lane.mjs: endKind: done, the deadline and a session cap have none
 lane.mjs: endKind: feature-list edits have their card and the high priority
 lane.mjs: endKind: initializer failed has its card and the high priority
 lane.mjs: endKind: usage limit has its card, no high priority
-lane.mjs: endKind: waiting on Michael is high and the desk, no card of its own
+lane.mjs: endKind: waiting on Michael is high, no card of its own
 lane.mjs: endKind: weekly budget has its card, no high priority
 lane.mjs: fixRoundOpens: a plain verify at the cap is the card
 lane.mjs: fixRoundOpens: a plain verify under the cap opens one
@@ -826,7 +808,7 @@ lane.mjs: laneDone: proposed, before waits
 lane.mjs: main fix-round: a count or cap that isn't a whole number (08, 1e3, empty) is the card, as bash's (( )) refused it
 lane.mjs: main: an unknown question is the usage line and exit 2
 lane.mjs: main: closed reads the exit file, or its absence
-lane.mjs: main: end-kind gives the card, the priority and the desk
+lane.mjs: main: end-kind gives the card and the priority
 lane.mjs: main: fix-round answers by its exit code
 lane.mjs: main: lane-done gives the code, the side effect and the reason's exact bytes
 lane.mjs: main: run-end takes lines and answers the lists comma-joined
@@ -1126,7 +1108,6 @@ needs: a run whose worktree and record branch are both gone resolves run removed
 next <m>: a feature without after waits on its own milestone's earlier features only
 night words: memlint says run-scope and that it goes in the run's brief
 night words: out of the docs, prompts, templates and code, but for memlint's patterns
-no URL in time: no window, the plain notification
 no URLs for a non-GitHub origin
 no answer: a poll that can't read its entries' projects starts nothing on a busy project: said, the entry still queued
 no answer: an entry the runner can't decode stays queued, said: not moved to done/, no start with no arguments
@@ -1643,15 +1624,7 @@ the coding prompt's suite rule: once, last, after your final edit of any file; T
 the deadline verifies a complete milestone once and merges it
 the debrief page never reads a stop reason's words as its tone
 the debrief saw the queue's runs
-the debrief starts a desk when Needs Michael is non-empty
 the debrief's harness status block per run opens with the run's card line
-the desk notification
-the desk prompt names the run, its commands and the never-list
-the desk prompt reads COLUMNS=60 harness needs and needs --json, never harness parked
-the desk prompt: two continues on a card: ask Michael which, run one
-the desk's claude: --remote-control, the model id, --add-dir the worktree, in the project directory
-the desk's environment has no NTFY_TOKEN
-the dialog guard: the CLI's dialog words, not the desk's own questions
 the driver never edits the list: the initializer's feature_list.json is byte for byte the stub's
 the driver notes the lint once after the initializer
 the driver's and a lane's EXIT traps kill their helper by name (SIGTERM's check above can't tell them from the EOF)
@@ -1679,7 +1652,7 @@ the prompt goes in on stdin, not as an argument
 the prompt says the time, the budget and the attempt
 the prompts ask every question for a Files: line and an INBOX question below the comment block, headed ### <id>: …
 the queue runner and attach target their tmux sessions exactly (=h-queue, =h-<run>), never by prefix
-the queue runner reaps its ended runs' tmux sessions before the debrief; h-queue and the desk untouched
+the queue runner reaps its ended runs' tmux sessions before the debrief; h-queue and a session of no run's name untouched
 the queue runner runs harness gc <project> --all-merged --deps once per project, before the debrief
 the queue starts no run past the weekly budget
 the rendered coding prompt has the deepEqual and bounded-rerun rule
@@ -1694,7 +1667,6 @@ the runner syncs before a start with nothing alive (this ledger is no checkout: 
 the same runner goes on to the next entry and starts it (a --brief start of the same project)
 the session may read each run's state dir and the queue
 the session: an allowlist (dontAsk) and the never-list
-the stub claude's interactive mode prints the pane line and records input
 the suite never sees the handed key; a check.sh from a subdirectory or with no parent asks treekey.mjs itself (one start each), the same key
 the tmpfiles template holds the 3-day age rule; README has its install command
 the told retry's flip passes and the milestone verifies and merges
@@ -1756,7 +1728,7 @@ trends --by version groups the runs
 trends lists every run
 tty views: a dry run that stops at the fetch says where it stopped, no empty sections after it and no footer
 tty views: finish writes report.md as markdown under HARNESS_TTY=1
-tty views: gc --dry-run on a TTY has the six headers in order and the footer; off a TTY no header, marker or footer
+tty views: gc --dry-run on a TTY has the five headers in order and the footer; off a TTY no header, marker or footer
 tty views: gcView shortens the home directory to a tilde and counts a branch named twice once
 tty views: harness report on a TTY is a card and a feature table: no | table row, no **, the fields and the 9 rows
 tty views: summary.mjs report --md and off a TTY, and harness report off a TTY, are the stored markdown byte for byte
@@ -1788,7 +1760,6 @@ v2 tags don't merge on resume
 verifier caught A, re-queued
 verifier code edits reverted, never merged
 verify needs Michael goes out after the verify entry is pushed
-verify needs Michael starts a desk or reaches the open one
 verify needs Michael: priority high, click = needs.md (GitHub-shaped origin)
 verify ping-pong capped, needs Michael
 verify's re-check failure opens verify_recheck with the failed ids; its notification is the record's

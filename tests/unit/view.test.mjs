@@ -206,15 +206,15 @@ test("view: endClass gives each reason in tests/fixtures/end-reasons.txt its cla
 
 test("tty views: gcView shortens the home directory to a tilde and counts a branch named twice once", () => {
   const c = V.context({ env: { COLUMNS: "60", HARNESS_GLYPHS: "ascii" } }), R = String.fromCharCode(30), d = "-".repeat(60);
-  const out = V.gcView([R + "UNITS", R + "TMUX", R + "DESKS", R + "WORKTREES", "would: git -C /h/u/my p worktree remove --force /h/u/wt/p/a",
-    "keeps /h/u/wt/p/b: its desk is open (harness desk --close b)", R + "DEPS", "keeps the deps of /h/u/wt/p/b: its desk is open",
+  const out = V.gcView([R + "UNITS", R + "TMUX", R + "WORKTREES", "would: git -C /h/u/my p worktree remove --force /h/u/wt/p/a",
+    "keeps /h/u/wt/p/b: uncommitted work", R + "DEPS", "would: freed 3 MB in /h/u/wt/p/c: node_modules",
     R + "BRANCHES", "would: git -C /h/u/p branch -d harness/a", "would: git -C /h/u/p push -q origin --delete harness/a", R + "END"].join("\n"), c, { HOME: "/h/u" });
-  assert.deepEqual(out, ["UNITS 0", "TMUX 0", "DESKS 0", "WORKTREES 2 " + d.slice(12), "would: git -C ~/my p worktree remove --force ~/wt/p/a",
-    "keeps ~/wt/p/b: its desk is open (harness desk --close b)", "DEPS 1 " + d.slice(7), "keeps the deps of ~/wt/p/b: its desk is open",
+  assert.deepEqual(out, ["UNITS 0", "TMUX 0", "WORKTREES 2 " + d.slice(12), "would: git -C ~/my p worktree remove --force ~/wt/p/a",
+    "keeps ~/wt/p/b: uncommitted work", "DEPS 1 " + d.slice(7), "would: freed 3 MB in ~/wt/p/c: node_modules",
     "BRANCHES 2 " + d.slice(11), "would: git -C ~/p branch -d harness/a", "would: git -C ~/p push -q origin --delete harness/a", d,
     "would remove 1 worktree, 1 branch; keeps 1"]);
   const cutShort = V.gcView([R + "UNITS", "? x", R + "TMUX"].join("\n"), c, {});
-  assert.deepEqual(cutShort, ["UNITS 1 " + d.slice(8), "? x", "TMUX 0", "gc stopped before DESKS (see the error above)"]);
+  assert.deepEqual(cutShort, ["UNITS 1 " + d.slice(8), "? x", "TMUX 0", "gc stopped before WORKTREES (see the error above)"]);
 });
 
 // view.mjs's cutFront and card as the needs cards use them (needs-cards.sh)

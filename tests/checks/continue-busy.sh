@@ -32,6 +32,4 @@ check "the answer skill: another live run of the project: ask, with the queue ad
   && sed -n "/^## Never/,\$p" "$S" | grep -F "suggest" > /dev/null'
 check "the answer skill's facts cite file:line" \
   'ok=1; for k in "lib/driver.sh:" "bin/harness:" "lib/sync.sh:"; do sed -n "/^## Facts that matter/,/^## /p" "$S" | grep -F -- "$k" > /dev/null || ok=0; done; (( ok ))'
-check "the desk prompt: two continues on a card: ask Michael which, run one" \
-  'P=$HH/prompts/desk.md; grep -F -- "--now" "$P" > /dev/null && grep -F "merges first" "$P" > /dev/null'
 suite_end

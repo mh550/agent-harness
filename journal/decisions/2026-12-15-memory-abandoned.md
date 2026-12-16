@@ -42,9 +42,10 @@ it, builds P1 and P2 (the list's piece 11); a harness run then builds P3 (piece 
   (`harness requests`, `lib/requests.sh`), was removed by P3-01 on 2026-12-16, with its rules (`lib/requests.mjs`) and
   its systemd units (`systemd/harness-requests.path` and `.service`; a unit linked on the box is Michael's to
   disable); n8n-home's share is the list's piece 5.
-- **Decision 2 (a): the answer desk goes** (`harness desk`, `DESK=1`). The same conversation is reached by the park
-  push's "Answer with Claude" link (`DESK_URL`), a Remote Control server and the harness-answer skill, all kept. Built
-  by P3.
+- **Decision 2 (a): the answer desk goes.** The desk (`harness desk`, `lib/desk.sh`, `DESK=1`) was removed by P3-02 on
+  2026-12-16, with its prompt (`prompts/desk.md`), `DESK_MODEL`, and `harness gc`'s step that closed idle desks and
+  kept their runs' worktrees. The same conversation is reached by the park push's "Answer with Claude" link
+  (`DESK_URL`), a Remote Control server and the harness-answer skill, all kept.
 
 **Defaults**, taken from the spec and the list, each Michael's to overrule:
 
@@ -61,8 +62,10 @@ it, builds P1 and P2 (the list's piece 11); a harness run then builds P3 (piece 
 - *default* (P2): memlint stays whole, with no code change.
 - *default* (P2): nothing guards a coding session's edits to `.harness/project.md` and `.claude/` any
   more, as before 2026-11-07.
-- *default* (P3, not built yet): the run ids `desk` and `debrief` are no longer reserved; `tests/checks/park-desk.sh`
-  keeps its name, whose second word will be stale.
+- *default* (P3): the run ids `desk` and `debrief` are no longer reserved (they were the desk's window names);
+  `tests/checks/park-desk.sh` keeps its name, whose second word is stale.
+- *default* (P3): `harness merge` still says a refused merge again each time. The desk's section held its one check, so
+  the check stays without its desk half, beside run 10's refused merge in `park-desk.sh`.
 
 **Left behind on purpose:**
 

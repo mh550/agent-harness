@@ -342,6 +342,8 @@ still in flight may append to it, and an edit there would conflict with them.
   answer is an instruction to agents: it must come through GitHub or a session signed in as Michael); starting in the
   worktree (the trust prompt blocks); matching tmux targets by name (`-t h-desk` matches `h-desk-x` by prefix: exact
   `=` and window ids instead).
+- Updated in place 2026-12-16: removed, Decision 2 (a) (`decisions/2026-12-15-memory-abandoned`). `DESK_URL` and
+  `harness merge` saying a refused merge every time stand.
 
 ### D-H32 · A resumed run merges main before any session, the initializer included *(accepted 2026-10-21, built in E1 of run agent-harness-2026-10-21-measure)*
 - **Finding:** `harness continue` on a run that ended before its feature list (`usage limit before the feature list`)

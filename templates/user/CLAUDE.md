@@ -34,6 +34,6 @@ What every conversation on this box may do and may not, whatever the project: th
     --why`, carrying the answer he gave in the same conversation, never a verdict of its own.
   - *Queueing on his yes is a supervisor's:* `harness queue add` and `harness queue start`, after Michael says yes in
     the same conversation to that exact command for that one piece. A yes never carries to the next piece.
-  - Anything else that starts, continues, answers, stops or merges a run is for Michael, the queue or a desk.
+  - Anything else that starts, continues, answers, stops or merges a run is for Michael or the queue.
 - **A deny is a gate, not an obstacle.** Don't reach the same end through another command, script or tool. Stop
   that step, write down what you need and why, and carry on with whatever doesn't depend on it.

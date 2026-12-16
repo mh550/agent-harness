@@ -21,9 +21,8 @@
 #      A session that can't go on without Michael ends with "PARKED: <why>": the feature is parked (no attempt spent)
 #      until INBOX.md's answers change, and work that doesn't depend on it goes on. Past WEEKLY_STOP_AT of the plan's
 #      7-day window (as sessions report it), the run ends before its next coding session.
-#      DESK=1: whatever needs Michael (a park, verify, a refused merge or conflict) also starts his desk (lib/desk.sh).
 #   4. the end, whatever the reason: every lane exited, the slots removed, summary.json and report.md, a notification
-#      (blocked or waiting: the desk too), a retro session, (after a session cap, within the run's --until) a
+#      a retro session, (after a session cap, within the run's --until) a
 #      continuation in the queue, the record PR, and the harness ledger.
 # Verify and retro sessions may not change code: whatever they change outside the run record (retro: anything) is
 # reverted. A session that ends on a usage limit or API error keeps its commits but not its "passes".
@@ -335,8 +334,8 @@ finish() {   # reason → every lane exited, summary, notification, retro, ledge
   echo "$1 · $(date '+%F %T')" > "$STATE/ended"   # now, not at exit: the summary reads it
   # after ended, so the item an end opens below is never swept by its own finish; committed with the run's end
   needs_sweep
-  local nr="" ehigh=1 edesk=0 k v   # no answer: loud (high priority), and no card kind
-  while read -r k v; do case $k in needs) nr=$v ;; high) ehigh=$v ;; desk) edesk=$v ;; esac; done < <(ask lane.mjs end-kind "$1")
+  local nr="" ehigh=1 k v   # no answer: loud (high priority), and no card kind
+  while read -r k v; do case $k in needs) nr=$v ;; high) ehigh=$v ;; esac; done < <(ask lane.mjs end-kind "$1")
   [[ -n $nr ]] && needs_open "$nr" run end_reason="$1" > /dev/null
   flakes_note   # every lane's, before the line
   note "run ended ($1): $(F summary "$LIST" 2>/dev/null) · $(MET summary "$REC/metrics.jsonl")"
@@ -368,7 +367,6 @@ finish() {   # reason → every lane exited, summary, notification, retro, ledge
   notify "ended ($1): $sum" title="[$RUN_ID] ended: $1" priority=$pri click="$(gh_url "$RUN_DIR/report.md")" actions="$acts" kind=$ekind
   # a failed post notes it in harness-log.md: commit it now, before a retro that may never finish
   [[ -n $(git status --porcelain -- "$RUN_DIR") ]] && { rec_commit "HARNESS: run-end notification failed"; sync_record; }
-  [[ $edesk == 1 ]] && desk "ended: $1"   # after that commit: its note is no failed post
   local rc=0
   if [[ $RETRO == 1 && -f $LIST ]]; then retro; helper_note; rc=1; fi
   (( rc )) && SUM build "$RWT" "$RUN_ID" "$STATE" > "$REC/summary.json"
