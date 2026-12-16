@@ -39,7 +39,9 @@ it, builds P1 and P2 (the list's piece 11); a harness run then builds P3 (piece 
     Gotchas` lists it until a `## Gotchas` line of the worktree holds its first 40 characters or a later entry resolves it.
 - **Decision 1 (b): of the n8n parts only the debrief path stays** (the debrief event, n8n-home's desk report, ntfy).
   The memory card, the phone card and the request inbox go. The harness's share, the request inbox
-  (`harness requests`), is built by P3; n8n-home's is the list's piece 5.
+  (`harness requests`, `lib/requests.sh`), was removed by P3-01 on 2026-12-16, with its rules (`lib/requests.mjs`) and
+  its systemd units (`systemd/harness-requests.path` and `.service`; a unit linked on the box is Michael's to
+  disable); n8n-home's share is the list's piece 5.
 - **Decision 2 (a): the answer desk goes** (`harness desk`, `DESK=1`). The same conversation is reached by the park
   push's "Answer with Claude" link (`DESK_URL`), a Remote Control server and the harness-answer skill, all kept. Built
   by P3.
@@ -49,7 +51,8 @@ it, builds P1 and P2 (the list's piece 11); a harness run then builds P3 (piece 
 - *default* (the list's Decision 5): kept are the journal whole, every decision file (the memory ones marked abandoned
   in place), the retro, the retro backlog and its triggers, the debrief, `harness eval` and the general memory research.
 - *default* (P1): `harness memory …` prints the usage header and exits 0, as any unknown verb does; no message of its own.
-- *default* (P1): a request file with `"v": 2` is refused as any unknown version is.
+- *default* (P1): a request file with `"v": 2` is refused as any unknown version is (until P3-01 removed the request
+  inbox whole).
 - *default* (P1): `S_DENY`, the deny list only the curator and the memory reviewer set in `session()`, goes with them.
 - *default* (P1): a config that still sets a removed setting sets an unused variable; nothing warns.
 - *default* (P1): `MEMORY_POLICY=off` stays in the tests, where it now does nothing (the list below).
