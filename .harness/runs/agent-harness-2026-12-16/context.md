@@ -2,8 +2,16 @@
 
 Chosen by the harness from entries.jsonl in a fixed order; each item names its line. The full record is entries.jsonl / progress-archive.md.
 
+## This feature's earlier attempts
+
+- Dead end (P3-03, 03-P3-03): one reviewer subagent in the background for all six review points, its review file written at the end — the session ended before it returned: docs/plans/2026-12-16-P3-review.md does not exist. Its scratch copies of both trees and its scripts are in /tmp/harness/agent-harness/agent-harness-2026-12-16/lanes/P3/review/ (head, main, mut, out, *.sh), unread. Next time have it write the review file as it goes, and wait for it before ending → entries.jsonl:4
+- 2026-12-16 02:56 · P3-03 · not yet: The review is not done: the session ended while the Opus reviewer subagent was still running. It returned no findings and wrote no review file, so there is no findings count. The diff-level steps were checked by hand and held; one comment slip was found in lib/driver.sh's header and is not fixed. No file changed, nothing committed, no suite run. → entries.jsonl:4
+
 ## Discoveries for this feature
 
+- Discovery (P3-03, affects P3-03): lib/driver.sh:24-25, header step 4: removing the desk clause lost the comma between 'a notification' and 'a retro session', and left a short line; a Minor to fix in P3-03 → entries.jsonl:4
+- Discovery (P3-03, affects P3-03): P3.diff (git diff main...HEAD) is written at /tmp/harness/agent-harness/agent-harness-2026-12-16/P3.diff; main's two name fixtures are in lanes/P3/check-names.base and check-names-fast.base beside it → entries.jsonl:4
+- Discovery (P3-03, affects P3-03, run): skills/harness-answer/SKILL.md's Facts cite stale lines (lib/driver.sh:527-533, bin/harness:367 and 372-381, lib/queue.sh:29); they were already wrong on main, so P3 did not cause it; its check only tests that a file:line is cited → entries.jsonl:4
 - Discovery (P3-02, affects P3-03): park-desk.sh's old desk section held the only check that `harness merge` says a refused merge again; its kept half now sits beside run 10's refused merge (three added lines above the old marker, no line changed there). The other half of that pair, a refused merge notified once, is also asserted in needs-git.sh (merge_one's refusal, == 1 post). → entries.jsonl:3
 - Discovery (P3-02, affects P3-03): Two greps find the word without the desk: README.md's `desktop` (systemd-oomd) under `grep -i desk`, and over tests/ the history files plus the file name park-desk in comments of suite-length.sh, lanes-slots.sh and resident-helper-run.sh. evals/tasks/ah-p3-05-desk-housekeeping replays an old commit and stays. → entries.jsonl:3
 - Discovery (P3-02, affects P3-03): gc's numbered steps in docs/architecture.md's bin/harness row are (1) to (5) now; §17 is titled Answering a run; journal/decisions.md's D-H31 (the desk) ends with an Updated in place line, as D-H entries before it have. → entries.jsonl:3
@@ -24,7 +32,6 @@ Chosen by the harness from entries.jsonl in a fixed order; each item names its l
 ## Lately in the run
 
 - 2026-12-16 02:24 · P3-01 · passes: The request inbox (harness requests, lib/requests.sh, lib/requests.mjs, the two systemd units) is deleted whole with its 40 checks, fixtures, README and architecture sections; `harness requests` is now an unknown verb. The two decision files that built it and decisions/2026-12-15-memory-abandoned (Decision 1 (b)) say so in place.; tests 1882 → 1842; files bin/harness, lib/requests.sh, lib/requests.mjs, systemd/harness-requests.path, systemd/harness-requests.service, … → entries.jsonl:2
-- 2026-12-16 02:17 · init · passes: 3 features, one milestone P3 (check budget 1): P3-01 the request inbox out (harness requests, lib/requests.sh, lib/requests.mjs, the systemd units, 2 check files, docs, 2 decision lines); P3-02 the desk out (harness desk, lib/desk.sh, DESK, its callers, gc arm, park-desk.sh section, docs); P3-03 the Opus review. P1 and P2 are on main: no feature for them.; files .harness/runs/agent-harness-2026-12-16/feature_list.json → entries.jsonl:1
 
 ## Current rules
 
@@ -33,11 +40,5 @@ Chosen by the harness from entries.jsonl in a fixed order; each item names its l
 - Harness commands are ruled by what they do; a supervisor queues a piece on Michael's yes → journal/decisions/2026-12-02-harness-commands-by-effect.md
 - Backlog triggers: a deferred item carries its condition as data on its row, in a closed set of six measures → journal/decisions/2026-12-02-backlog-triggers.md
 - The user file keeps what is Michael's everywhere; how a change lands is the project's, run-time rules are the prompts' → journal/decisions/2026-11-11-user-file-homes.md
-- A session's environment carries no TMUX; a driver's hangup names itself → journal/decisions/2026-11-10-session-env-no-tmux.md
-- The card's verbs: request v2 `merge` and `close` on a memory PR the ledger knows, a close with a reason as a decline → journal/decisions/2026-11-10-review-surface-verbs.md
-- The memory event: v2 of the n8n contract on the `memory` kind alone, its object from the record, its title → journal/decisions/2026-11-10-review-surface-event.md
-- The thin verify names its missing steps; a comment line is not a Gotcha → journal/decisions/2026-11-09-thin-verify-and-comment-lines.md
-- The memory reviewer: one read-only session on what would land, four questions per operation, under the curator's deny list → journal/decisions/2026-11-09-memory-reviewer.md
-- The memory reviewer counted: its cost and time beside its verdict, the ledger's rows by tier, and the rule that earns `auto` → journal/decisions/2026-11-09-memory-graduation.md
 
-_107 older rules: journal/decisions._
+_113 older rules: journal/decisions._
