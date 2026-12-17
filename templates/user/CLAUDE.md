@@ -24,8 +24,8 @@ What every conversation on this box may do and may not, whatever the project: th
   `.claude/settings.json`: portfolio_site (Vercel deploys `main`; Michael merges), n8n-home (live: `/srv/n8n`),
   dj-crate-streaming (live: `/srv/docker`, `/srv/music`, `/srv/incoming`), rane-one-mixxx (hardware: the Rane One,
   `~/.rane-armed`). From any other directory that state is read-only.
-- **Other projects:** read any of them. Change one only from a session in that project's directory or one of its
-  worktrees, since another session may own its checkout.
+- **Other projects:** read any of them. Change one only from a session started in its directory or one of its
+  worktrees, so its `CLAUDE.md` and `.claude/settings.json` apply.
 - **Harness commands, by what they do** (`decisions/2026-12-02-harness-commands-by-effect`):
   - *Reading is any session's:* a `harness` command that only lists or shows (`status`, `report`, `parked`, `show`,
     `trends`, and `needs`, `memory`, `backlog` and `queue` in their listing forms), `harness sync`, and `harness gc`
