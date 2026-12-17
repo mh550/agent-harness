@@ -44,10 +44,10 @@ A one-word alias, if wanted, goes in `~/.bashrc`: `alias sup='claude /supervise'
 | 3c | Michael's remote setup: the ssh config and Windows Terminal profile, the tmux lines, one standing Remote Control server with `DESK_URL` pointed at it, and herdr installed on the box and the laptop for a one-week trial | Michael | – | given 2026-12-14 | – |
 | 4 | the harness arm of the removal (Decision 9): the harness builds P3 of the spec, and whatever the native arm (11) left unbuilt; at its end, also the backlog triggers' first real reading (moved from that list's row 3) | harness run | the spec (3) merged; the docs prune (2) merged; piece 1 done; the remote workflow session (3b) ended with Decisions 1 to 3 answered; **the native arm (11) ended, with P1 and P2 on main or stopped by a stop condition**; the live checkout level with origin (`harness sync`); no run of this repo alive | done 2026-12-16 | run `agent-harness-2026-12-16` (3/3, 01:58 to 03:45): P3 merged by PR #233, the record by PR #234. The supervisor's checks on `46fc7677`: the full suite 1,814 of 1,814 in 683.8 s (704.5 s before P3); all 69 removed check names read, each of the request inbox or the desk, 7 replaced by their kept half, 1 added (budget 1); −1,348 lines net against −1,200 to −1,600: held; 1,813 names left against about 1,800, 1,026 fast against about 1,030: held; no RAM setting, ledger file, `CLAUDE.md` line or event file changed; no curator session and no Memory row; record PR only: held. The backlog triggers' first real reading: `suite-time-budget` 1 of 3 met and `fix-triage` thin, neither due: held. $19.16 and 1.79 h, $6.39 and 0.60 h per feature: inside this repo's range ($2.52 to $8.23, 0.30 to 0.90 h), over its average ($4.44, 0.58 h). The debrief after it reached Michael's phone at 03:47 (his word, 2026-12-17): the kept n8n path held |
 | 5 | n8n-home's half: remove what Decision 1 (b) drops (the memory card, workflow 42; the phone card, workflows 40 and 41, with its request path), under n8n-home's live-change protocol | `claude` session in `~/projects/n8n-home` | the removal run (4) merged, so the harness no longer sends what n8n stops taking; the park push (9) merged, so a park still reaches the phone once the card is gone | not started | – |
-| 6 | Michael's undo steps for what the run removed: disable the request inbox's installed units; drop `DESK=` and other removed settings from his config; two lines of his user file; level the live checkout | Michael | the removal run (4) merged | given 2026-12-16 | moved ahead of the park push (9): the units are enabled and link to files the next levelling deletes |
+| 6 | Michael's undo steps for what the run removed: disable the request inbox's installed units; drop `DESK=` and other removed settings from his config; two lines of his user file; level the live checkout | Michael | the removal run (4) merged | given 2026-12-16; line 1 done 2026-12-17 | line 1 done: both units disabled and their links removed; its one error (`Failed to stop harness-requests.service: Unit … not loaded`) came from `--now` after `disable` had unloaded the linked unit, harmless: both read `inactive`, no unit file left (the supervisor, 2026-12-17). Lines 2 to 4 left, as three one-line commands |
 | 7 | the read-only mode of the CLI (moved from the backlog triggers list, row 4): its spec's verb table cut to the verbs that remain, then built | harness run | the removal run (4) merged | moved into piece 12 (2026-12-17) | it is the engine test's task: both engines build it from one commit |
 | 8 | the engine comparison: what a run must deliver written as a test, the candidates (the harness pruned · one Claude Code session with a scripted workflow of subagents · a board with attended sessions in panes) described, and one experiment designed on a real task with the ledger's yardsticks and its stop conditions | interactive `claude` session (handoff `docs/plans/2026-12-14-engine-comparison-handoff.md`) | – | done 2026-12-15 | `findings-and-research/2026-12-15-engine-comparison.md` on main: the test (4 must-pass lines from Michael's answers: hours unattended, a cost record, survives a crash, a queue across projects; 4 wanted; 3 frictions), the three candidates against it from Claude Code's own docs, the experiment. Found: a native session alone fails the queue and the unattended resume by construction, and the board is attended, so the harness is not retired; open is whether a native workflow can do the inside of a run. Decision 9 answered (split); piece 11 and Decision 10 added |
-| 9 | the park push: a park, a needs-Michael and a blocked notification go straight from the harness to ntfy with the "Answer with Claude" link; only the debrief is still sent to n8n first | built by the harness, unless Decision 10 is answered first and names another engine (a small spec first) | both arms of the removal (11 and 4) ended: they change the same files | not started | ready: a hand session (Decision 13 (a)); its command waits on Decision 14 |
+| 9 | the park push: a park, a needs-Michael and a blocked notification go straight from the harness to ntfy with the "Answer with Claude" link; only the debrief is still sent to n8n first | built by the harness, unless Decision 10 is answered first and names another engine (a small spec first) | both arms of the removal (11 and 4) ended: they change the same files | not started | ready once piece 6 is done: a hand session with Decision 14's fix as its second PR (Decisions 13 (a), 14 (a)) |
 | 10 | a session's environment carries no `HERDR_*` variable, as it carries no `TMUX` | built by the harness, unless Decision 10 is answered first and names another engine | the herdr trial (3c) ended with herdr kept (Decision 8); both arms of the removal (11 and 4) ended | not started | – |
 | 11 | the native arm of the engine experiment: one interactive Claude Code session in tmux, in auto mode, with a workflow per milestone (a builder per feature, a review, a separate verifier, a PR per milestone), builds P1 and P2 of the removal spec and writes its own record | `claude` session in tmux, started by Michael (brief `docs/plans/2026-12-15-native-arm-brief.md`) | the engine comparison (8) on main; no run of this repo alive; the 5-hour usage window fresh | done 2026-12-15 | P1 merged by PR #228 at 14:53 and P2 by PR #229 at 15:28, the record by PR #230 (`findings-and-research/2026-12-15-engine-experiment-result.md`). $19.65 for 6 features, $3.27 each, against $4.44 and a range of $2.52 to $8.23: held; 1.60 h, 0.27 h per feature, against 0.58 h: held; 1 prompt of 3; no stop condition tripped after the relaunch. The supervisor's checks on `c31331c9` and after: the full suite 1882 of 1882 in 702.6 s; all 212 removed lines of `check-names.txt` read, each of removed behaviour or replaced by its kept half; no RAM setting, ledger file or `CLAUDE.md` line changed; the memory work's names left only in inert test settings and one quoted fact; the prices are Anthropic's list prices. Not shown: the crash test (not run), a usage limit (none hit), a push to the phone (Michael, 2026-12-16: "I don't believe I got the" notification, "but I'm not sure"). Before: relaunched 13:52:36 on 2026-12-15 by the supervisor at Michael's word (Decision 11 (a)), with settings for that session only so nothing waits for a person; the P1 workflow started with no prompt; P1's 6 hours end at 19:52:36, usage-limit waits not counted; prompts used: 1 of 3. The first start, 01:42, stood at the workflow approval prompt from 01:56 and built nothing. Before: its start is set for 01:42 on 2026-12-15, just after Michael's 5-hour window resets at 01:40 (first set for 05:50, moved at his word), by the engine comparison session at his ask, in tmux session `native` (`tmux kill-session -t native` before then cancels it) |
 | 12 | the engine test: the bash harness and a native orchestrator session each build the read-only mode from the same commit, one after the other; a blind review compares their work; each is killed once mid-run (block 12, four steps 12a to 12d) | hand session (12a), harness run (12b), orchestrator session (12c), review session (12d) | the park push (9) merged; Michael's undo steps (6) done; no run of this repo alive | not started | – |
@@ -165,7 +165,7 @@ A one-word alias, if wanted, goes in `~/.bashrc`: `alias sup='claude /supervise'
     list gave it to the harness, with a small spec first. It is one small change, and a run's fixed part (initializer,
     verify, retro) was $7.21 of the last run's $19.16 · options: (a) one `claude` session that writes the decision file
     and builds it in one PR (the command in block 9); (b) a spec session, then a harness run · recommended: **(a)**.
-14. **Open, asked again 2026-12-17** (Michael: "I'm unsure about this as well. Given the uncertainty I expressed about
+14. **Decided 2026-12-17: (a)** (Michael: "14a, yes.") · Asked again 2026-12-17 (Michael: "I'm unsure about this as well. Given the uncertainty I expressed about
     #10, consider this again. Explain more clearly which orchestrator to use.") Considered again: the fault is in the
     bash harness only. It runs each session headless (`claude -p`), and in that mode Claude Code stops a subagent still
     running in the background 10 minutes after the session's last turn; the orchestrator session is interactive, where
@@ -181,6 +181,17 @@ A one-word alias, if wanted, goes in `~/.bashrc`: `alias sup='claude /supervise'
     The setting's effect is the retro's claim, not checked here · waits on it: nothing; the next run (piece 7) could lose
     a review the same way · options: (a) a small hand session before piece 7; (b) leave it in the backlog ·
     recommended: **(a)**, if Decision 10 keeps the harness.
+15. **Open** · Can the engine test run on real work (Michael, 2026-12-17: "can we do those while working on real work,
+    like the next phase of hit_list, & other projects in the backlog?")? · The same task built twice is the only
+    one-for-one comparison, and on real work it pays for the task twice: hit_list's last phase cost the harness $332
+    for 76 features. Real work suits the second question better: whether the orchestrator session holds a task many
+    times longer than one milestone. hit_list has no spec for its next phase on main (its newest are of 2026-10-22).
+    · options: (a) the read-only mode stays the one head-to-head (cheap, about 3 features); then, unless the harness
+    comes out ahead, the next real phase (hit_list's, once specced) is built by the orchestrator session alone and
+    measured against the harness's ledger for that project; (b) the head-to-head itself on a real phase, both engines,
+    one result kept; (c) no head-to-head: real tasks go to the two engines in turn · recommended: **(a)**: one cheap
+    fair comparison, then the long-task question on work that has to be done anyway. · Michael's to say too: what
+    hit_list's next phase is, and which other projects' work is waiting.
 
 ## Names
 
@@ -221,7 +232,8 @@ A one-word alias, if wanted, goes in `~/.bashrc`: `alias sup='claude /supervise'
   14's fix, then the engine test (12a to 12d, one after another, nothing else of this repo running); piece 5 may run
   beside the test, being n8n-home's. Decision 10 is answered from the test.
 - **Every command says where it is pasted, what it starts and how Michael knows it ended** (Michael, 2026-12-17: "be
-  more clear about where each starts and ends"), in a block's lines *Paste in*, *Starts*, *Ends when* and *Then*.
+  more clear about where each starts and ends"), in a block's lines *Paste in*, *Starts*, *Ends when* and *Then*. Each command is one line in its own code block,
+  headed "Command <n> of <m>, one line", so a wrapped line never reads as two (Michael, 2026-12-17).
 - **The supervisor may queue** the removal run and the engine test's harness run (12b) on Michael's yes to that exact command
   (the user file's *Harness commands*).
 - **Check hardest:** that no check of kept behaviour left with the removed ones (every removed name maps to removed
@@ -339,14 +351,25 @@ of the listing forms (line 31) and "or a desk" out of line 37. `DESK_URL` stays.
 prints 0 (Michael's paste); lines 31 and 37 of `~/.claude/CLAUDE.md`; `git status -sb` in the live checkout level with
 origin. Left for the next session that changes code: line 31 of `templates/user/CLAUDE.md` still lists `memory`.
 **Takes.** A minute.
-**Paste in:** any shell on the box (it does not matter which directory). **Starts:** nothing that keeps running; the
-four lines run one after another. **Ends when:** the prompt comes back after `harness sync` prints one line starting
-`sync:`. **Then:** paste every line of output to the supervisor.
+**Done 2026-12-17:** the units' line. **Left:** three commands, each one line. **Paste in:** any shell on the box (the
+directory does not matter). **Starts:** nothing that keeps running. **Ends when:** the third prints one line starting
+`sync:`. **Then:** paste the output of all three to the supervisor.
+
+Command 1 of 3, one line (drops the removed settings from your config, then prints how many are left: expect `0`):
 
 ```bash
-systemctl --user disable --now harness-requests.path harness-requests.service; systemctl --user daemon-reload
-sed -i -E '/^(DESK|DESK_MODEL|MEMORY_POLICY)=/d' ~/.config/harness/config.sh; grep -cE '^(DESK|DESK_MODEL|MEMORY_POLICY)=' ~/.config/harness/config.sh
+sed -i -E '/^(DESK|DESK_MODEL|MEMORY_POLICY)=/d' ~/.config/harness/config.sh && grep -cE '^(DESK|DESK_MODEL|MEMORY_POLICY)=' ~/.config/harness/config.sh
+```
+
+Command 2 of 3, one line (the two outdated lines of `~/.claude/CLAUDE.md`; prints nothing):
+
+```bash
 sed -i 's/^\(    `trends`, and `needs`, \)`memory`, /\1/; s/is for Michael, the queue or a desk\.$/is for Michael or the queue./' ~/.claude/CLAUDE.md
+```
+
+Command 3 of 3, one line (the live checkout level with main):
+
+```bash
 harness sync
 ```
 
@@ -508,6 +531,30 @@ run's; the orchestrator session's stays a PR that is closed after the review, so
 test rides on the same two runs: each engine is killed once, at the start of its second build feature, and brought
 back by its own resume command, to show what a crash costs each.
 
+**A long task and the orchestrator's context** (Michael, 2026-12-17: the orchestrator "eventually fills up its
+context"; his ideas: stop and start a fresh session, or sub-orchestrators per section). What the primary sources say:
+
+- Anthropic's own long-running harness works in discrete sessions, because "compaction isn't sufficient": each new
+  session rebuilds its bearings from a progress file, a JSON feature list and git (*Effective harnesses for
+  long-running agents*). This is the bash harness's design.
+- Their later harness ran one continuous session with automatic compaction on Opus 4.5, where Sonnet 4.5 had needed
+  resets (*Harness design for long-running apps*): the newer the model, the less a reset is needed.
+- A Claude Code workflow keeps its agents' output in script variables; "Claude's context holds only the final
+  answer". A run does not go on by itself after the session exits; relaunching replays its saved results (docs,
+  *workflows*).
+- A subagent may start subagents of its own, up to three layers below the main conversation, and only its final
+  result returns (docs, *sub-agents*; read from a summary of the page, so checked again in 12a). Agent teams are
+  experimental, stop on resume and cannot nest (docs, *agent-teams*): not for unattended work.
+- After an automatic or manual compaction the root `CLAUDE.md` is reloaded, and a `SessionStart` hook with the matcher
+  `compact`, `clear` or `resume` can add a state file's text to the fresh context (docs, *context-window*, *hooks*).
+- Practitioners agree on a thin orchestrator that reads paths and short summaries, never worker output inline, with
+  handoffs as files on disk. Nested orchestrators ("teams of teams") are mentioned but no one reports measured
+  results.
+
+So the kit is built to hold a long task without a bash loop: a workflow per milestone, a record on disk written after
+each step, and a `SessionStart` hook that reloads it after a compaction, a `/clear` or a resume. A sub-orchestrator
+per section is left out of this test: the test's task is one milestone, and nothing measured shows it pays.
+
 **What is measured, and the rules for the outcome** (written before either starts; one task per engine is thin, so
 a close result is "mixed" and Michael's call):
 
@@ -543,7 +590,7 @@ worktree (`engine-test-prep`); you watch it and answer it. **Ends when:** it say
 **Then:** start the supervisor.
 
 ```bash
-cd ~/projects/agent-harness && claude --worktree engine-test-prep "Prepare the engine test: piece 12, step 12a, of docs/plans/2026-12-14-prune-dispatch.md. Read the list's block 12 first, then Decision 10. Two PRs, each merged by you once the full suite is green. PR 1, docs only: trim docs/specs/2026-12-02-harness-readonly.md to the bin/harness of main today: its verb table lists only verbs that exist (memory, requests and desk are gone; check each), its before column and predictions are read again on main, its milestone R1 stays one milestone. Both engines will build this spec from one commit. PR 2: the kit for the orchestrator session, in native/ of this repo, carrying the harness's principles without its bash driver: a fresh context per feature (a builder subagent per feature), a review, an independent verifier that did not build, the fast tier while building and the full suite before a merge, state on disk so a killed session resumes, a cost record. Use Claude Code's own features, from its docs: native/agents.json (builder, reviewer, verifier, passed with --agents), native/settings.json (passed with --settings, for that session only: hooks that enforce the tests, so a builder cannot stop while the fast tier is red and nothing merges while the full suite is red; Workflow allowed; autoContinueAtUsageLimit true; denyInsteadOfPrompting true; a notification to Michael's ntfy when it needs him and when it ends, the way lib/notify.sh posts), native/orchestrator.md (its instructions: read the spec and a brief, run each milestone, open one PR per milestone, merge only when told to, write its record and resume from it after a crash), native/start.sh <spec> <brief-file> <worktree-name> (starts it in tmux, prints the tmux session's name and the resume command), and native/cost.py (from findings-and-research/2026-12-15-engine-experiment/). Reuse what the native arm of 2026-12-15 wrote (its brief, its workflow script, its result file's What broke) and what prompts/ tells the harness's roles. Nothing goes in .claude/ of this repo, so no harness session loads it. Keep the kit under 500 lines. Its hooks get checks under the repo's rules, with stub claude where needed; never post to a real URL in a test. Do not start the orchestrator session on a real task. In PR 2's body: the exact command block 12c should carry, its resume command, and what a person must answer at its first start, if anything."
+cd ~/projects/agent-harness && claude --worktree engine-test-prep "Prepare the engine test: piece 12, step 12a, of docs/plans/2026-12-14-prune-dispatch.md. Read the list's block 12 first, then Decision 10. Two PRs, each merged by you once the full suite is green. PR 1, docs only: trim docs/specs/2026-12-02-harness-readonly.md to the bin/harness of main today: its verb table lists only verbs that exist (memory, requests and desk are gone; check each), its before column and predictions are read again on main, its milestone R1 stays one milestone. Both engines will build this spec from one commit. PR 2: the kit for the orchestrator session, in native/ of this repo, carrying the harness's principles without its bash driver: a fresh context per feature (a builder subagent per feature), a review, an independent verifier that did not build, the fast tier while building and the full suite before a merge, state on disk so a killed session resumes, a cost record. Use Claude Code's own features, from its docs: native/agents.json (builder, reviewer, verifier, passed with --agents), native/settings.json (passed with --settings, for that session only: hooks that enforce the tests, so a builder cannot stop while the fast tier is red and nothing merges while the full suite is red; Workflow allowed; autoContinueAtUsageLimit true; denyInsteadOfPrompting true; a notification to Michael's ntfy when it needs him and when it ends, the way lib/notify.sh posts), native/orchestrator.md (its instructions: read the spec and a brief, run each milestone, open one PR per milestone, merge only when told to, write its record and resume from it after a crash), native/start.sh <spec> <brief-file> <worktree-name> (starts it in tmux, prints the tmux session's name and the resume command), and native/cost.py (from findings-and-research/2026-12-15-engine-experiment/). Built for a long task (the list's block 12, *A long task and the orchestrator's context*): the orchestrator stays thin and reads only paths and short summaries, runs each milestone as a workflow, writes its record after every step, and a SessionStart hook with the matchers compact, clear and resume puts the record back into its context; check in the docs whether a subagent can start subagents and say so in PR 2's body. Reuse what the native arm of 2026-12-15 wrote (its brief, its workflow script, its result file's What broke) and what prompts/ tells the harness's roles. Nothing goes in .claude/ of this repo, so no harness session loads it. Keep the kit under 500 lines. Its hooks get checks under the repo's rules, with stub claude where needed; never post to a real URL in a test. Do not start the orchestrator session on a real task. In PR 2's body: the exact command block 12c should carry, its resume command, and what a person must answer at its first start, if anything."
 ```
 
 #### 12b · The harness builds it (a harness run)
@@ -582,6 +629,10 @@ those and the spec, and nothing else. Its command is written when 12b and 12c ha
 
 ## Log
 
+- **2026-12-17, supervisor, later.** Decision 14 answered (a). Piece 6's first line done; its error harmless (row 6);
+  its other three lines are now one-line commands, and that is the rule for every command. Michael asked whether the
+  engine test can run on real work (Decision 15) and how a native orchestrator holds a task longer than its context:
+  the primary sources read and summed up in block 12, and the kit's prompt (12a) builds for it.
 - **2026-12-17, supervisor.** Michael's answers: Decision 13 (a); Decision 10 not yet, wanting the two engines side by
   side on one task, with a native orchestrator session as he describes it as the other side, and open to rebuilding
   the orchestrator; Decision 14 to be explained again (done in its entry: the fault is the harness's alone, the fix is
